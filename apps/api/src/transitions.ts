@@ -1,5 +1,6 @@
 import type { Game } from "./repo/games.js";
 import { saveFinalTop, setGameStatus } from "./repo/games.js";
+import { logger } from "./logger.js";
 import { invalidateGame } from "./game-cache.js";
 import { getBoard, invalidateBoard } from "./leaderboard-cache.js";
 import { dropGameSessions } from "./session-cache.js";
@@ -37,7 +38,9 @@ export function reconcileStatus(game: Game, phase: StateSlice["phase"]): void {
   const work = wanted === "ended" ? endGame(game) : goLive(game, wanted);
 
   void work
-    .catch(() => {})
+    .catch((err) =>
+      logger.error({ err, gameId: game.id }, "reconcileStatus failed"),
+    )
     .finally(() => {
       pending.delete(game.id);
     });

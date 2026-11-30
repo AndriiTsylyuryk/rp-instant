@@ -174,12 +174,40 @@ type FanGameRow = {
   };
 };
 
-// async function countParticipants(filter: string): Promise<number> {
-//   const res = await withPb(() =>
-//     pb.collection("participants").getList(1, 1, { filter, fields: "id" }),
-//   );
-//   return res.totalItems;
-// }
+async function countByFilter(filter: string): Promise<number> {
+  const res = await withPb(() =>
+    pb.collection("participants").getList(1, 1, { filter, fields: "id" }),
+  );
+  return res.totalItems;
+}
+
+// Ended games no longer change, so rank/players per (game, score) is computed once.
+const endedRanks = new Map<string, Promise<{ rank: number; players: number }>>();
+const MAX_ENDED_RANKS = 5000;
+
+function endedRank(gameId: string, score: number) {
+  const key = `${gameId}:${score}`;
+  let hit = endedRanks.get(key);
+  if (!hit) {
+    hit = Promise.all([
+      countByFilter(
+        pb.filter("game = {:g} && hidden != true && score > {:s}", {
+          g: gameId,
+          s: score,
+        }),
+      ),
+      countByFilter(
+        pb.filter("game = {:g} && hidden != true", { g: gameId }),
+      ),
+    ]).then(([better, total]) => ({ rank: better + 1, players: total }));
+    hit.catch(() => endedRanks.delete(key));
+    endedRanks.set(key, hit);
+    if (endedRanks.size > MAX_ENDED_RANKS) {
+      endedRanks.delete(endedRanks.keys().next().value!);
+    }
+  }
+  return hit;
+}
 
 export async function listFanGames(
   fanId: string,
@@ -207,19 +235,7 @@ export async function listFanGames(
       let rank: number | null = null;
       let players: number | null = null;
       if (ended && !row.hidden) {
-        const [better, total] = await Promise.all([
-          countParticipants(
-            pb.filter("game = {:g} && hidden != true && score > {:s}", {
-              g: row.game,
-              s: score,
-            }),
-          ),
-          countParticipants(
-            pb.filter("game = {:g} && hidden != true", { g: row.game }),
-          ),
-        ]);
-        rank = better + 1;
-        players = total;
+        ({ rank, players } = await endedRank(row.game, score));
       }
 
       return {

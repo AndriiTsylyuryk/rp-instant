@@ -150,6 +150,20 @@ describe("createAnswer", () => {
     });
   });
 
+  it("recomputes the score from answers when the bump fails", async () => {
+    answersCreate.mockResolvedValue(makeRow());
+    answersGetFullList.mockResolvedValue([makeRow({ points: 900 })]);
+    participantsUpdate
+      .mockRejectedValueOnce(new Error("write failed"))
+      .mockResolvedValue({});
+
+    await createAnswer(makeInput());
+
+    expect(participantsUpdate).toHaveBeenLastCalledWith("participant_1", {
+      score: 900,
+    });
+  });
+
   it("returns already_answered on a duplicate 400 error", async () => {
     answersCreate.mockRejectedValue(new ClientResponseError({ status: 400 }));
 
