@@ -1,4 +1,5 @@
 import { ClientResponseError } from "pocketbase";
+import { logger } from "../logger.js";
 import { pb, withPb } from "./pb.js";
 
 type AnswerRow = {
@@ -86,7 +87,11 @@ async function bumpScore(participantId: string, points: number): Promise<void> {
         "score+": points,
       }),
     );
-  } catch {
+  } catch (err) {
+    logger.error({ err, participantId }, "score bump failed, recomputing");
+    await recomputeScore(participantId).catch((e) =>
+      logger.error({ err: e, participantId }, "score recompute failed"),
+    );
   }
 }
 

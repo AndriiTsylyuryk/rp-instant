@@ -6,10 +6,13 @@ import { authRoutes } from "./routes/auth.js";
 import { accountRoutes } from "./routes/account.js";
 import { startAuthSessionSweep } from "./auth/session-store.js";
 import { startCacheSweep } from "./cache-sweep.js";
+import { logger } from "./logger.js";
+
+const PROXY_HOPS = Number(process.env.TRUST_PROXY_HOPS ?? 1);
 
 const app = Fastify({
-  logger: true,
-  trustProxy: true,
+  loggerInstance: logger,
+  trustProxy: (_addr, hop) => hop < PROXY_HOPS,
 });
 
 registerErrorHandler(app);

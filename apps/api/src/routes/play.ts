@@ -67,17 +67,15 @@ function applyResultsWindow(
 
 const SCREEN_TOKEN = /^[A-Za-z0-9]{24}$/;
 
-const screenByIp = rateLimit({ name: "screen-ip", max: 60, windowMs: 60_000 });
 
-/**
- * Формат PIN. Усе, що не схоже на код, відсікаємо ДО кешу й БД: сміттєві ключі
- * не потрапляють у game-cache. Якщо ваші join_code містять інші символи
- * (наприклад, "-"), розширте цей regex.
- */
+const screenByIp = rateLimit({ name: "screen-ip", max: 600, windowMs: 60_000 });
+
+
 const PIN_FORMAT = /^[A-Z0-9]{6,12}$/;
 
-// Перевірка PIN: 30 спроб за хвилину на IP достатньо людині, але не перебору.
-const lookupByIp = rateLimit({ name: "lookup-ip", max: 30, windowMs: 60_000 });
+
+const lookupByIp = rateLimit({ name: "lookup-ip", max: 600, windowMs: 60_000 });
+const joinByIp = rateLimit({ name: "join-ip", max: 3000, windowMs: 60_000 });
 
 const NICK_MIN = 5;
 const NICK_MAX = 20;
@@ -321,7 +319,7 @@ export async function playRoutes(app: FastifyInstance) {
     };
   });
 
-  app.post("/join", async (req, reply) => {
+  app.post("/join", { preHandler: joinByIp }, async (req, reply) => {
     reply.header("Cache-Control", "no-store");
 
     const body = (req.body ?? {}) as Record<string, unknown>;
