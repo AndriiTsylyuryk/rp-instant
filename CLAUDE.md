@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+Real-time quiz game ("rp-instant"). npm workspaces monorepo, Node 22 (`.nvmrc`), ESM + TypeScript throughout:
+
+- `packages/shared` (`@rp/shared`) — pure logic used by both sides: game schedule, phase computation, scoring, constants/types. **Must be built (`tsc`) before the API/web can consume it.**
+- `apps/api` (`@rp/api`) — Fastify 5 API; talks to PocketBase via the superuser SDK.
+- `apps/web` — React 19 + Vite + react-router SPA (player, big-screen, admin views).
+- `pocketbase/` — PocketBase Dockerfile + `pb_migrations/` (schema is defined by migrations, mounted into the container).
+- `load/` — k6 load tests (see `load/README.md`; 2000-VU scenarios, written for PowerShell).
+
+## Commands
+
+Run from repo root unless noted.
+
+```bash
+npm run pb:up / pb:down      # PocketBase via docker compose (127.0.0.1:8090); needs PB_VERSION env
+npm run dev:api              # tsx watch, reads ../../.env if present (default :3000)
+npm run dev:web              # vite; proxies /api -> :3000 and /pb -> :8090
+npm run build                # shared -> api -> web, in that order
+npm test                     # vitest in every workspace that has tests
+npm run test:live -w @rp/api # integration tests against a throwaway PocketBase (docker-compose.test.yml, port 8091); KEEP_PB=1 keeps the container
+npm run lint -w web          # eslint (web only)
+npm run seed:load            # create a load-test game + load/game.js
+npm run load:test            # k6 run load/match.js
+```
+
+Single test: `npx vitest run test/state.test.ts -w @rp/api` (or `-w @rp/shared`); add `-t "name"` to filter.
+
+The pre-commit hook (`.husky/pre-commit`) runs `npm test`.
+
+After editing `packages/shared/src`, rebuild it (`npm run build -w @rp/shared`, or `npm run dev -w @rp/shared` for `tsc -w`) or the API/web will see stale output.
+
+### Environment
+
+The API throws on startup without `PB_SUPERUSER_EMAIL` and `PB_SUPERUSER_PASSWORD`. Other vars: `PB_URL` (default `http://127.0.0.1:8090`), `PORT`, `HOST`, `TRUST_PROXY_HOPS` (reverse proxies in front of the API, default 1; drives `req.ip` and therefore rate limits), `GOOGLE_CLIENT_ID`, `SIGNUP_TOKEN_SECRET`, `WEB_ORIGIN`. Put them in a root `.env` (gitignored).
+
+## Architecture
+
+**Time-driven game state, no websockets.** A game's whole timeline is precomputed into a `Schedule` (`buildSchedule` in `packages/shared/src/schedule.ts`: per-question `opensAt/closesAt/pauseEndsAt` offsets from `startsAt`). The current phase is a pure function of `now - startsAt` (`getPhaseAt` in shared, wrapped by `computeState` in `apps/api/src/state.ts`). Clients **poll** `GET /api/play/state` (`apps/web/src/hooks/usePolling.ts`, `useGameState.ts`) and use `nextBoundaryAt` / `client-schedule` / `client-phase` helpers to schedule the next poll adaptively instead of at a fixed rate. Because shared code runs on both server and client, schedule/phase changes must stay consistent on both sides.
+
+**Aggressive in-memory caching in the API** (built for ~2000 concurrent players polling every second; PocketBase is the bottleneck being protected). Each `*-cache.ts` (`game-cache`, `questions-cache`, `reveal-cache`, `leaderboard-cache`, `session-cache`, `player-count`) is a module-level `Map` with short TTLs, negative caching, in-flight request de-duplication, and a max-entry cap. State lives in the process, so the API is effectively single-instance. `game-registry.ts` tracks when each game's results window (`GUEST_RESULTS_TTL_MS`, 24h after end) expires, and `cache-sweep.ts` (60s interval) evicts caches and calls `releaseGame` in `transitions.ts`. When adding a new cache, register it with the sweep and give it a size cap.
+
+**Layering in `apps/api/src`:** `routes/` (play, auth, account) -> domain modules (`state`, `transitions`, `*-cache`, `game-lifecycle`) -> `repo/` (the only code that touches PocketBase; `repo/pb.ts` holds the authenticated superuser client with de-duplicated re-auth via `withPb`). Errors go through `errors.ts` (`registerErrorHandler`); the web side maps them in `apps/web/src/lib/errorMessages.ts` and `api/http.ts` (`isApiError`).
+
+**Auth:** two kinds of identity — guests (join by game PIN + nickname, cookie session) and registered users (email/password via PocketBase, plus Google sign-in). Server-side opaque session tokens are stored hashed (`auth/session-store.ts`, 14-day TTL, in-memory cache over the `repo/auth-sessions` table); `auth/guards.ts` and `auth/viewer.ts` resolve the current viewer and role, `auth/rate-limit.ts` protects auth endpoints, `auth/signup-token.ts` handles email-verified signup. Web side: `auth/AuthProvider` + `RequireRole` gate the `admin` / `player` / `screen` layouts.
+
+**Data model** lives in `pocketbase/pb_migrations/` (clubs, managers, fans, games, quizzes, quiz_questions, question_bank, participants, ...). Change the schema by adding a migration, not by editing existing ones.
+
+## Notes
+
+- Rate limits (`auth/rate-limit.ts`) are in-memory and per IP. A whole venue can share one IP, so limits on `/join`, `/game/lookup` and `/screen/state` are deliberately high (they only stop scripts). Don't tighten them without thinking about 2000 players behind one NAT.
+- Log through `apps/api/src/logger.ts` (pino, passed to Fastify as `loggerInstance`; silent when `NODE_ENV=test`), not `console`. Its `req` serializer drops the query string (it carries the PIN and the screen token); don't log full URLs.
+- Background failures (score bump, status reconcile) are logged with `logger.error` and not thrown; a failed score bump falls back to `recomputeScore` from the answers table.
+
+- `README.md` is empty; `load/README.md` (Ukrainian) documents the load-test workflow. Don't start k6 within 1–2 min of seeding a game (VUs may miss the lobby); raise `LOAD_LEAD_SECONDS` if needed.
+- `load/game.js`, `load/results.json`, `load/poll.json` are generated and gitignored.
