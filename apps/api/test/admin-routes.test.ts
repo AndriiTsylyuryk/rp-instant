@@ -1,0 +1,578 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Fastify, { type FastifyInstance } from "fastify";
+import cookie from "@fastify/cookie";
+
+const mocks = vi.hoisted(() => ({
+  getAuthSession: vi.fn(),
+  listClubGames: vi.fn(),
+  getClubGame: vi.fn(),
+  createDraftGame: vi.fn(),
+  updateGameFields: vi.fn(),
+  tryPublishGame: vi.fn(),
+  getGameQuestionsAdmin: vi.fn(),
+  replaceGameQuestions: vi.fn(),
+  markBankUsed: vi.fn(),
+  getClub: vi.fn(),
+  updateClubStadium: vi.fn(),
+  getGameById: vi.fn(),
+  moveStartsAt: vi.fn(),
+  listBank: vi.fn(),
+  ownBankIds: vi.fn(),
+  createBankItem: vi.fn(),
+  updateBankItem: vi.fn(),
+  archiveBankItem: vi.fn(),
+  invalidateGameById: vi.fn(),
+  endGame: vi.fn(),
+}));
+
+vi.mock("../src/auth/session-store.js", () => ({
+  getAuthSession: mocks.getAuthSession,
+}));
+vi.mock("../src/repo/admin-games.js", () => ({
+  listClubGames: mocks.listClubGames,
+  getClubGame: mocks.getClubGame,
+  createDraftGame: mocks.createDraftGame,
+  updateGameFields: mocks.updateGameFields,
+  tryPublishGame: mocks.tryPublishGame,
+  getGameQuestionsAdmin: mocks.getGameQuestionsAdmin,
+  replaceGameQuestions: mocks.replaceGameQuestions,
+  markBankUsed: mocks.markBankUsed,
+}));
+vi.mock("../src/repo/clubs.js", () => ({
+  getClub: mocks.getClub,
+  updateClubStadium: mocks.updateClubStadium,
+}));
+vi.mock("../src/repo/games.js", () => ({
+  getGameById: mocks.getGameById,
+  moveStartsAt: mocks.moveStartsAt,
+}));
+vi.mock("../src/repo/question-bank.js", () => ({
+  listBank: mocks.listBank,
+  ownBankIds: mocks.ownBankIds,
+  createBankItem: mocks.createBankItem,
+  updateBankItem: mocks.updateBankItem,
+  archiveBankItem: mocks.archiveBankItem,
+}));
+vi.mock("../src/game-cache.js", () => ({
+  invalidateGameById: mocks.invalidateGameById,
+}));
+vi.mock("../src/transitions.js", () => ({ endGame: mocks.endGame }));
+
+import { registerErrorHandler } from "../src/errors.js";
+import { adminRoutes } from "../src/routes/admin.js";
+
+const NOW = Date.parse("2026-03-01T12:00:00.000Z");
+const GAME_ID = "game00000000001";
+const BANK_ID = "bank00000000001";
+const ORIGIN = "http://localhost:5173";
+const AUTH = { cookie: "rp_auth=manager_token" };
+const WRITE = { ...AUTH, origin: ORIGIN };
+
+let app: FastifyInstance;
+
+function session(overrides: Record<string, unknown> = {}) {
+  return {
+    role: "manager",
+    userId: "manager_1",
+    profile: { clubId: "club_1", name: "Coach" },
+    ...overrides,
+  };
+}
+
+function makeGame(overrides: Record<string, unknown> = {}) {
+  return {
+    id: GAME_ID,
+    clubId: "club_1",
+    title: "Derby",
+    homeTeam: "Flora",
+    opponent: "Levadia",
+    stadium: "A. Le Coq Arena",
+    status: "draft",
+    code: "",
+    startsAt: NOW + 3_600_000,
+    lobbyMinutes: null,
+    screenToken: "S".repeat(24),
+    finalTop: null,
+    endedAt: null,
+    ...overrides,
+  };
+}
+
+const q = (n: number, bankId: string | null = null) => ({
+  id: `q${n}`,
+  position: n,
+  text: `Question ${n}?`,
+  options: ["A", "B", "C", "D"],
+  correctOption: 0,
+  bankId,
+});
+
+const body = (n: number) => ({
+  text: `Question ${n}?`,
+  options: ["A", "B", "C", "D"],
+  correctOption: 0,
+});
+
+beforeEach(async () => {
+  vi.resetAllMocks();
+  vi.spyOn(Date, "now").mockReturnValue(NOW);
+  mocks.getAuthSession.mockResolvedValue(session());
+  mocks.getClubGame.mockResolvedValue(makeGame());
+  mocks.getGameQuestionsAdmin.mockResolvedValue([q(0), q(1)]);
+  mocks.tryPublishGame.mockResolvedValue("ok");
+  mocks.ownBankIds.mockImplementation(async (_club: string, ids: string[]) => new Set(ids));
+
+  app = Fastify();
+  registerErrorHandler(app);
+  await app.register(cookie);
+  app.decorateRequest("auth", null);
+  await app.register(adminRoutes, { prefix: "/api" });
+  await app.ready();
+});
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await app.close();
+});
+
+describe("access control", () => {
+  it("requires a session", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/admin/games" });
+
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("rejects fans", async () => {
+    mocks.getAuthSession.mockResolvedValue(session({ role: "fan" }));
+
+    const res = await app.inject({ method: "GET", url: "/api/admin/games", headers: AUTH });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "forbidden" });
+  });
+
+  it("rejects a manager without a club", async () => {
+    mocks.getAuthSession.mockResolvedValue(session({ profile: { clubId: null } }));
+
+    const res = await app.inject({ method: "GET", url: "/api/admin/games", headers: AUTH });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "no_club" });
+  });
+
+  it("requires an allowed Origin for changes", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/admin/games/${GAME_ID}/end`,
+      headers: AUTH,
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "bad_origin" });
+  });
+
+  it("treats another club's game as not found", async () => {
+    mocks.getClubGame.mockResolvedValue(null);
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: AUTH,
+    });
+
+    expect(res.statusCode).toBe(404);
+    expect(mocks.getClubGame).toHaveBeenCalledWith(GAME_ID, "club_1");
+  });
+
+  it("rejects a malformed game id", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/admin/games/nope", headers: AUTH });
+
+    expect(res.statusCode).toBe(400);
+  });
+});
+
+describe("games", () => {
+  it("lists only the club's games", async () => {
+    mocks.listClubGames.mockResolvedValue({ items: [], page: 2, totalPages: 3, totalItems: 25 });
+
+    const res = await app.inject({ method: "GET", url: "/api/admin/games?page=2", headers: AUTH });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.listClubGames).toHaveBeenCalledWith("club_1", 2, 10);
+  });
+
+  it("creates a draft with the club's stadium and locale by default", async () => {
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Flora", stadium: "Lilleküla", locale: "et" });
+    mocks.createDraftGame.mockResolvedValue(makeGame());
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/games",
+      headers: WRITE,
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: NOW + 3_600_000 },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.createDraftGame).toHaveBeenCalledWith({
+      clubId: "club_1",
+      locale: "et",
+      title: "Derby",
+      homeTeam: "Flora",
+      opponent: "Levadia",
+      stadium: "Lilleküla",
+      startsAt: NOW + 3_600_000,
+    });
+  });
+
+  it("validates the first step", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/games",
+      headers: WRITE,
+      payload: { title: "x", homeTeam: "Flora", opponent: "Levadia", startsAt: NOW },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(mocks.createDraftGame).not.toHaveBeenCalled();
+  });
+
+  it("rejects a start time years in the future", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/games",
+      headers: WRITE,
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: 9e15 },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(mocks.createDraftGame).not.toHaveBeenCalled();
+  });
+
+  it("locks editing once the game is live", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "live" }));
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { title: "New title" },
+    });
+
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "game_locked" });
+  });
+
+  it("does not move a lobby game's start into the past", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { startsAt: NOW - 1000 },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "start_in_past" });
+  });
+});
+
+describe("questions", () => {
+  const put = (payload: unknown) =>
+    app.inject({
+      method: "PUT",
+      url: `/api/admin/games/${GAME_ID}/questions`,
+      headers: WRITE,
+      payload: payload as Record<string, unknown>,
+    });
+
+  it("saves a draft's questions", async () => {
+    const res = await put({ questions: [body(0), body(1)] });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.replaceGameQuestions).toHaveBeenCalledWith(GAME_ID, expect.any(Array));
+  });
+
+  it("locks questions once the game is published", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+
+    const res = await put({ questions: [body(0)] });
+
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "game_locked" });
+    expect(mocks.replaceGameQuestions).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid questions", async () => {
+    const res = await put({ questions: [{ ...body(0), options: ["A", "B", "C"] }] });
+
+    expect(res.statusCode).toBe(400);
+    expect(mocks.replaceGameQuestions).not.toHaveBeenCalled();
+  });
+
+  it("rejects a bank question that belongs to another club", async () => {
+    mocks.ownBankIds.mockResolvedValue(new Set());
+
+    const res = await put({ questions: [{ ...body(0), bankId: BANK_ID }] });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "bad_bank_id" });
+    expect(mocks.ownBankIds).toHaveBeenCalledWith("club_1", [BANK_ID]);
+    expect(mocks.replaceGameQuestions).not.toHaveBeenCalled();
+  });
+
+  it("locks questions for a live game", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "live", code: "ABC234" }));
+
+    const res = await put({ questions: [body(0)] });
+
+    expect(res.statusCode).toBe(409);
+  });
+});
+
+describe("publish", () => {
+  const publish = () =>
+    app.inject({ method: "POST", url: `/api/admin/games/${GAME_ID}/publish`, headers: WRITE });
+
+  it("generates a PIN, builds the schedule and opens the lobby", async () => {
+    mocks.getGameQuestionsAdmin.mockResolvedValue([q(0, BANK_ID), q(1), q(2, BANK_ID)]);
+
+    const res = await publish();
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ code: expect.stringMatching(/^[A-Z0-9]{6}$/), screenToken: "S".repeat(24) });
+    expect(mocks.tryPublishGame).toHaveBeenCalledWith(
+      GAME_ID,
+      expect.objectContaining({
+        code: res.json().code,
+        lobbyMinutes: 30, // старт через годину, у PB стеля 30
+        schedule: expect.objectContaining({ questionCount: 3 }),
+      }),
+    );
+    expect(mocks.markBankUsed).toHaveBeenCalledWith([BANK_ID, BANK_ID]);
+    expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, res.json().code);
+  });
+
+  it("sets the lobby ring to the minutes until the start", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ startsAt: NOW + 7 * 60_000 }));
+
+    await publish();
+
+    expect(mocks.tryPublishGame).toHaveBeenCalledWith(
+      GAME_ID,
+      expect.objectContaining({ lobbyMinutes: 7 }),
+    );
+  });
+
+  it("retries with a new PIN when the code is already taken", async () => {
+    mocks.tryPublishGame.mockResolvedValueOnce("code_taken").mockResolvedValueOnce("ok");
+
+    const res = await publish();
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.tryPublishGame).toHaveBeenCalledTimes(2);
+    const [first, second] = mocks.tryPublishGame.mock.calls.map((call) => call[1].code);
+    expect(first).not.toBe(second);
+  });
+
+  it("gives up after repeated collisions", async () => {
+    mocks.tryPublishGame.mockResolvedValue("code_taken");
+
+    const res = await publish();
+
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "code_unavailable" });
+  });
+
+  it("needs questions", async () => {
+    mocks.getGameQuestionsAdmin.mockResolvedValue([]);
+
+    const res = await publish();
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "no_questions" });
+  });
+
+  it("needs a start time in the future", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ startsAt: NOW + 1000 }));
+
+    const res = await publish();
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "start_in_past" });
+  });
+
+  it("cannot be published twice", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+
+    const res = await publish();
+
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "already_published" });
+    expect(mocks.tryPublishGame).not.toHaveBeenCalled();
+  });
+});
+
+describe("start and end", () => {
+  const post = (action: string) =>
+    app.inject({ method: "POST", url: `/api/admin/games/${GAME_ID}/${action}`, headers: WRITE });
+
+  it("starts a lobby game in 35 s so polling clients can catch up", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+
+    const res = await post("start-now");
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ startsAt: NOW + 35_000 });
+    expect(mocks.moveStartsAt).toHaveBeenCalledWith(
+      GAME_ID,
+      new Date(NOW + 35_000).toISOString(),
+    );
+    expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+  });
+
+  it("does not push back a start that is already sooner", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 10_000 }),
+    );
+
+    const res = await post("start-now");
+
+    expect(res.json()).toEqual({ startsAt: NOW + 10_000 });
+  });
+
+  it("does not restart a game whose start time already passed", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW - 1000 }),
+    );
+
+    const res = await post("start-now");
+
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "already_started" });
+    expect(mocks.moveStartsAt).not.toHaveBeenCalled();
+  });
+
+  it("cannot start a draft or a running game early", async () => {
+    expect((await post("start-now")).statusCode).toBe(409);
+
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "live", code: "ABC234" }));
+    expect((await post("start-now")).statusCode).toBe(409);
+    expect(mocks.moveStartsAt).not.toHaveBeenCalled();
+  });
+
+  it("ends a running game through the engine", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "live", code: "ABC234" }));
+    const engineGame = { id: GAME_ID, code: "ABC234" };
+    mocks.getGameById.mockResolvedValue(engineGame);
+
+    const res = await post("end");
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.endGame).toHaveBeenCalledWith(engineGame);
+  });
+
+  it("cannot end a draft or an already ended game", async () => {
+    expect((await post("end")).statusCode).toBe(409);
+
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "ended" }));
+    expect((await post("end")).statusCode).toBe(409);
+    expect(mocks.endGame).not.toHaveBeenCalled();
+  });
+
+  it("returns the top players of an ended game", async () => {
+    const finalTop = [{ rank: 1, nickname: "trinity", score: 900 }];
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "ended", finalTop }));
+
+    const res = await app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
+
+    expect(res.json().game.finalTop).toEqual(finalTop);
+  });
+});
+
+describe("question bank", () => {
+  it("lists the club's bank with filters", async () => {
+    mocks.listBank.mockResolvedValue({ items: [], page: 1, totalPages: 1, totalItems: 0 });
+
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/admin/bank?topic=history&q=derby&page=2",
+      headers: AUTH,
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.listBank).toHaveBeenCalledWith("club_1", {
+      page: 2,
+      perPage: 10,
+      topic: "history",
+      q: "derby",
+    });
+  });
+
+  it("saves a question to the bank for the manager's club", async () => {
+    mocks.createBankItem.mockResolvedValue({ id: BANK_ID });
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/bank",
+      headers: WRITE,
+      payload: { topic: "club", ...body(0), origin: "saved_from_game" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.createBankItem).toHaveBeenCalledWith(
+      "club_1",
+      expect.objectContaining({ topic: "club", origin: "saved_from_game" }),
+    );
+  });
+
+  it("returns 404 when editing or deleting someone else's question", async () => {
+    mocks.updateBankItem.mockResolvedValue(null);
+    mocks.archiveBankItem.mockResolvedValue(false);
+
+    const patch = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/bank/${BANK_ID}`,
+      headers: WRITE,
+      payload: { text: "Another text" },
+    });
+    const del = await app.inject({
+      method: "DELETE",
+      url: `/api/admin/bank/${BANK_ID}`,
+      headers: WRITE,
+    });
+
+    expect(patch.statusCode).toBe(404);
+    expect(del.statusCode).toBe(404);
+    expect(mocks.updateBankItem).toHaveBeenCalledWith(BANK_ID, "club_1", { text: "Another text" });
+  });
+
+  it("archives a question", async () => {
+    mocks.archiveBankItem.mockResolvedValue(true);
+
+    const res = await app.inject({
+      method: "DELETE",
+      url: `/api/admin/bank/${BANK_ID}`,
+      headers: WRITE,
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ ok: true });
+  });
+});
+
+describe("club settings", () => {
+  it("updates the default stadium of the manager's club", async () => {
+    mocks.updateClubStadium.mockResolvedValue({ id: "club_1", stadium: "New Arena" });
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: "/api/admin/club",
+      headers: WRITE,
+      payload: { stadium: "New Arena" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.updateClubStadium).toHaveBeenCalledWith("club_1", "New Arena");
+  });
+});

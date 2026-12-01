@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireRole } from "./auth/RequireRole";
 import { PlayerLayout } from "./layouts/PlayerLayout";
 import { ScreenLayout } from "./layouts/ScreenLayout";
@@ -12,7 +12,7 @@ import Play from "./pages/Play";
 import Screen from "./pages/Screen";
 
 const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
-const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
+const AdminPlaceholder = lazy(() => import("./pages/admin/AdminPlaceholder"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const Me = lazy(() => import("./pages/Me"));
 
@@ -50,7 +50,21 @@ export default function App() {
             </RequireRole>
           }
         >
-          <Route index element={<AdminHome />} />
+          <Route index element={<Navigate to="games" replace />} />
+          <Route path="games" element={<AdminPlaceholder title="Games" />} />
+          <Route
+            path="bank"
+            element={<AdminPlaceholder title="Question bank" />}
+          />
+          <Route path="fans" element={<AdminPlaceholder title="Fans" />} />
+          <Route
+            path="analytics"
+            element={<AdminPlaceholder title="Analytics" />}
+          />
+          <Route
+            path="settings"
+            element={<AdminPlaceholder title="Settings" />}
+          />
         </Route>
       </Routes>
     </Suspense>

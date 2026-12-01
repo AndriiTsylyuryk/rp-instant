@@ -1,5 +1,14 @@
-import { Link, Outlet } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
+
+/** Вкладки кабінету менеджера. */
+const TABS = [
+  { to: "/admin/games", label: "Games" },
+  { to: "/admin/bank", label: "Question bank" },
+  { to: "/admin/fans", label: "Fans" },
+  { to: "/admin/analytics", label: "Analytics" },
+  { to: "/admin/settings", label: "Settings" },
+];
 
 export default function AdminLayout() {
   const { viewer, signOut } = useAuth();
@@ -10,8 +19,11 @@ export default function AdminLayout() {
       <aside className="sidebar">
         <strong>RoundPicks Admin</strong>
         <nav>
-          <Link to="/admin">Quizzes</Link>
-          {/* TODO: Ігри, Питання, Налаштування клубу */}
+          {TABS.map((tab) => (
+            <NavLink key={tab.to} to={tab.to}>
+              {tab.label}
+            </NavLink>
+          ))}
         </nav>
         <div>
           <p>{name}</p>
