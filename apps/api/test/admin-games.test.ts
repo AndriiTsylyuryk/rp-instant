@@ -61,7 +61,9 @@ describe("replaceGameQuestions", () => {
       ["update", "r1"],
       ["delete", "r2"],
     ]);
-    expect(mocks.ops[1][3]).toMatchObject({ position: 1, source: "bank1", quiz: "quiz1" });
+    // positions start at 1: PocketBase rejects 0 in a required number field
+    expect(mocks.ops[0][3]).toMatchObject({ position: 1 });
+    expect(mocks.ops[1][3]).toMatchObject({ position: 2, source: "bank1", quiz: "quiz1" });
     expect(mocks.send).toHaveBeenCalledTimes(1);
   });
 
