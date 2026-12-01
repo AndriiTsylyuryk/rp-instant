@@ -9,7 +9,9 @@ type Props = {
 export function GoogleButton({ onCredential, onError }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const latest = useRef({ onCredential, onError });
-  latest.current = { onCredential, onError };
+  useEffect(() => {
+    latest.current = { onCredential, onError };
+  });
 
   useEffect(() => {
     const el = ref.current;

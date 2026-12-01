@@ -16,7 +16,8 @@ type Props = {
 };
 
 const CALM = "#2e7d32";
-const URGENCY = ["#2e7d32", "#f9a825", "#c62828", "#c62828"];
+type Hex = `#${string}`;
+const URGENCY: [Hex, Hex, Hex, Hex] = ["#2e7d32", "#f9a825", "#c62828", "#c62828"];
 
 function formatClock(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -53,10 +54,17 @@ export function GameTimer({
         isPlaying
         duration={duration}
         initialRemainingTime={initial}
-        colors={urgency ? URGENCY : CALM}
         {...(urgency
-          ? { colorsTime: [duration, duration * 0.6, duration * 0.3, 0] }
-          : {})}
+          ? {
+              colors: URGENCY,
+              colorsTime: [duration, duration * 0.6, duration * 0.3, 0] as [
+                number,
+                number,
+                number,
+                number,
+              ],
+            }
+          : { colors: CALM })}
         size={size}
         strokeWidth={Math.max(6, Math.round(size / 12))}
       >

@@ -26,6 +26,8 @@ export function RecentGames() {
 
   useEffect(() => {
     void loadMore();
+    // First page only on mount; later pages come from the button.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

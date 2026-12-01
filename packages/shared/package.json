@@ -15,5 +15,8 @@
   },
   "keywords": [],
   "author": "ANDRII_TSYLYURYK <navigator.tsylyuryk@gmail.com>",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
 }
