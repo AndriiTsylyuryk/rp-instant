@@ -1,5 +1,9 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
+import { z } from "zod";
+import { Nickname } from "@rp/shared";
 import type { AuthCollection, Viewer } from "@rp/shared";
 import { isApiError } from "../api/http";
 import { useAuth } from "../auth/useAuth";
@@ -12,6 +16,31 @@ import {
   signUpFan,
 } from "../auth/login";
 import { GoogleButton } from "./GoogleButton";
+
+const Email = z.email("Enter a valid email.");
+const Consent = z
+  .boolean()
+  .refine((v) => v, "Please agree to the processing of personal data.");
+
+const LoginFields = z.object({
+  email: Email,
+  password: z.string().min(1, "Enter your password."),
+});
+const SignupFields = z.object({
+  email: Email,
+  password: z.string().min(8, "Password must be at least 8 characters.").max(71),
+  nickname: Nickname,
+  consent: Consent,
+});
+const GoogleFields = z.object({ nickname: Nickname, consent: Consent });
+
+type FormValues = {
+  email: string;
+  password: string;
+  nickname: string;
+  consent: boolean;
+};
+type GoogleValues = { nickname: string; consent: boolean };
 
 type PendingSignup = {
   signupToken: string;
@@ -36,14 +65,23 @@ export function LoginForm({
   const isFan = collection === "fans";
 
   const [mode, setMode] = useState(initialMode);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [nickname, setNickname] = useState("");
-  const [consent, setConsent] = useState(false);
+  const resolver: Resolver<FormValues> = (values, ctx, options) =>
+    (
+      zodResolver(
+        mode === "signup" ? SignupFields : LoginFields,
+      ) as unknown as Resolver<FormValues>
+    )(values, ctx, options);
+  const form = useForm<FormValues>({
+    resolver,
+    defaultValues: { email: "", password: "", nickname: "", consent: false },
+  });
+  const googleForm = useForm<GoogleValues>({
+    resolver: zodResolver(GoogleFields) as Resolver<GoogleValues>,
+    defaultValues: { nickname: "", consent: false },
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingSignup | null>(null);
-  // email, на який надіслано лист підтвердження
   const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
 
@@ -69,41 +107,39 @@ export function LoginForm({
       const res = await loginWithGoogle(collection, credential);
       if (res.status === "ok") return res.viewer;
       setPending(res);
-      setNickname(res.suggestedNickname);
-      setConsent(false);
+      googleForm.reset({ nickname: res.suggestedNickname, consent: false });
       return null;
     });
   }
 
-  function onCompleteGoogle(e: FormEvent) {
-    e.preventDefault();
+  const onCompleteGoogle = googleForm.handleSubmit(({ nickname, consent }) => {
     if (!pending) return;
-    void run(() =>
+    return run(() =>
       completeGoogleSignup(pending.signupToken, nickname, consent),
     );
-  }
+  });
 
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    void run(async () => {
-      if (mode === "signup") {
-        await signUpFan(email, password, nickname, consent);
-        setVerifyEmail(email);
-        setResent(false);
-        return null;
-      }
-      try {
-        return await loginWithPassword(collection, email, password);
-      } catch (err) {
-        if (isApiError(err) && err.code === "email_not_verified") {
+  const onSubmit = form.handleSubmit(
+    ({ email, password, nickname, consent }) =>
+      run(async () => {
+        if (mode === "signup") {
+          await signUpFan(email, password, nickname, consent);
           setVerifyEmail(email);
           setResent(false);
           return null;
         }
-        throw err;
-      }
-    });
-  }
+        try {
+          return await loginWithPassword(collection, email, password);
+        } catch (err) {
+          if (isApiError(err) && err.code === "email_not_verified") {
+            setVerifyEmail(email);
+            setResent(false);
+            return null;
+          }
+          throw err;
+        }
+      }),
+  );
 
   async function onResend() {
     if (!verifyEmail) return;
@@ -118,6 +154,13 @@ export function LoginForm({
       setBusy(false);
     }
   }
+
+  const formErrors = form.formState.errors;
+  const fieldError =
+    formErrors.email?.message ??
+    formErrors.nickname?.message ??
+    formErrors.password?.message ??
+    formErrors.consent?.message;
 
   if (verifyEmail) {
     return (
@@ -153,27 +196,27 @@ export function LoginForm({
 
   if (pending) {
     return (
-      <form className="form" onSubmit={onCompleteGoogle}>
+      <form className="form" onSubmit={(e) => void onCompleteGoogle(e)} noValidate>
         <h2>Finish signing up</h2>
         <p>{pending.email}</p>
         <input
           placeholder="Nickname"
-          minLength={5}
           maxLength={20}
-          required
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
+          {...googleForm.register("nickname")}
         />
         <label>
-          <input
-            type="checkbox"
-            required
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-          />{" "}
-          I consent to the processing of personal data
+          <input type="checkbox" {...googleForm.register("consent")} /> I consent
+          to the processing of personal data
         </label>
-        {error && <p role="alert">{error}</p>}
+        {(googleForm.formState.errors.nickname?.message ??
+          googleForm.formState.errors.consent?.message ??
+          error) && (
+            <p role="alert">
+              {googleForm.formState.errors.nickname?.message ??
+                googleForm.formState.errors.consent?.message ??
+                error}
+            </p>
+          )}
         <button className="btn primary" disabled={busy}>
           Create account
         </button>
@@ -192,7 +235,7 @@ export function LoginForm({
   }
 
   return (
-    <form className="form" onSubmit={onSubmit}>
+    <form className="form" onSubmit={(e) => void onSubmit(e)} noValidate>
       <h2>{mode === "signup" ? "Create account" : "Log in"}</h2>
 
       {allowOAuth && (
@@ -206,43 +249,30 @@ export function LoginForm({
         type="email"
         placeholder="Email"
         autoComplete="email"
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        {...form.register("email")}
       />
       {mode === "signup" && (
         <input
           placeholder="Nickname"
-          minLength={5}
           maxLength={20}
-          required
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
+          {...form.register("nickname")}
         />
       )}
       <input
         type="password"
         placeholder="Password"
         autoComplete={mode === "signup" ? "new-password" : "current-password"}
-        minLength={8}
-        required
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        {...form.register("password")}
       />
 
       {mode === "signup" && (
         <label>
-          <input
-            type="checkbox"
-            required
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-          />{" "}
-          I consent to the processing of personal data
+          <input type="checkbox" {...form.register("consent")} /> I consent to
+          the processing of personal data
         </label>
       )}
 
-      {error && <p role="alert">{error}</p>}
+      {(fieldError ?? error) && <p role="alert">{fieldError ?? error}</p>}
 
       <button className="btn primary" disabled={busy}>
         {mode === "signup" ? "Sign up" : "Log in"}
