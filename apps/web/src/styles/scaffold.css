@@ -31,3 +31,38 @@
 .game-timer-text { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.5rem; }
 .sidebar nav a { text-decoration: none; padding: 4px 0; }
 .sidebar nav a.active { font-weight: 700; }
+
+/* ───── кабінет менеджера ───── */
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.8em; background: var(--code-bg); }
+.badge-live { background: #c8e6c9; }
+.badge-lobby { background: #fff3cd; }
+.badge-ended { background: #e0e0e0; }
+.toolbar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.pager { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+.muted { opacity: 0.7; font-size: 0.9em; }
+.stepper { display: flex; gap: 16px; list-style: none; padding: 0; margin: 12px 0 20px; flex-wrap: wrap; }
+.stepper li { opacity: 0.5; }
+.stepper li.current { opacity: 1; font-weight: 700; }
+.stepper li.done { opacity: 0.8; }
+.wizard-form { max-width: 480px; }
+.wizard-form label, .form label { display: flex; flex-direction: column; gap: 4px; }
+.split { display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+.split-left { display: flex; flex-direction: column; gap: 8px; }
+.question-list { list-style: decimal inside; padding: 0; margin: 0 0 12px; }
+.question-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.question-list .empty-slot { opacity: 0.4; font-style: italic; }
+.row-actions { display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; }
+.option-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.option-row input[type="text"], .option-row input:not([type]) { flex: 1; }
+.modal-wide { max-width: 640px; width: calc(100% - 32px); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.btn.danger { color: #c62828; }
+.pick-list { list-style: none; padding: 0; margin: 8px 0; max-height: 50vh; overflow: auto; }
+.pick-list li { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.pin { font-size: 3rem; font-weight: 700; letter-spacing: 0.2em; margin: 8px 0; }
+@media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
+.rm-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.5); overflow: auto; }
+.rm-content { background: var(--bg, #fff); color: inherit; border-radius: 12px; padding: 20px; max-width: 640px; width: 100%; max-height: 100%; overflow: auto; outline: none; }

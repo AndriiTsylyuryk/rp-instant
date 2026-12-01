@@ -13,6 +13,10 @@ import Screen from "./pages/Screen";
 
 const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
 const AdminPlaceholder = lazy(() => import("./pages/admin/AdminPlaceholder"));
+const AdminGames = lazy(() => import("./pages/admin/AdminGames"));
+const GameWizard = lazy(() => import("./pages/admin/GameWizard"));
+const AdminBank = lazy(() => import("./pages/admin/AdminBank"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const Me = lazy(() => import("./pages/Me"));
 
@@ -51,20 +55,16 @@ export default function App() {
           }
         >
           <Route index element={<Navigate to="games" replace />} />
-          <Route path="games" element={<AdminPlaceholder title="Games" />} />
-          <Route
-            path="bank"
-            element={<AdminPlaceholder title="Question bank" />}
-          />
+          <Route path="games" element={<AdminGames />} />
+          <Route path="games/new" element={<GameWizard />} />
+          <Route path="games/:id/edit" element={<GameWizard />} />
+          <Route path="bank" element={<AdminBank />} />
           <Route path="fans" element={<AdminPlaceholder title="Fans" />} />
           <Route
             path="analytics"
             element={<AdminPlaceholder title="Analytics" />}
           />
-          <Route
-            path="settings"
-            element={<AdminPlaceholder title="Settings" />}
-          />
+          <Route path="settings" element={<AdminSettings />} />
         </Route>
       </Routes>
     </Suspense>

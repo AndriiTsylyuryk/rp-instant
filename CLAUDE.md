@@ -60,3 +60,4 @@ The API throws on startup without `PB_SUPERUSER_EMAIL` and `PB_SUPERUSER_PASSWOR
 
 - `README.md` is empty; `load/README.md` (Ukrainian) documents the load-test workflow. Don't start k6 within 1–2 min of seeding a game (VUs may miss the lobby); raise `LOAD_LEAD_SECONDS` if needed.
 - `load/game.js`, `load/results.json`, `load/poll.json` are generated and gitignored.
+- Web forms use `react-hook-form` with `zodResolver`; field rules (question, nickname, game details) live in `packages/shared/src` (`question-schema.ts`, `form-schemas.ts`) and the API validates with the same schemas. Modals use `react-modal` (`components/Modal.tsx`). RHF mishandles numeric radio values, so the correct-answer radio is controlled via `watch`/`setValue`.
