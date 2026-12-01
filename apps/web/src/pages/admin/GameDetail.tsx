@@ -1,0 +1,199 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { endGame, getGame, startGameNow } from "../../api/admin";
+import type { AdminGame, AdminQuestion } from "../../api/admin";
+import { StatusBadge } from "../../components/StatusBadge";
+import { describeAdminError } from "../../lib/adminErrors";
+import { formatDateTime } from "../../lib/datetime";
+
+const POLL_MS = 5000;
+
+/** The DB status switches lazily, so show what players actually see. */
+function effectiveStatus(game: AdminGame, now: number): AdminGame["status"] {
+  if (
+    game.status === "lobby" &&
+    game.startsAt !== null &&
+    game.startsAt <= now
+  ) {
+    return "live";
+  }
+  return game.status;
+}
+
+/**
+ * Game page: PIN and big screen, early start and end,
+ * and the top players of an ended game. Refreshes every 5 s while the game is open or running.
+ */
+export default function GameDetail() {
+  const { id = "" } = useParams();
+  const [data, setData] = useState<{
+    game: AdminGame;
+    questions: AdminQuestion[];
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  // Taken on each load (every 5 s while open), so render stays pure.
+  const [now, setNow] = useState(() => Date.now());
+
+  const load = useCallback(async () => {
+    try {
+      setData(await getGame(id));
+      setNow(Date.now());
+      setError(null);
+    } catch (err) {
+      setError(describeAdminError(err));
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const status = data?.game.status;
+  useEffect(() => {
+    if (status !== "lobby" && status !== "live") return;
+    const timer = setInterval(() => void load(), POLL_MS);
+    return () => clearInterval(timer);
+  }, [status, load]);
+
+  async function act(action: () => Promise<void>, confirmText?: string) {
+    if (confirmText && !window.confirm(confirmText)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+      await load();
+    } catch (err) {
+      setError(describeAdminError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!data) {
+    return error ? <p role="alert">{error}</p> : <p>Loading…</p>;
+  }
+
+  const { game, questions } = data;
+  const shown = effectiveStatus(game, now);
+  const published = game.code !== "";
+  const screenUrl = `${window.location.origin}/screen/${game.screenToken}`;
+  const notStarted = game.startsAt !== null && game.startsAt > now;
+
+  return (
+    <div>
+      <div className="page-head">
+        <h1>{game.title}</h1>
+        <StatusBadge status={shown} />
+      </div>
+      <p className="muted">
+        {game.homeTeam} vs {game.opponent}
+        {game.stadium ? ` · ${game.stadium}` : ""} ·{" "}
+        {formatDateTime(game.startsAt)}
+      </p>
+
+      {error && <p role="alert">{error}</p>}
+
+      {game.status === "draft" && (
+        <div className="modal-actions">
+          <Link className="btn primary" to={`/admin/games/${game.id}/edit?step=2`}>
+            Continue setup
+          </Link>
+        </div>
+      )}
+
+      {published && game.status !== "ended" && game.status !== "cancelled" && (
+        <section>
+          <p>Players join with this PIN:</p>
+          <div className="pin">{game.code}</div>
+          <p className="muted">
+            {window.location.origin}/join?code={game.code}
+          </p>
+
+          <div className="modal-actions">
+            <button
+              className="btn primary"
+              onClick={() => window.open(screenUrl, "_blank", "noopener")}
+            >
+              Open big screen
+            </button>
+            {game.status === "lobby" && notStarted && (
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={() =>
+                  void act(
+                    () => startGameNow(game.id),
+                    "Start the game early? It will begin in about 35 seconds, so all players have time to see it.",
+                  )
+                }
+              >
+                Start now
+              </button>
+            )}
+            <button
+              className="btn danger"
+              disabled={busy}
+              onClick={() =>
+                void act(
+                  () => endGame(game.id),
+                  "End the game now? Players will see the final results.",
+                )
+              }
+            >
+              End game
+            </button>
+          </div>
+        </section>
+      )}
+
+      {game.status === "ended" && (
+        <section>
+          <h2>Top players</h2>
+          {game.finalTop && game.finalTop.length > 0 ? (
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {game.finalTop.map((row) => (
+                  <tr key={row.rank}>
+                    <td>{row.rank}</td>
+                    <td>{row.nickname}</td>
+                    <td>{row.score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>No players scored in this game.</p>
+          )}
+        </section>
+      )}
+
+      <section>
+        <h2>Questions ({questions.length})</h2>
+        <ol className="question-list">
+          {questions.map((q) => (
+            <li key={q.id}>
+              <div>
+                <strong>{q.text}</strong>
+                <div className="muted">
+                  Answer: {q.options[q.correctOption]}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p>
+        <Link to="/admin/games">Back to games</Link>
+      </p>
+    </div>
+  );
+}

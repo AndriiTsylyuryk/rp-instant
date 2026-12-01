@@ -15,6 +15,7 @@ const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
 const AdminPlaceholder = lazy(() => import("./pages/admin/AdminPlaceholder"));
 const AdminGames = lazy(() => import("./pages/admin/AdminGames"));
 const GameWizard = lazy(() => import("./pages/admin/GameWizard"));
+const GameDetail = lazy(() => import("./pages/admin/GameDetail"));
 const AdminBank = lazy(() => import("./pages/admin/AdminBank"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="games" element={<AdminGames />} />
           <Route path="games/new" element={<GameWizard />} />
           <Route path="games/:id/edit" element={<GameWizard />} />
+          <Route path="games/:id" element={<GameDetail />} />
           <Route path="bank" element={<AdminBank />} />
           <Route path="fans" element={<AdminPlaceholder title="Fans" />} />
           <Route

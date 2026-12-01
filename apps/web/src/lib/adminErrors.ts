@@ -7,6 +7,7 @@ const MESSAGES: Record<string, string> = {
   game_locked: "This game can no longer be edited.",
   already_published: "This game is already published.",
   code_unavailable: "Could not generate a free PIN. Please try again.",
+  already_started: "The game has already started.",
   not_in_lobby: "The game can only be started early while it is in the lobby.",
   not_running: "Only a game that is open or running can be ended.",
   not_found: "Not found.",
