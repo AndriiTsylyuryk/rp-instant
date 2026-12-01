@@ -51,7 +51,8 @@ async function goLive(game: Game, status: Game["status"]): Promise<void> {
   invalidateGame(game);
 }
 
-async function endGame(game: Game): Promise<void> {
+export async function endGame(game: Game): Promise<void> {
+  invalidateBoard(game.id);
   const board = await getBoard(game.id);
   await saveFinalTop(game.id, board.top);
   invalidateGame(game);

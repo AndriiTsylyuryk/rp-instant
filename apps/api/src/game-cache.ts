@@ -75,9 +75,15 @@ export function getCachedGameByScreenToken(
   return load(`screen:${token}`, () => getGameByScreenToken(token));
 }
 
+export function invalidateGameById(id: string, code?: string): void {
+  cache.delete(`id:${id}`);
+  if (code) {
+    cache.delete(`code:${code.toLocaleUpperCase()}`);
+  }
+}
+
 export function invalidateGame(game: Game): void {
-  cache.delete(`id:${game.id}`);
-  cache.delete(`code:${game.code.toLocaleUpperCase()}`);
+  invalidateGameById(game.id, game.code);
 }
 
 export function sweepGameCache(now: number = Date.now()): void {

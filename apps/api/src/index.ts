@@ -4,6 +4,7 @@ import { registerErrorHandler } from "./errors.js";
 import { playRoutes } from "./routes/play.js";
 import { authRoutes } from "./routes/auth.js";
 import { accountRoutes } from "./routes/account.js";
+import { adminRoutes } from "./routes/admin.js";
 import { startAuthSessionSweep } from "./auth/session-store.js";
 import { startCacheSweep } from "./cache-sweep.js";
 import { logger } from "./logger.js";
@@ -22,6 +23,7 @@ app.decorateRequest("auth", null);
 await app.register(playRoutes, { prefix: "/api" });
 await app.register(authRoutes, { prefix: "/api" });
 await app.register(accountRoutes, { prefix: "/api" });
+await app.register(adminRoutes, { prefix: "/api" });
 startAuthSessionSweep();
 startCacheSweep();
 
