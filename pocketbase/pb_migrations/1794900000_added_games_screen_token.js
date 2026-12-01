@@ -1,11 +1,11 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
- * games.screen_token: непередбачуваний токен для екрана арени (/screen/:token).
- * Екран більше не відкривається за коротким кодом приєднання, який легко перебрати.
+ * games.screen_token: an unguessable token for the arena screen (/screen/:token).
+ * The screen no longer opens with the short join code, which is easy to brute-force.
  *
- *  - нові ігри: PB сам генерує 24 символи [A-Za-z0-9] (autogeneratePattern);
- *  - наявні ігри: заповнюємо нижче одноразово;
- *  - правила колекції games = null, тож токен читає лише API під superuser.
+ *  - new games: PB generates 24 characters [A-Za-z0-9] itself (autogeneratePattern);
+ *  - existing games: backfilled once below;
+ *  - the games collection rules are null, so only the API (superuser) can read the token.
  */
 migrate((app) => {
   const collection = app.findCollectionByNameOrId("games")
@@ -29,7 +29,7 @@ migrate((app) => {
   collection.addIndex("idx_games_screen_token", true, "screen_token", "screen_token != ''")
   app.save(collection)
 
-  // Backfill: у вже створених ігор токена ще немає.
+  // Backfill: games created earlier have no token yet.
   for (const game of app.findAllRecords("games")) {
     if (!game.getString("screen_token")) {
       game.set("screen_token", $security.randomString(24))

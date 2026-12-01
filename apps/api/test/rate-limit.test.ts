@@ -11,7 +11,7 @@ beforeEach(() => {
 });
 
 describe("rateLimit", () => {
-  it("пропускає до max запитів і відсікає наступні з 429", async () => {
+  it("allows up to max requests and rejects the rest with 429", async () => {
     const limit = rateLimit({ name: "t1", max: 2, windowMs: 60_000 });
 
     await limit(req("1.1.1.1"));
@@ -23,14 +23,14 @@ describe("rateLimit", () => {
     });
   });
 
-  it("рахує різні IP окремо", async () => {
+  it("counts different IPs separately", async () => {
     const limit = rateLimit({ name: "t2", max: 1, windowMs: 60_000 });
 
     await limit(req("1.1.1.1"));
     await expect(limit(req("2.2.2.2"))).resolves.toBeUndefined();
   });
 
-  it("підтримує власний ключ (наприклад, email)", async () => {
+  it("supports a custom key (e.g. email)", async () => {
     const limit = rateLimit({
       name: "t3",
       max: 1,

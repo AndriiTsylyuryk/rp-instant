@@ -222,7 +222,7 @@ async function answeredSlice(gameId: string, participantId: string) {
     .filter((answer) => answer.index >= 0);
 }
 
-/** Змінюється, коли змінюється час розкладу (клієнт тоді перезавантажує його). */
+/** Changes when the schedule time changes (the client then reloads it). */
 function scheduleKeyOf(game: Game): string | null {
   if (game.startsAt === null || game.schedule === null) {
     return null;

@@ -2,8 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 
 /**
- * Прикладна помилка API. `code` — частина контракту з клієнтом,
- * `message` лишається для логів (тут дорівнює коду для сумісності).
+ * Application error of the API. `code` is part of the contract with the client,
+ * `message` stays for logs (equal to the code here for compatibility).
  */
 export class AppError extends Error {
   readonly statusCode: number;
@@ -21,7 +21,7 @@ export function isAppError(err: unknown): err is AppError {
   return err instanceof AppError;
 }
 
-/** Єдиний формат помилок API: { error: "<code>" }. */
+/** Single error format of the API: { error: "<code>" }. */
 export function registerErrorHandler(app: FastifyInstance): void {
   app.setErrorHandler((err, req, reply) => {
     if (isAppError(err)) {

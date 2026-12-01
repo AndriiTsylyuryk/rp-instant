@@ -98,7 +98,7 @@ export type FanGame = {
   playedAt: string | null;
   nickname: string;
   score: number;
-  /** лише для завершених ігор; null, якщо гравець прихований */
+  /** only for ended games; null if the player is hidden */
   rank: number | null;
   players: number | null;
 };

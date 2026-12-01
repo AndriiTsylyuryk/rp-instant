@@ -55,7 +55,7 @@ function load(): Promise<GsiId> {
   return loading;
 }
 
-/** Малює офіційну кнопку Google; повертає функцію відписки. */
+/** Renders the official Google button; returns an unsubscribe function. */
 export async function renderGoogleButton(
   parent: HTMLElement,
   onCredential: (credential: string) => void,

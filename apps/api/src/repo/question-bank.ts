@@ -46,7 +46,7 @@ function toBankItem(row: BankRow): BankItem {
   };
 }
 
-/** Питання свого клубу, не заархівоване. null для чужого або відсутнього. */
+/** A question of the own club that is not archived. null for a foreign or missing one. */
 async function getOwnRow(id: string, clubId: string): Promise<BankRow | null> {
   try {
     const row = await withPb(() =>

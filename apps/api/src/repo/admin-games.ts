@@ -157,7 +157,7 @@ export async function createDraftGame(input: {
       stadium: input.stadium,
       starts_at: new Date(input.startsAt).toISOString(),
       status: "draft",
-      // обов'язкове в PB (1..30); справжнє значення виставляється при публікації
+      // required in PB (1..30); the real value is set on publish
       lobby_minutes: 1,
     }),
   );

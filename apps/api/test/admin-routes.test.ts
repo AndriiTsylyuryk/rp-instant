@@ -345,7 +345,7 @@ describe("publish", () => {
       GAME_ID,
       expect.objectContaining({
         code: res.json().code,
-        lobbyMinutes: 30, // старт через годину, у PB стеля 30
+        lobbyMinutes: 30, // starts in an hour, PB caps it at 30
         schedule: expect.objectContaining({ questionCount: 3 }),
       }),
     );

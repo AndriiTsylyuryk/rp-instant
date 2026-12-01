@@ -62,11 +62,11 @@ function toDraft(q: AdminQuestion): QuestionDraft {
 const STEPS = ["Details", "Questions", "PIN and screen"];
 
 /**
- * Майстер створення гри з 3 кроків.
- *   1. Деталі: назва, команди, дата і стадіон. Після кроку 1 гра зберігається
- *      як чернетка (можна закрити вкладку й повернутися зі списку ігор).
- *   2. Питання: ліворуч додавання (своє, AI, з банку), праворуч список із редагуванням.
- *   3. Публікація: PIN і посилання на великий екран.
+ * Three-step game creation wizard.
+ *   1. Details: title, teams, date and stadium. After step 1 the game is saved
+ *      as a draft (you can close the tab and come back from the games list).
+ *   2. Questions: add on the left (own, AI, from the bank), an editable list on the right.
+ *   3. Publish: the PIN and a link to the big screen.
  */
 export default function GameWizard() {
   const { id } = useParams();
@@ -109,12 +109,12 @@ export default function GameWizard() {
   if (loading) return <p>Loading…</p>;
   if (loadError || !club) return <p role="alert">{loadError}</p>;
 
-  // Майстер лише для чернеток (опубліковану гру відкриваємо як сторінку гри).
+  // The wizard is for drafts only (a published game opens as the game page).
   if (game && game.status !== "draft" && !published) {
     return <Navigate to={`/admin/games/${game.id}`} replace />;
   }
 
-  // Кроки 2-3 без збереженої гри неможливі.
+  // Steps 2-3 are impossible without a saved game.
   const current: Step = !game ? 1 : step;
 
   return (
@@ -170,7 +170,7 @@ export default function GameWizard() {
   );
 }
 
-/* ───────── крок 1: деталі ───────── */
+/* ───────── step 1: details ───────── */
 
 const DetailsFields = GameDetails.extend({
   startsAt: z.string().min(1, "Pick a start date and time."),
@@ -265,7 +265,7 @@ function DetailsStep({
   );
 }
 
-/* ───────── крок 2: питання ───────── */
+/* ───────── step 2: questions ───────── */
 
 type ModalState =
   | { kind: "edit"; index: number | null }
@@ -488,7 +488,7 @@ function QuestionsStep({
   );
 }
 
-/* ───────── крок 3: PIN і екран ───────── */
+/* ───────── step 3: PIN and screen ───────── */
 
 function PublishStep({
   game,

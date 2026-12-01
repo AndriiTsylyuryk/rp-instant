@@ -26,7 +26,7 @@ beforeEach(async () => {
 });
 
 describe("auth session store", () => {
-  it("зберігає хеш токена, а не сам токен", async () => {
+  it("stores the token hash, not the token itself", async () => {
     const { token } = await store.createAuthSession({
       userId: "u1",
       role: "manager",
@@ -38,7 +38,7 @@ describe("auth session store", () => {
     expect(saved.tokenHash).not.toBe(token);
   });
 
-  it("після створення читає з пам'яті без запитів у БД", async () => {
+  it("reads from memory after creation, without DB queries", async () => {
     const { token } = await store.createAuthSession({
       userId: "u1",
       role: "manager",
@@ -51,7 +51,7 @@ describe("auth session store", () => {
     expect(mocks.findAuthSession).not.toHaveBeenCalled();
   });
 
-  it("при промаху кешу читає з БД один раз", async () => {
+  it("reads from the DB once on a cache miss", async () => {
     mocks.findAuthSession.mockResolvedValue({
       rowId: "row_9",
       userId: "u9",
@@ -66,13 +66,13 @@ describe("auth session store", () => {
     expect(mocks.findAuthSession).toHaveBeenCalledTimes(1);
   });
 
-  it("невідомий токен → null", async () => {
+  it("unknown token → null", async () => {
     mocks.findAuthSession.mockResolvedValue(null);
 
     expect(await store.getAuthSession("nope")).toBeNull();
   });
 
-  it("протермінована сесія → null і видалення рядка", async () => {
+  it("expired session → null and the row is deleted", async () => {
     mocks.findAuthSession.mockResolvedValue({
       rowId: "row_old",
       userId: "u1",
@@ -85,7 +85,7 @@ describe("auth session store", () => {
     expect(mocks.deleteAuthSession).toHaveBeenCalledWith("row_old");
   });
 
-  it("destroy прибирає сесію з кешу та з БД", async () => {
+  it("destroy removes the session from the cache and the DB", async () => {
     const { token } = await store.createAuthSession({
       userId: "u1",
       role: "fan",

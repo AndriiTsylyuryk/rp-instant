@@ -4,7 +4,7 @@ import type { LeaderboardRow } from "@rp/shared";
 export const MAX_QUESTIONS = MAX_GAME_QUESTIONS;
 import { http } from "./http";
 
-/* Типи відповідають apps/api/src/repo/admin-games.ts і question-bank.ts. */
+/* Types match apps/api/src/repo/admin-games.ts and question-bank.ts. */
 
 export type GameStatus = "draft" | "lobby" | "live" | "ended" | "cancelled";
 export type Topic = "club" | "history" | "players" | "opponents";
@@ -13,7 +13,7 @@ export type Origin = "manual" | "ai" | "saved_from_game";
 export const TOPICS: Topic[] = ["club", "history", "players", "opponents"];
 export const DEFAULT_QUESTIONS = 10;
 
-/** Питання у формі майстра. origin лише клієнтське (на сервер не йде). */
+/** A question in the wizard form. origin is client-only (not sent to the server). */
 export type QuestionDraft = {
   text: string;
   options: string[];
@@ -86,7 +86,7 @@ export type GameFields = {
   startsAt: number;
 };
 
-/* ───────── клуб ───────── */
+/* ───────── club ───────── */
 
 export async function getClub(): Promise<Club> {
   const { data } = await http.get<{ club: Club }>("/admin/club");
@@ -98,7 +98,7 @@ export async function updateStadium(stadium: string): Promise<Club> {
   return data.club;
 }
 
-/* ───────── ігри ───────── */
+/* ───────── games ───────── */
 
 export async function listGames(page: number): Promise<Page<AdminGameSummary>> {
   const { data } = await http.get<Page<AdminGameSummary>>("/admin/games", {
@@ -168,7 +168,7 @@ export async function endGame(id: string): Promise<void> {
   await http.post(`/admin/games/${id}/end`);
 }
 
-/* ───────── банк питань ───────── */
+/* ───────── question bank ───────── */
 
 export async function listBank(params: {
   page: number;
