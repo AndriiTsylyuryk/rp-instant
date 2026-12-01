@@ -11,7 +11,7 @@ const VUS = Number(__ENV.VUS || 2000);
 const JOIN_SPREAD_MS = Number(__ENV.JOIN_SPREAD_MS || 10000);
 const LEGACY = __ENV.LEGACY === "1";
 
-// Константи з packages/shared/src/constants.ts
+// Constants from packages/shared/src/constants.ts
 const C = {
   PREFETCH_MS: 4000,
   PREFETCH_JITTER_MS: 3500,
@@ -48,9 +48,9 @@ export const options = {
 const joinSuccess = new Rate("join_success");
 const stateSuccess = new Rate("state_success");
 const stateLatency = new Trend("state_latency");
-// nextQuestion є у відповіді, отриманій у вікні префетчу
+// nextQuestion is in a response received in the prefetch window
 const prefetchPresent = new Rate("prefetch_present");
-// за скільки мс до відкриття отримано питання
+// how many ms before opening the question was received
 const prefetchLead = new Trend("prefetch_lead_ms");
 const polls = new Counter("polls");
 
@@ -69,7 +69,7 @@ function boundaryDelay(s) {
   return floor(left + Math.random() * C.BOUNDARY_JITTER_MS);
 }
 
-// Порт nextPollDelay з packages/shared/src/client-schedule.ts
+// Port of nextPollDelay from packages/shared/src/client-schedule.ts
 function nextDelay(s) {
   if (s.phase === "ended") return null;
   if (typeof s.phase === "string") return C.HEARTBEAT_MS;
@@ -145,14 +145,14 @@ export default function () {
     try {
       s = res.json();
     } catch (_) {
-      // не JSON
+      // not JSON
     }
     if (!ok || !s) {
       sleep(3);
       continue;
     }
 
-    // Чи є питання у вікні префетчу (крім останньої паузи, де наступного немає)
+    // Whether the question is in the prefetch window (except the last pause, which has no next one)
     if (
       typeof s.phase !== "string" &&
       s.phase.type === "pause" &&

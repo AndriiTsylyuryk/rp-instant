@@ -21,7 +21,7 @@ const MESSAGES: Record<string, string> = {
   network: "No connection to the server.",
 };
 
-/** Текст помилки для кабінету менеджера. */
+/** Error text for the manager cabinet. */
 export function describeAdminError(err: unknown): string {
   if (isApiError(err)) {
     if (MESSAGES[err.code]) return MESSAGES[err.code];

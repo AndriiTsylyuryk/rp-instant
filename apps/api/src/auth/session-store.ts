@@ -120,7 +120,7 @@ export async function destroyAuthSession(token: string): Promise<void> {
   }
 }
 
-/** Вихід з усіх пристроїв (напр. при видаленні акаунта). */
+/** Sign out everywhere (e.g. when an account is deleted). */
 export async function destroyUserAuthSessions(userId: string): Promise<void> {
   for (const [hash, session] of cache) {
     if (session.userId === userId) {
@@ -130,7 +130,7 @@ export async function destroyUserAuthSessions(userId: string): Promise<void> {
   await deleteAuthSessionsByUser(userId);
 }
 
-/** Нікнейм живе в profile сесії, тож оновлюємо і БД, і кеш. */
+/** The nickname lives in the session profile, so update both the DB and the cache. */
 export async function updateUserNickname(
   userId: string,
   nickname: string,

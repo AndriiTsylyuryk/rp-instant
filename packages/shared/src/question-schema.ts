@@ -1,13 +1,10 @@
 import { z } from "zod";
 
-/** Скільки варіантів відповіді має питання (correct_option у PB: 0..3). */
 export const QUESTION_OPTION_COUNT = 4;
-/** Most questions one game can have (the API rejects more). */
 export const MAX_GAME_QUESTIONS = 20;
 
 const collapse = (s: string) => s.trim().replace(/\s+/g, " ");
 
-/** Рядок із обрізаними пробілами; повідомлення бачить користувач у формі. */
 export const text = (min: number, max: number, message?: string) =>
   z
     .string()
@@ -29,7 +26,6 @@ export const CorrectOption = z
   .min(0)
   .max(QUESTION_OPTION_COUNT - 1);
 
-/** Спільні поля питання: форма в майстрі/банку і тіло запиту до API. */
 export const QuestionFields = z.object({
   text: text(3, 300, "The question needs at least 3 characters."),
   options: QuestionOptions,

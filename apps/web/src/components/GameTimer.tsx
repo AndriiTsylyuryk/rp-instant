@@ -2,16 +2,16 @@ import { useState } from "react";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
 
 type Props = {
-  /** Серверний час, коли відлік закінчується (state.nextBoundaryAt). */
+  /** Server time when the countdown ends (state.nextBoundaryAt). */
   targetAt: number;
-  /** Серверний час відповіді (state.serverNow). */
+  /** Server time of the response (state.serverNow). */
   serverNow: number;
-  /** Повна тривалість фази в секундах (для частки кола). */
+  /** Full phase length in seconds (for the share of the ring). */
   totalSeconds: number;
   size?: number;
-  /** Цифри у форматі m:ss (лобі) замість секунд (питання). */
+  /** Digits as m:ss (lobby) instead of seconds (question). */
   clock?: boolean;
-  /** Колір змінюється від зеленого до червоного в кінці (питання). */
+  /** The color turns from green to red at the end (question). */
   urgency?: boolean;
 };
 
@@ -26,12 +26,12 @@ function formatClock(seconds: number): string {
 }
 
 /**
- * Єдиний коло-таймер гри (лобі, питання, головний екран).
+ * The single ring timer of the game (lobby, question, big screen).
  *
- * Бібліотека відлічує за власним годинником, тому залишок рахуємо із серверних
- * часів один раз при монтуванні: так відлік не залежить від годинника клієнта,
- * а пізній вхід дає правильну частку кола. Опитування таймер не перезапускає.
- * Щоб перезапустити його для нової фази чи питання, змініть `key` у викликача.
+ * The library counts on its own clock, so the remaining time is computed from server
+ * times once on mount: the countdown does not depend on the client clock,
+ * and a late join gets the right share of the ring. Polling does not restart the timer.
+ * To restart it for a new phase or question, change `key` in the caller.
  */
 export function GameTimer({
   targetAt,
@@ -43,7 +43,7 @@ export function GameTimer({
 }: Props) {
   const [{ initial, duration }] = useState(() => {
     const left = Math.max(0, (targetAt - serverNow) / 1000);
-    // Якщо початок пересунули далі, ніж лобі тривало, коло лишається повним.
+    // If the start was moved further than the lobby lasted, the ring stays full.
     const total = Math.max(totalSeconds, left);
     return { initial: left, duration: total };
   });

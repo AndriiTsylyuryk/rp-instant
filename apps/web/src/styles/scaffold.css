@@ -32,7 +32,7 @@
 .sidebar nav a { text-decoration: none; padding: 4px 0; }
 .sidebar nav a.active { font-weight: 700; }
 
-/* ───── кабінет менеджера ───── */
+/* ───── manager cabinet ───── */
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .table { width: 100%; border-collapse: collapse; margin: 12px 0; }
 .table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }

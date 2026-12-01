@@ -13,7 +13,7 @@ import { describeAdminError } from "../../lib/adminErrors";
 
 type ModalState = { kind: "new" } | { kind: "edit"; item: BankItem } | null;
 
-/** Вкладка Question bank: пошук, фільтр за темою, створення, правка, архівація. */
+/** Question bank tab: search, topic filter, create, edit, archive. */
 export default function AdminBank() {
   const [page, setPage] = useState(1);
   const [topic, setTopic] = useState<Topic | "">("");

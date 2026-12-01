@@ -10,7 +10,7 @@ import { Modal } from "./Modal";
 type Props = {
   title: string;
   initial?: QuestionDraft;
-  /** Якщо задано, показується вибір теми (банк питань) зі значенням за замовчуванням. */
+  /** When set, a topic picker (question bank) is shown with this default. */
   topic?: Topic;
   onSave: (question: QuestionDraft, topic: Topic) => void | Promise<void>;
   onDelete?: () => void | Promise<void>;

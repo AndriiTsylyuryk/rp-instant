@@ -1,10 +1,10 @@
 /// <reference path="../pb_data/types.d.ts" />
 /**
- * Поля для майстра створення гри (кабінет менеджера):
+ * Fields for the game creation wizard (manager cabinet):
  *  - games: home_team, opponent, stadium;
- *  - clubs: stadium (значення за замовчуванням для нових ігор);
- *  - games.join_code більше не обов'язковий: чернетка ще не має PIN, його
- *    генерують при публікації. Унікальність лише для опублікованих не завершених ігор.
+ *  - clubs: stadium (default for new games);
+ *  - games.join_code is no longer required: a draft has no PIN yet, it is
+ *    generated on publish. Unique only among published, unfinished games.
  */
 migrate((app) => {
   const games = app.findCollectionByNameOrId("games")

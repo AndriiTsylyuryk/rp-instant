@@ -9,7 +9,6 @@ type Props = {
   children: ReactNode;
 };
 
-/** Esc and a click on the backdrop close it; a modal opened over a modal also works. */
 export function Modal({ title, onClose, children }: Props) {
   return (
     <ReactModal

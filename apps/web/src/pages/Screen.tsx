@@ -5,7 +5,7 @@ import { useGameState } from "../hooks/useGameState";
 import { QUESTION_TIME_S } from "@rp/shared";
 
 export default function Screen() {
-  // Екран відкривається за непередбачуваним токеном, а не за кодом приєднання.
+  // The screen opens with an unguessable token, not the join code.
   const { token = "" } = useParams();
   const { state, error } = useGameState(
     (opts) => fetchScreenState(token, opts),
@@ -22,7 +22,7 @@ export default function Screen() {
     return (
       <div>
         <h1>Winner</h1>
-        {/* TODO BE: public GET /game/results?code= з final_top  */}
+        {/* TODO BE: public GET /game/results?code= with final_top */}
       </div>
     );
   }

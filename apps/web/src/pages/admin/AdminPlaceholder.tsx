@@ -1,4 +1,4 @@
-/** Заглушка вкладки кабінету, поки розділ не реалізовано. */
+/** Placeholder for a cabinet tab until the section is built. */
 export default function AdminPlaceholder({ title }: { title: string }) {
   return (
     <div>

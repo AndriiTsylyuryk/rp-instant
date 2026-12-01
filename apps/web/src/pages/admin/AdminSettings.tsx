@@ -7,7 +7,7 @@ import { describeAdminError } from "../../lib/adminErrors";
 
 const Fields = GameDetails.pick({ stadium: true });
 
-/** Вкладка Settings: значення клубу, що підставляються в нові ігри. */
+/** Settings tab: club values that fill in new games. */
 export default function AdminSettings() {
   const {
     register,

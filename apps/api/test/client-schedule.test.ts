@@ -80,7 +80,7 @@ describe("nextPollDelay lobby", () => {
       0,
       () => 0,
     )!;
-    // старт + (5000 - 4000) = перший момент, коли сервер віддає питання
+    // start + (5000 - 4000) = first moment the server returns the question
     expect(delay).toBe(8000 + 1000);
   });
 });

@@ -66,11 +66,11 @@ export default function JoinName() {
     return <Navigate to="/play" replace />;
   }
 
-  // Фан із нікнеймом: приєднуємося, показуємо замітку замість форми.
+  // A fan with a nickname: join straight away and show a note instead of the form.
   if (viewer?.kind === "fan" && viewer.fan.nickname.trim() && !error) {
     return (
       <div className="page center">
-        <p>Приєднуємося до гри…</p>
+        <p>Joining the game…</p>
       </div>
     );
   }

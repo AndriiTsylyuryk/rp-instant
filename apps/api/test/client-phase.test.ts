@@ -38,7 +38,7 @@ describe("localPhaseAt", () => {
 describe("ServerClock", () => {
   it("derives the offset from the middle of the round trip", () => {
     const clock = new ServerClock(() => 2000);
-    // запит 1000..1200, сервер відповів 5100 => серверний час ~ 1100 + 4000
+    // request 1000..1200, server answered 5100 => server time ~ 1100 + 4000
     clock.addSample(5100, 1000, 1200);
     expect(clock.offset()).toBe(4000);
     expect(clock.now()).toBe(6000);
@@ -54,7 +54,7 @@ describe("ServerClock", () => {
   it("forgets samples older than the window", () => {
     const clock = new ServerClock(() => 0);
     clock.addSample(5020, 1000, 1040); // offset 4000
-    clock.addSample(200_200, 200_000, 200_200); // offset 100, далеко за вікном першого
+    clock.addSample(200_200, 200_000, 200_200); // offset 100, far outside the first window
     expect(clock.offset()).toBe(100);
   });
 });

@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 
-/** Без схожих символів (0/O, 1/I): код читають із великого екрана. */
+/** No look-alike characters (0/O, 1/I): players read the code from the big screen. */
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const JOIN_CODE_LENGTH = 6;
 
