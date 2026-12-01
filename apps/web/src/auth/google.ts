@@ -55,7 +55,6 @@ function load(): Promise<GsiId> {
   return loading;
 }
 
-/** Renders the official Google button; returns an unsubscribe function. */
 export async function renderGoogleButton(
   parent: HTMLElement,
   onCredential: (credential: string) => void,

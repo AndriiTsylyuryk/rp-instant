@@ -7,7 +7,6 @@ import { describeAdminError } from "../../lib/adminErrors";
 
 const Fields = GameDetails.pick({ stadium: true });
 
-/** Settings tab: club values that fill in new games. */
 export default function AdminSettings() {
   const {
     register,

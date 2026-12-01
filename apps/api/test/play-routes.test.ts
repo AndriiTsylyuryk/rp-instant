@@ -779,7 +779,7 @@ describe("play cookie lifetime", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.headers["set-cookie"]).toContain("rp_play=token_1");
-    expect(res.headers["set-cookie"]).toContain("Max-Age=82800"); // 23 h
+    expect(res.headers["set-cookie"]).toContain("Max-Age=82800");
   });
 
   it("closes access once the 24h window is over", async () => {

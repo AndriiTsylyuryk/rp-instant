@@ -40,7 +40,6 @@ import {
 type Step = 1 | 2 | 3;
 type Published = { code: string; screenToken: string };
 
-/** The part of a question the server stores (origin stays on the client). */
 function toSaved(q: QuestionDraft) {
   return {
     text: q.text,
@@ -61,13 +60,6 @@ function toDraft(q: AdminQuestion): QuestionDraft {
 
 const STEPS = ["Details", "Questions", "PIN and screen"];
 
-/**
- * Three-step game creation wizard.
- *   1. Details: title, teams, date and stadium. After step 1 the game is saved
- *      as a draft (you can close the tab and come back from the games list).
- *   2. Questions: add on the left (own, AI, from the bank), an editable list on the right.
- *   3. Publish: the PIN and a link to the big screen.
- */
 export default function GameWizard() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -109,12 +101,10 @@ export default function GameWizard() {
   if (loading) return <p>Loading…</p>;
   if (loadError || !club) return <p role="alert">{loadError}</p>;
 
-  // The wizard is for drafts only (a published game opens as the game page).
   if (game && game.status !== "draft" && !published) {
     return <Navigate to={`/admin/games/${game.id}`} replace />;
   }
 
-  // Steps 2-3 are impossible without a saved game.
   const current: Step = !game ? 1 : step;
 
   return (
@@ -170,8 +160,6 @@ export default function GameWizard() {
   );
 }
 
-/* ───────── step 1: details ───────── */
-
 const DetailsFields = GameDetails.extend({
   startsAt: z.string().min(1, "Pick a start date and time."),
 });
@@ -193,7 +181,6 @@ function DetailsStep({
     formState: { errors, isSubmitting },
   } = useForm<DetailsInput, unknown, DetailsValues>({
     resolver: zodResolver(DetailsFields),
-    // Home team and stadium come from the club, but can be changed.
     defaultValues: {
       title: game?.title ?? "",
       homeTeam: game?.homeTeam ?? club.name,
@@ -264,8 +251,6 @@ function DetailsStep({
     </form>
   );
 }
-
-/* ───────── step 2: questions ───────── */
 
 type ModalState =
   | { kind: "edit"; index: number | null }
@@ -487,8 +472,6 @@ function QuestionsStep({
     </div>
   );
 }
-
-/* ───────── step 3: PIN and screen ───────── */
 
 function PublishStep({
   game,

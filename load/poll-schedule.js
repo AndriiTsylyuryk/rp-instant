@@ -48,9 +48,7 @@ export const options = {
 const joinSuccess = new Rate("join_success");
 const stateSuccess = new Rate("state_success");
 const stateLatency = new Trend("state_latency");
-// nextQuestion is in a response received in the prefetch window
 const prefetchPresent = new Rate("prefetch_present");
-// how many ms before opening the question was received
 const prefetchLead = new Trend("prefetch_lead_ms");
 const polls = new Counter("polls");
 
@@ -145,14 +143,12 @@ export default function () {
     try {
       s = res.json();
     } catch (_) {
-      // not JSON
     }
     if (!ok || !s) {
       sleep(3);
       continue;
     }
 
-    // Whether the question is in the prefetch window (except the last pause, which has no next one)
     if (
       typeof s.phase !== "string" &&
       s.phase.type === "pause" &&

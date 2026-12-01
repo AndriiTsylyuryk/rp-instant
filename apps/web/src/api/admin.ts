@@ -4,8 +4,6 @@ import type { LeaderboardRow } from "@rp/shared";
 export const MAX_QUESTIONS = MAX_GAME_QUESTIONS;
 import { http } from "./http";
 
-/* Types match apps/api/src/repo/admin-games.ts and question-bank.ts. */
-
 export type GameStatus = "draft" | "lobby" | "live" | "ended" | "cancelled";
 export type Topic = "club" | "history" | "players" | "opponents";
 export type Origin = "manual" | "ai" | "saved_from_game";
@@ -86,8 +84,6 @@ export type GameFields = {
   startsAt: number;
 };
 
-/* ───────── club ───────── */
-
 export async function getClub(): Promise<Club> {
   const { data } = await http.get<{ club: Club }>("/admin/club");
   return data.club;
@@ -97,8 +93,6 @@ export async function updateStadium(stadium: string): Promise<Club> {
   const { data } = await http.patch<{ club: Club }>("/admin/club", { stadium });
   return data.club;
 }
-
-/* ───────── games ───────── */
 
 export async function listGames(page: number): Promise<Page<AdminGameSummary>> {
   const { data } = await http.get<Page<AdminGameSummary>>("/admin/games", {
@@ -167,8 +161,6 @@ export async function startGameNow(id: string): Promise<void> {
 export async function endGame(id: string): Promise<void> {
   await http.post(`/admin/games/${id}/end`);
 }
-
-/* ───────── question bank ───────── */
 
 export async function listBank(params: {
   page: number;

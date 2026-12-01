@@ -29,7 +29,6 @@ migrate((app) => {
   collection.addIndex("idx_games_screen_token", true, "screen_token", "screen_token != ''")
   app.save(collection)
 
-  // Backfill: games created earlier have no token yet.
   for (const game of app.findAllRecords("games")) {
     if (!game.getString("screen_token")) {
       game.set("screen_token", $security.randomString(24))

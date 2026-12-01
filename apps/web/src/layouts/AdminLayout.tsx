@@ -1,7 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 
-/** Tabs of the manager cabinet. */
 const TABS = [
   { to: "/admin/games", label: "Games" },
   { to: "/admin/bank", label: "Question bank" },

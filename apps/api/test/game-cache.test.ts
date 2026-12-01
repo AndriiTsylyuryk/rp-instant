@@ -191,7 +191,7 @@ describe("getCachedGameByScreenToken", () => {
 describe("sweepGameCache", () => {
   it("removes positive entries after the TTL and keeps fresh ones", async () => {
     mocks.getGameByCode.mockResolvedValue(makeGame());
-    await cache.getCachedGameByCode("abc123"); // code: and id:
+    await cache.getCachedGameByCode("abc123");
     expect(cache.gameCacheSize()).toBe(2);
 
     vi.setSystemTime(BASE_TIME + TTL_MS - 1);

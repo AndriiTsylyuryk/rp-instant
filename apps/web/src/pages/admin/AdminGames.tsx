@@ -6,7 +6,6 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatDateTime } from "../../lib/datetime";
 
-/** Games tab: the club's games, with a link to the game or to the wizard. */
 export default function AdminGames() {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Page<AdminGameSummary> | null>(null);

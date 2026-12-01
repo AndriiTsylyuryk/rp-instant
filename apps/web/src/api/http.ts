@@ -24,7 +24,6 @@ export const http = axios.create({
 
 let onSessionExpired: (() => void) | null = null;
 
-/** Called when the backend reports an invalid session (401 no_session). */
 export function setSessionExpiredHandler(handler: (() => void) | null): void {
   onSessionExpired = handler;
 }

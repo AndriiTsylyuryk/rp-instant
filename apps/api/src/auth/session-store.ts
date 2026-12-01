@@ -120,7 +120,6 @@ export async function destroyAuthSession(token: string): Promise<void> {
   }
 }
 
-/** Sign out everywhere (e.g. when an account is deleted). */
 export async function destroyUserAuthSessions(userId: string): Promise<void> {
   for (const [hash, session] of cache) {
     if (session.userId === userId) {

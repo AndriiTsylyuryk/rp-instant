@@ -66,7 +66,6 @@ export default function JoinName() {
     return <Navigate to="/play" replace />;
   }
 
-  // A fan with a nickname: join straight away and show a note instead of the form.
   if (viewer?.kind === "fan" && viewer.fan.nickname.trim() && !error) {
     return (
       <div className="page center">
