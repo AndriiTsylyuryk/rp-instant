@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { useForm } from "react-hook-form";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { joinGame, lookupGame } from "../api/game";
 import { useAuth } from "../auth/useAuth";
@@ -12,7 +12,9 @@ export default function JoinPin() {
   const [params] = useSearchParams();
 
   const fromLink = (params.get("code") ?? "").trim().toUpperCase();
-  const [code, setCode] = useState(fromLink);
+  const { register, handleSubmit } = useForm({
+    defaultValues: { code: fromLink },
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -60,21 +62,18 @@ export default function JoinPin() {
     return <Navigate to="/play" replace />;
   }
 
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    void check(code, false);
-  }
+  const onSubmit = handleSubmit(({ code }) => check(code, false));
 
   return (
-    <form className="form" onSubmit={onSubmit}>
+    <form className="form" onSubmit={(e) => void onSubmit(e)}>
       <h1>Join game</h1>
       <input
         placeholder="Game code"
         autoComplete="off"
         autoCapitalize="characters"
-        value={code}
-        onChange={(e) => setCode(e.target.value.toUpperCase())}
         required
+        style={{ textTransform: "uppercase" }}
+        {...register("code", { setValueAs: (v: string) => v.toUpperCase() })}
       />
       {error && <p role="alert">{error}</p>}
       <button className="btn primary" disabled={busy}>

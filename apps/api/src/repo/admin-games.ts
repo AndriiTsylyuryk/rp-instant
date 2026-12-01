@@ -280,7 +280,7 @@ export async function replaceGameQuestions(
     const created = await withPb(() =>
       pb
         .collection("quizzes")
-        .create<QuizRow>({ game: gameId, position: 0, title: "" }),
+        .create<QuizRow>({ game: gameId, position: 1, title: "" }),
     );
     quizId = created.id;
   }
@@ -299,17 +299,18 @@ export async function replaceGameQuestions(
   await withPb((client) => {
     const batch = client.createBatch();
     const rows = batch.collection("quiz_questions");
-    for (const [position, question] of questions.entries()) {
+    for (const [index, question] of questions.entries()) {
       const data = {
         quiz,
-        position,
+        // 1-based: PocketBase treats 0 as blank in a required number field.
+        position: index + 1,
         kind: "quiz",
         text: question.text,
         options: question.options,
         correct_option: question.correctOption,
         source: question.bankId ?? "",
       };
-      const row = existing[position];
+      const row = existing[index];
       if (row) rows.update(row.id, data);
       else rows.create(data);
     }

@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { Nickname } from "@rp/shared";
 import { updateNicknameApi } from "../api/account";
 import { describeNicknameError } from "../lib/errorMessages";
 
@@ -8,38 +11,44 @@ type Props = {
   onSaved: () => Promise<void>;
 };
 
-export function NicknameForm({ current, onSaved }: Props) {
-  const [value, setValue] = useState(current);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+const Fields = z.object({ nickname: Nickname });
 
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
+export function NicknameForm({ current, onSaved }: Props) {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(Fields),
+    defaultValues: { nickname: current },
+  });
+  const typed = useWatch({ control, name: "nickname" });
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const onSubmit = handleSubmit(async ({ nickname }) => {
+    setServerError(null);
     try {
-      const saved = await updateNicknameApi(value);
-      setValue(saved);
+      const saved = await updateNicknameApi(nickname);
+      reset({ nickname: saved });
       await onSaved();
     } catch (err) {
-      setError(describeNicknameError(err));
-    } finally {
-      setBusy(false);
+      setServerError(describeNicknameError(err));
     }
-  }
+  });
+
+  const shown = errors.nickname?.message ?? serverError;
 
   return (
-    <form className="form" onSubmit={(e) => void onSubmit(e)}>
+    <form className="form" onSubmit={(e) => void onSubmit(e)} noValidate>
       <h2>Nickname</h2>
-      <input
-        minLength={5}
-        maxLength={20}
-        required
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-      {error && <p role="alert">{error}</p>}
-      <button className="btn" disabled={busy || value.trim() === current}>
+      <input {...register("nickname")} maxLength={20} />
+      {shown && <p role="alert">{shown}</p>}
+      <button
+        className="btn"
+        disabled={isSubmitting || typed.trim() === current}
+      >
         Save
       </button>
     </form>

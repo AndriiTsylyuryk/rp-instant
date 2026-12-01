@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { deleteAccountApi } from "../api/account";
 import { useAuth } from "../auth/useAuth";
@@ -9,7 +10,10 @@ export function DeleteAccount() {
   const { refresh } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [password, setPassword] = useState("");
+  const { register, handleSubmit, control } = useForm({
+    defaultValues: { password: "" },
+  });
+  const password = useWatch({ control, name: "password" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,10 +41,7 @@ export function DeleteAccount() {
   return (
     <form
       className="form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void run({ password });
-      }}
+      onSubmit={(e) => void handleSubmit(({ password }) => run({ password }))(e)}
     >
       <h2>Delete account</h2>
       <p>
@@ -52,8 +53,7 @@ export function DeleteAccount() {
         type="password"
         placeholder="Password"
         autoComplete="current-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        {...register("password")}
       />
       <button className="btn" disabled={busy || password === ""}>
         Delete with password

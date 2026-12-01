@@ -1,0 +1,20 @@
+import { z } from "zod";
+import { text } from "./question-schema.js";
+
+export const NICKNAME_MIN = 5;
+export const NICKNAME_MAX = 20;
+
+/** Nickname as the form shows it and the API checks it. */
+export const Nickname = text(
+  NICKNAME_MIN,
+  NICKNAME_MAX,
+  `Nickname must be ${NICKNAME_MIN}–${NICKNAME_MAX} characters.`,
+);
+
+/** Game details (wizard step 1) without the start time, which differs per side. */
+export const GameDetails = z.object({
+  title: text(3, 80, "The title needs at least 3 characters."),
+  homeTeam: text(1, 60, "Enter the home team."),
+  opponent: text(1, 60, "Enter the opponent."),
+  stadium: text(0, 80).optional(),
+});

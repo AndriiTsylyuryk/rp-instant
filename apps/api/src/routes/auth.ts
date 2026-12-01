@@ -1,3 +1,4 @@
+import { Nickname } from "@rp/shared";
 import { z } from "zod";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type {} from "@fastify/cookie";
@@ -53,11 +54,6 @@ const LoginBody = z.object({
   email: Email,
   password: z.string().min(1).max(200),
 });
-
-const Nickname = z
-  .string()
-  .transform((s) => s.trim().replace(/\s+/g, " "))
-  .pipe(z.string().min(5).max(20));
 
 const SignupBody = z.object({
   email: Email,

@@ -1,0 +1,212 @@
+import { MAX_GAME_QUESTIONS } from "@rp/shared";
+import type { LeaderboardRow } from "@rp/shared";
+
+export const MAX_QUESTIONS = MAX_GAME_QUESTIONS;
+import { http } from "./http";
+
+/* Типи відповідають apps/api/src/repo/admin-games.ts і question-bank.ts. */
+
+export type GameStatus = "draft" | "lobby" | "live" | "ended" | "cancelled";
+export type Topic = "club" | "history" | "players" | "opponents";
+export type Origin = "manual" | "ai" | "saved_from_game";
+
+export const TOPICS: Topic[] = ["club", "history", "players", "opponents"];
+export const DEFAULT_QUESTIONS = 10;
+
+/** Питання у формі майстра. origin лише клієнтське (на сервер не йде). */
+export type QuestionDraft = {
+  text: string;
+  options: string[];
+  correctOption: number;
+  bankId?: string | null;
+  origin?: Origin;
+};
+
+export type AdminQuestion = {
+  id: string;
+  position: number;
+  text: string;
+  options: string[];
+  correctOption: number;
+  bankId: string | null;
+};
+
+export type AdminGame = {
+  id: string;
+  clubId: string;
+  title: string;
+  homeTeam: string;
+  opponent: string;
+  stadium: string;
+  status: GameStatus;
+  code: string;
+  startsAt: number | null;
+  lobbyMinutes: number | null;
+  screenToken: string;
+  finalTop: LeaderboardRow[] | null;
+  endedAt: number | null;
+};
+
+export type AdminGameSummary = Pick<
+  AdminGame,
+  "id" | "title" | "homeTeam" | "opponent" | "stadium" | "status" | "code" | "startsAt"
+>;
+
+export type Page<T> = {
+  items: T[];
+  page: number;
+  totalPages: number;
+  totalItems: number;
+};
+
+export type BankItem = {
+  id: string;
+  topic: Topic | null;
+  text: string;
+  options: string[];
+  correctOption: number;
+  origin: Origin;
+  usedCount: number;
+  lastUsedAt: number | null;
+  createdAt: number;
+};
+
+export type Club = {
+  id: string;
+  name: string;
+  stadium: string;
+  locale: "et" | "en";
+};
+
+export type GameFields = {
+  title: string;
+  homeTeam: string;
+  opponent: string;
+  stadium?: string;
+  startsAt: number;
+};
+
+/* ───────── клуб ───────── */
+
+export async function getClub(): Promise<Club> {
+  const { data } = await http.get<{ club: Club }>("/admin/club");
+  return data.club;
+}
+
+export async function updateStadium(stadium: string): Promise<Club> {
+  const { data } = await http.patch<{ club: Club }>("/admin/club", { stadium });
+  return data.club;
+}
+
+/* ───────── ігри ───────── */
+
+export async function listGames(page: number): Promise<Page<AdminGameSummary>> {
+  const { data } = await http.get<Page<AdminGameSummary>>("/admin/games", {
+    params: { page },
+  });
+  return data;
+}
+
+export async function getGame(
+  id: string,
+): Promise<{ game: AdminGame; questions: AdminQuestion[] }> {
+  const { data } = await http.get<{
+    game: AdminGame;
+    questions: AdminQuestion[];
+  }>(`/admin/games/${id}`);
+  return data;
+}
+
+export async function createGame(fields: GameFields): Promise<AdminGame> {
+  const { data } = await http.post<{ game: AdminGame }>("/admin/games", fields);
+  return data.game;
+}
+
+export async function updateGame(
+  id: string,
+  patch: Partial<GameFields>,
+): Promise<AdminGame> {
+  const { data } = await http.patch<{ game: AdminGame }>(
+    `/admin/games/${id}`,
+    patch,
+  );
+  return data.game;
+}
+
+export async function saveQuestions(
+  id: string,
+  questions: QuestionDraft[],
+): Promise<AdminQuestion[]> {
+  const { data } = await http.put<{ questions: AdminQuestion[] }>(
+    `/admin/games/${id}/questions`,
+    {
+      questions: questions.map((q) => ({
+        text: q.text,
+        options: q.options,
+        correctOption: q.correctOption,
+        bankId: q.bankId ?? null,
+      })),
+    },
+  );
+  return data.questions;
+}
+
+export async function publishGame(
+  id: string,
+): Promise<{ code: string; screenToken: string }> {
+  const { data } = await http.post<{ code: string; screenToken: string }>(
+    `/admin/games/${id}/publish`,
+  );
+  return data;
+}
+
+export async function startGameNow(id: string): Promise<void> {
+  await http.post(`/admin/games/${id}/start-now`);
+}
+
+export async function endGame(id: string): Promise<void> {
+  await http.post(`/admin/games/${id}/end`);
+}
+
+/* ───────── банк питань ───────── */
+
+export async function listBank(params: {
+  page: number;
+  perPage?: number;
+  topic?: Topic;
+  q?: string;
+}): Promise<Page<BankItem>> {
+  const { data } = await http.get<Page<BankItem>>("/admin/bank", { params });
+  return data;
+}
+
+export async function createBankItem(input: {
+  topic: Topic;
+  text: string;
+  options: string[];
+  correctOption: number;
+  origin: Origin;
+}): Promise<BankItem> {
+  const { data } = await http.post<{ item: BankItem }>("/admin/bank", input);
+  return data.item;
+}
+
+export async function updateBankItem(
+  id: string,
+  patch: {
+    topic?: Topic;
+    text?: string;
+    options?: string[];
+    correctOption?: number;
+  },
+): Promise<BankItem> {
+  const { data } = await http.patch<{ item: BankItem }>(
+    `/admin/bank/${id}`,
+    patch,
+  );
+  return data.item;
+}
+
+export async function archiveBankItem(id: string): Promise<void> {
+  await http.delete(`/admin/bank/${id}`);
+}
