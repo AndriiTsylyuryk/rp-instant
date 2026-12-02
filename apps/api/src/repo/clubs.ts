@@ -1,3 +1,4 @@
+import { SPORTS, type Sport } from "@rp/shared";
 import { ClientResponseError } from "pocketbase";
 import { pb, withPb } from "./pb.js";
 
@@ -6,6 +7,7 @@ type ClubRow = {
   name: string;
   stadium: string | null;
   locale: "et" | "en" | "";
+  sport: string | null;
 };
 
 export type Club = {
@@ -13,6 +15,7 @@ export type Club = {
   name: string;
   stadium: string;
   locale: "et" | "en";
+  sport: Sport | "";
 };
 
 function toClub(row: ClubRow): Club {
@@ -21,6 +24,7 @@ function toClub(row: ClubRow): Club {
     name: row.name,
     stadium: row.stadium ?? "",
     locale: row.locale === "en" ? "en" : "et",
+    sport: SPORTS.find((sport) => sport === row.sport) ?? "",
   };
 }
 
@@ -34,12 +38,12 @@ export async function getClub(id: string): Promise<Club | null> {
   }
 }
 
-export async function updateClubStadium(
+export async function updateClub(
   id: string,
-  stadium: string,
+  patch: { stadium?: string; sport?: Sport },
 ): Promise<Club> {
   const row = await withPb(() =>
-    pb.collection("clubs").update<ClubRow>(id, { stadium }),
+    pb.collection("clubs").update<ClubRow>(id, patch),
   );
   return toClub(row);
 }

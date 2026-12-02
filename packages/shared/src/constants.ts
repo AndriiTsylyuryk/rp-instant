@@ -18,3 +18,13 @@ export const LOBBY_LAST_MS = 5_000;
 export const COUNTS_RETRY_MS = 400;
 export const HEARTBEAT_MS = 10_000;
 export const MIN_DELAY_MS = 250;
+
+export const SPORTS = [
+  "football",
+  "basketball",
+  "volleyball",
+  "handball",
+  "floorball",
+  "ice_hockey",
+] as const;
+export type Sport = (typeof SPORTS)[number];

@@ -1,9 +1,11 @@
 import { buildSchedule } from "@rp/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { } from "@fastify/cookie";
+import { generateQuestions } from "../admin/gemini.js";
 import { withGameLock } from "../admin/game-lock.js";
 import { generateJoinCode } from "../admin/join-code.js";
 import {
+  AiBody,
   BankItemBody,
   BankItemPatch,
   BankQuery,
@@ -31,7 +33,7 @@ import {
   updateGameFields,
   type AdminGame,
 } from "../repo/admin-games.js";
-import { getClub, updateClubStadium } from "../repo/clubs.js";
+import { getClub, updateClub } from "../repo/clubs.js";
 import { getGameById, moveStartsAt } from "../repo/games.js";
 import {
   archiveBankItem,
@@ -59,6 +61,13 @@ const adminLimit = rateLimit({
   name: "admin-user",
   max: 120,
   windowMs: 60_000,
+  key: byUser,
+});
+
+const aiLimit = rateLimit({
+  name: "ai-user",
+  max: 10,
+  windowMs: 60 * 60_000,
   key: byUser,
 });
 
@@ -114,8 +123,26 @@ export async function adminRoutes(app: FastifyInstance) {
 
   app.patch("/admin/club", write, async (req) => {
     const body = ClubPatch.parse(req.body);
-    return { club: await updateClubStadium(clubIdOf(req), body.stadium) };
+    return { club: await updateClub(clubIdOf(req), body) };
   });
+
+  app.post(
+    "/admin/ai/questions",
+    { preHandler: [csrfGuard, requireRole("manager"), adminLimit, aiLimit] },
+    async (req) => {
+      const body = AiBody.parse(req.body);
+      const club = await getClub(clubIdOf(req));
+      if (!club) throw new AppError(404, "not_found");
+      if (!club.sport) throw new AppError(409, "sport_required");
+      const questions = await generateQuestions({
+        sport: club.sport,
+        locale: club.locale,
+        count: body.count,
+        avoid: body.avoid,
+      });
+      return { questions };
+    },
+  );
 
   app.get("/admin/games", read, async (req) => {
     const { page } = PageQuery.parse(req.query);
