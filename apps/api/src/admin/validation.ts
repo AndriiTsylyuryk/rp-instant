@@ -4,6 +4,7 @@ import {
   MAX_GAME_QUESTIONS,
   QUESTION_OPTION_COUNT,
   QuestionFields,
+  SPORTS,
   text,
 } from "@rp/shared";
 
@@ -64,4 +65,12 @@ export const PageQuery = z.object({
 
 export const IdParam = z.object({ id: PbId });
 
-export const ClubPatch = z.object({ stadium: text(0, 80) });
+export const ClubPatch = z
+  .object({ stadium: text(0, 80), sport: z.enum(SPORTS) })
+  .partial()
+  .refine(nonEmpty);
+
+export const AiBody = z.object({
+  count: z.number().int().min(1).max(10),
+  avoid: z.array(text(1, 300)).max(30).default([]),
+});

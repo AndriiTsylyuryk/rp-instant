@@ -1,5 +1,5 @@
 import { MAX_GAME_QUESTIONS } from "@rp/shared";
-import type { LeaderboardRow } from "@rp/shared";
+import type { LeaderboardRow, Sport } from "@rp/shared";
 
 export const MAX_QUESTIONS = MAX_GAME_QUESTIONS;
 import { http } from "./http";
@@ -9,6 +9,15 @@ import { http } from "./http";
 export type GameStatus = "draft" | "lobby" | "live" | "ended" | "cancelled";
 export type Topic = "club" | "history" | "players" | "opponents";
 export type Origin = "manual" | "ai" | "saved_from_game";
+
+export const SPORT_LABELS: Record<Sport, string> = {
+  football: "Football",
+  basketball: "Basketball",
+  volleyball: "Volleyball",
+  handball: "Handball",
+  floorball: "Floorball",
+  ice_hockey: "Ice hockey",
+};
 
 export const TOPICS: Topic[] = ["club", "history", "players", "opponents"];
 export const DEFAULT_QUESTIONS = 10;
@@ -76,6 +85,7 @@ export type Club = {
   name: string;
   stadium: string;
   locale: "et" | "en";
+  sport: Sport | "";
 };
 
 export type GameFields = {
@@ -93,8 +103,11 @@ export async function getClub(): Promise<Club> {
   return data.club;
 }
 
-export async function updateStadium(stadium: string): Promise<Club> {
-  const { data } = await http.patch<{ club: Club }>("/admin/club", { stadium });
+export async function updateClub(patch: {
+  stadium?: string;
+  sport?: Sport;
+}): Promise<Club> {
+  const { data } = await http.patch<{ club: Club }>("/admin/club", patch);
   return data.club;
 }
 
@@ -209,4 +222,18 @@ export async function updateBankItem(
 
 export async function archiveBankItem(id: string): Promise<void> {
   await http.delete(`/admin/bank/${id}`);
+}
+
+export type AiQuestion = Pick<QuestionDraft, "text" | "options" | "correctOption">;
+
+export async function aiDraftQuestions(input: {
+  count: number;
+  avoid: string[];
+}): Promise<AiQuestion[]> {
+  const { data } = await http.post<{ questions: AiQuestion[] }>(
+    "/admin/ai/questions",
+    input,
+    { timeout: 30_000 },
+  );
+  return data.questions;
 }

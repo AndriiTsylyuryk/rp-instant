@@ -13,7 +13,8 @@ const mocks = vi.hoisted(() => ({
   replaceGameQuestions: vi.fn(),
   markBankUsed: vi.fn(),
   getClub: vi.fn(),
-  updateClubStadium: vi.fn(),
+  updateClub: vi.fn(),
+  generateQuestions: vi.fn(),
   getGameById: vi.fn(),
   moveStartsAt: vi.fn(),
   listBank: vi.fn(),
@@ -40,7 +41,10 @@ vi.mock("../src/repo/admin-games.js", () => ({
 }));
 vi.mock("../src/repo/clubs.js", () => ({
   getClub: mocks.getClub,
-  updateClubStadium: mocks.updateClubStadium,
+  updateClub: mocks.updateClub,
+}));
+vi.mock("../src/admin/gemini.js", () => ({
+  generateQuestions: mocks.generateQuestions,
 }));
 vi.mock("../src/repo/games.js", () => ({
   getGameById: mocks.getGameById,
@@ -563,7 +567,7 @@ describe("question bank", () => {
 
 describe("club settings", () => {
   it("updates the default stadium of the manager's club", async () => {
-    mocks.updateClubStadium.mockResolvedValue({ id: "club_1", stadium: "New Arena" });
+    mocks.updateClub.mockResolvedValue({ id: "club_1", stadium: "New Arena" });
 
     const res = await app.inject({
       method: "PATCH",
@@ -573,6 +577,80 @@ describe("club settings", () => {
     });
 
     expect(res.statusCode).toBe(200);
-    expect(mocks.updateClubStadium).toHaveBeenCalledWith("club_1", "New Arena");
+    expect(mocks.updateClub).toHaveBeenCalledWith("club_1", { stadium: "New Arena" });
+  });
+
+  it("sets the sport and rejects an unknown one", async () => {
+    mocks.updateClub.mockResolvedValue({ id: "club_1", sport: "basketball" });
+
+    const ok = await app.inject({
+      method: "PATCH",
+      url: "/api/admin/club",
+      headers: WRITE,
+      payload: { sport: "basketball" },
+    });
+    const bad = await app.inject({
+      method: "PATCH",
+      url: "/api/admin/club",
+      headers: WRITE,
+      payload: { sport: "curling" },
+    });
+
+    expect(ok.statusCode).toBe(200);
+    expect(mocks.updateClub).toHaveBeenCalledWith("club_1", { sport: "basketball" });
+    expect(bad.statusCode).toBe(400);
+  });
+});
+
+describe("AI question drafts", () => {
+  const ask = (payload: unknown) =>
+    app.inject({
+      method: "POST",
+      url: "/api/admin/ai/questions",
+      headers: WRITE,
+      payload: payload as object,
+    });
+
+  it("drafts questions for the club's sport and language", async () => {
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Kalev", locale: "et", sport: "basketball" });
+    mocks.generateQuestions.mockResolvedValue([body(1)]);
+
+    const res = await ask({ count: 3, avoid: ["  Old   question? "] });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ questions: [body(1)] });
+    expect(mocks.generateQuestions).toHaveBeenCalledWith({
+      sport: "basketball",
+      locale: "et",
+      count: 3,
+      avoid: ["Old question?"],
+    });
+  });
+
+  it("asks the manager to pick a sport first", async () => {
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Kalev", locale: "et", sport: "" });
+
+    const res = await ask({ count: 3 });
+
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "sport_required" });
+    expect(mocks.generateQuestions).not.toHaveBeenCalled();
+  });
+
+  it("validates the count", async () => {
+    expect((await ask({ count: 0 })).statusCode).toBe(400);
+    expect((await ask({ count: 11 })).statusCode).toBe(400);
+  });
+
+  it("allows 10 drafts an hour per manager", async () => {
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Kalev", locale: "et", sport: "basketball" });
+    mocks.generateQuestions.mockResolvedValue([body(1)]);
+    mocks.getAuthSession.mockResolvedValue(session({ userId: "manager_ai_limit" }));
+
+    const statuses = [];
+    for (let i = 0; i < 11; i++) statuses.push((await ask({ count: 1 })).statusCode);
+
+    expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
+    expect(statuses[10]).toBe(429);
   });
 });

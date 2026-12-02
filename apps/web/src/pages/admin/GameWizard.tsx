@@ -27,6 +27,7 @@ import type {
   Club,
   QuestionDraft,
 } from "../../api/admin";
+import { AiDraftModal } from "../../components/AiDraftModal";
 import { BankPickerModal } from "../../components/BankPickerModal";
 import { QuestionModal } from "../../components/QuestionModal";
 import { describeAdminError } from "../../lib/adminErrors";
@@ -271,6 +272,7 @@ type ModalState =
   | { kind: "edit"; index: number | null }
   | { kind: "bank-save"; index: number }
   | { kind: "bank-pick" }
+  | { kind: "ai" }
   | null;
 
 function QuestionsStep({
@@ -349,7 +351,11 @@ function QuestionsStep({
         >
           Write your own
         </button>
-        <button className="btn" disabled title="Available in the AI update">
+        <button
+          className="btn"
+          disabled={full}
+          onClick={() => setModal({ kind: "ai" })}
+        >
           Draft with AI
         </button>
         <button
@@ -458,6 +464,18 @@ function QuestionsStep({
               correctOption: question.correctOption,
               origin: savingToBank.origin === "ai" ? "ai" : "saved_from_game",
             });
+            setModal(null);
+          }}
+        />
+      )}
+
+      {modal?.kind === "ai" && (
+        <AiDraftModal
+          room={MAX_QUESTIONS - questions.length}
+          existing={questions.map((q) => q.text)}
+          onClose={() => setModal(null)}
+          onAdd={(added) => {
+            setQuestions([...questions, ...added]);
             setModal(null);
           }}
         />

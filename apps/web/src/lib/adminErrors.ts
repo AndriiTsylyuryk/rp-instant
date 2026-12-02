@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   no_club: "Your account is not linked to a club.",
   bad_request: "Please check the entered data.",
   rate_limited: "Too many requests. Try again in a minute.",
+  sport_required: "Choose your club's sport in Settings first.",
   ai_unavailable: "AI drafting is not configured on the server.",
   ai_rate_limited: "The AI service is busy. Try again in a minute.",
   ai_timeout: "The AI service took too long. Try again.",
