@@ -77,7 +77,7 @@ try {
 
   const result = spawnSync(
     "npx",
-    ["vitest", "run", "test/live/games.live.test.ts"],
+    ["vitest", "run", "test/live"],
     {
       cwd: apiDir,
       stdio: "inherit",
