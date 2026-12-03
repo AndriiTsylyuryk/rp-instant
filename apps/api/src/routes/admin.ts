@@ -34,6 +34,7 @@ import {
   type AdminGame,
 } from "../repo/admin-games.js";
 import { getClub, updateClub } from "../repo/clubs.js";
+import { getGameStats } from "../repo/game-stats.js";
 import { getGameById, moveStartsAt } from "../repo/games.js";
 import {
   archiveBankItem,
@@ -169,7 +170,11 @@ export async function adminRoutes(app: FastifyInstance) {
 
   app.get("/admin/games/:id", read, async (req) => {
     const game = await loadGame(req);
-    return { game, questions: await getGameQuestionsAdmin(game.id) };
+    return {
+      game,
+      questions: await getGameQuestionsAdmin(game.id),
+      stats: game.status === "ended" ? await getGameStats(game) : null,
+    };
   });
 
   app.patch("/admin/games/:id", write, async (req) => {

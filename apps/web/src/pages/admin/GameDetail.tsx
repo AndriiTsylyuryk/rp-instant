@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { endGame, getGame, startGameNow } from "../../api/admin";
-import type { AdminGame, AdminQuestion } from "../../api/admin";
+import type { AdminGame, AdminQuestion, GameStats } from "../../api/admin";
 import { StatusBadge } from "../../components/StatusBadge";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatDateTime } from "../../lib/datetime";
 
 const POLL_MS = 5000;
+const TOP_SHOWN = 5;
 
 /** The DB status switches lazily, so show what players actually see. */
 function effectiveStatus(game: AdminGame, now: number): AdminGame["status"] {
@@ -29,6 +30,7 @@ export default function GameDetail() {
   const [data, setData] = useState<{
     game: AdminGame;
     questions: AdminQuestion[];
+    stats: GameStats | null;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,7 +76,7 @@ export default function GameDetail() {
     return error ? <p role="alert">{error}</p> : <p>Loading…</p>;
   }
 
-  const { game, questions } = data;
+  const { game, questions, stats } = data;
   const shown = effectiveStatus(game, now);
   const published = game.code !== "";
   const screenUrl = `${window.location.origin}/screen/${game.screenToken}`;
@@ -149,47 +151,74 @@ export default function GameDetail() {
 
       {game.status === "ended" && (
         <section>
-          <h2>Top players</h2>
+          <h2>Quiz finished.</h2>
+          {stats && (
+            <div className="stats">
+              <div className="stat">
+                <span className="muted">Played</span>
+                <strong>{stats.played}</strong>
+              </div>
+              <div className="stat">
+                <span className="muted">New sign-ups</span>
+                <strong>{stats.newSignups}</strong>
+              </div>
+              <div className="stat">
+                <span className="muted">Avg right</span>
+                <strong>
+                  {stats.played > 0
+                    ? (stats.correctAnswers / stats.played).toFixed(1)
+                    : "–"}{" "}
+                  / {questions.length}
+                </strong>
+              </div>
+            </div>
+          )}
           {game.finalTop && game.finalTop.length > 0 ? (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Player</th>
-                  <th>Score</th>
-                </tr>
-              </thead>
-              <tbody>
-                {game.finalTop.map((row) => (
-                  <tr key={row.rank}>
-                    <td>{row.rank}</td>
-                    <td>{row.nickname}</td>
-                    <td>{row.score}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <>
+              <div className="stat">
+                <span className="muted">Winner</span>
+                <strong>{game.finalTop[0].nickname}</strong>
+                <span className="muted">
+                  {game.finalTop[0].score} points
+                  {stats?.winnerCorrect != null &&
+                    ` · ${stats.winnerCorrect} of ${questions.length} right`}
+                </span>
+              </div>
+              <table className="table">
+                <tbody>
+                  {game.finalTop.slice(0, TOP_SHOWN).map((row) => (
+                    <tr key={row.rank}>
+                      <td>{row.rank}</td>
+                      <td>{row.nickname}</td>
+                      <td>{row.score}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           ) : (
             <p>No players scored in this game.</p>
           )}
         </section>
       )}
 
-      <section>
-        <h2>Questions ({questions.length})</h2>
-        <ol className="question-list">
-          {questions.map((q) => (
-            <li key={q.id}>
-              <div>
-                <strong>{q.text}</strong>
-                <div className="muted">
-                  Answer: {q.options[q.correctOption]}
+      {game.status !== "ended" && (
+        <section>
+          <h2>Questions ({questions.length})</h2>
+          <ol className="question-list">
+            {questions.map((q) => (
+              <li key={q.id}>
+                <div>
+                  <strong>{q.text}</strong>
+                  <div className="muted">
+                    Answer: {q.options[q.correctOption]}
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <p>
         <Link to="/admin/games">Back to games</Link>
