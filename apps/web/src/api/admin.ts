@@ -120,12 +120,22 @@ export async function listGames(page: number): Promise<Page<AdminGameSummary>> {
   return data;
 }
 
-export async function getGame(
-  id: string,
-): Promise<{ game: AdminGame; questions: AdminQuestion[] }> {
+export type GameStats = {
+  played: number;
+  newSignups: number;
+  correctAnswers: number;
+  winnerCorrect: number | null;
+};
+
+export async function getGame(id: string): Promise<{
+  game: AdminGame;
+  questions: AdminQuestion[];
+  stats: GameStats | null;
+}> {
   const { data } = await http.get<{
     game: AdminGame;
     questions: AdminQuestion[];
+    stats: GameStats | null;
   }>(`/admin/games/${id}`);
   return data;
 }

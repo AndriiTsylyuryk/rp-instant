@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   archiveBankItem: vi.fn(),
   invalidateGameById: vi.fn(),
   endGame: vi.fn(),
+  getGameStats: vi.fn(),
 }));
 
 vi.mock("../src/auth/session-store.js", () => ({
@@ -38,6 +39,9 @@ vi.mock("../src/repo/admin-games.js", () => ({
   getGameQuestionsAdmin: mocks.getGameQuestionsAdmin,
   replaceGameQuestions: mocks.replaceGameQuestions,
   markBankUsed: mocks.markBankUsed,
+}));
+vi.mock("../src/repo/game-stats.js", () => ({
+  getGameStats: mocks.getGameStats,
 }));
 vi.mock("../src/repo/clubs.js", () => ({
   getClub: mocks.getClub,
@@ -491,6 +495,20 @@ describe("start and end", () => {
     const res = await app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
 
     expect(res.json().game.finalTop).toEqual(finalTop);
+  });
+
+  it("returns stats only for an ended game", async () => {
+    const stats = { played: 3, newSignups: 1, correctAnswers: 6, winnerCorrect: 4 };
+    mocks.getGameStats.mockResolvedValue(stats);
+
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "ended" }));
+    const ended = await app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
+    expect(ended.json().stats).toEqual(stats);
+
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "live" }));
+    const live = await app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
+    expect(live.json().stats).toBeNull();
+    expect(mocks.getGameStats).toHaveBeenCalledTimes(1);
   });
 });
 
