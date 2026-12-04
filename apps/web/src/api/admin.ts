@@ -247,3 +247,63 @@ export async function aiDraftQuestions(input: {
   );
   return data.questions;
 }
+
+export type FanFilter = "everyone" | "regulars" | "last";
+export type FanSort =
+  | "points"
+  | "games"
+  | "best_finish"
+  | "first_played_at"
+  | "last_played_at";
+
+export type FanListItem = {
+  id: string;
+  nickname: string;
+  joinedAt: number | null;
+  lastPlayedAt: number | null;
+  games: number;
+  points: number;
+  bestFinish: number | null;
+};
+
+export type FanGameRow = {
+  gameId: string;
+  opponent: string;
+  playedAt: number | null;
+  right: number;
+  questions: number;
+  points: number;
+  finish: number | null;
+  players: number | null;
+};
+
+export type FanDetail = {
+  fan: {
+    id: string;
+    nickname: string;
+    joinedAt: number | null;
+    games: number;
+    points: number;
+    rank: number;
+    right: number;
+    questions: number;
+  };
+  games: FanGameRow[];
+};
+
+export async function listFans(params: {
+  page: number;
+  perPage: number;
+  filter: FanFilter;
+  q?: string;
+  sort: FanSort;
+  order: "asc" | "desc";
+}): Promise<Page<FanListItem>> {
+  const { data } = await http.get<Page<FanListItem>>("/admin/fans", { params });
+  return data;
+}
+
+export async function getFan(id: string): Promise<FanDetail> {
+  const { data } = await http.get<FanDetail>(`/admin/fans/${id}`);
+  return data;
+}

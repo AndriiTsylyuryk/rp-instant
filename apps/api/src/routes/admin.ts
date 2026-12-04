@@ -10,6 +10,7 @@ import {
   BankItemPatch,
   BankQuery,
   ClubPatch,
+  FansQuery,
   GameFieldsBody,
   GameFieldsPatch,
   IdParam,
@@ -34,6 +35,7 @@ import {
   type AdminGame,
 } from "../repo/admin-games.js";
 import { getClub, updateClub } from "../repo/clubs.js";
+import { getFanDetail, listClubFans } from "../repo/fan-stats.js";
 import { getGameStats } from "../repo/game-stats.js";
 import { getGameById, moveStartsAt } from "../repo/games.js";
 import {
@@ -302,6 +304,17 @@ export async function adminRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+
+  app.get("/admin/fans", read, async (req) => {
+    return listClubFans(clubIdOf(req), FansQuery.parse(req.query));
+  });
+
+  app.get("/admin/fans/:id", read, async (req) => {
+    const { id } = IdParam.parse(req.params);
+    const detail = await getFanDetail(id, clubIdOf(req));
+    if (!detail) throw new AppError(404, "not_found");
+    return detail;
+  });
 
   app.get("/admin/bank", read, async (req) => {
     const query = BankQuery.parse(req.query);

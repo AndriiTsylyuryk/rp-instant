@@ -25,6 +25,8 @@ const mocks = vi.hoisted(() => ({
   invalidateGameById: vi.fn(),
   endGame: vi.fn(),
   getGameStats: vi.fn(),
+  listClubFans: vi.fn(),
+  getFanDetail: vi.fn(),
 }));
 
 vi.mock("../src/auth/session-store.js", () => ({
@@ -39,6 +41,10 @@ vi.mock("../src/repo/admin-games.js", () => ({
   getGameQuestionsAdmin: mocks.getGameQuestionsAdmin,
   replaceGameQuestions: mocks.replaceGameQuestions,
   markBankUsed: mocks.markBankUsed,
+}));
+vi.mock("../src/repo/fan-stats.js", () => ({
+  listClubFans: mocks.listClubFans,
+  getFanDetail: mocks.getFanDetail,
 }));
 vi.mock("../src/repo/game-stats.js", () => ({
   getGameStats: mocks.getGameStats,
@@ -509,6 +515,52 @@ describe("start and end", () => {
     const live = await app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
     expect(live.json().stats).toBeNull();
     expect(mocks.getGameStats).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fans", () => {
+  it("lists the club's fans with defaults and the given filters", async () => {
+    mocks.listClubFans.mockResolvedValue({ items: [], page: 1, totalPages: 1, totalItems: 0 });
+
+    await app.inject({ method: "GET", url: "/api/admin/fans", headers: AUTH });
+    expect(mocks.listClubFans).toHaveBeenLastCalledWith("club_1", {
+      page: 1,
+      perPage: 10,
+      filter: "everyone",
+      sort: "points",
+      order: "desc",
+    });
+
+    await app.inject({
+      method: "GET",
+      url: "/api/admin/fans?filter=regulars&q=%20kask%20&sort=games&order=asc&page=2",
+      headers: AUTH,
+    });
+    expect(mocks.listClubFans).toHaveBeenLastCalledWith("club_1", {
+      page: 2,
+      perPage: 10,
+      filter: "regulars",
+      q: "kask",
+      sort: "games",
+      order: "asc",
+    });
+  });
+
+  it("rejects an unknown sort field", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/admin/fans?sort=email", headers: AUTH });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it("returns a fan's detail and answers 404 for a fan outside the club", async () => {
+    const detail = { fan: { id: "fan000000000001", nickname: "kask" }, games: [] };
+    mocks.getFanDetail.mockResolvedValueOnce(detail);
+    const ok = await app.inject({ method: "GET", url: "/api/admin/fans/fan000000000001", headers: AUTH });
+    expect(ok.json()).toEqual(detail);
+    expect(mocks.getFanDetail).toHaveBeenCalledWith("fan000000000001", "club_1");
+
+    mocks.getFanDetail.mockResolvedValueOnce(null);
+    const missing = await app.inject({ method: "GET", url: "/api/admin/fans/fan000000000002", headers: AUTH });
+    expect(missing.statusCode).toBe(404);
   });
 });
 
