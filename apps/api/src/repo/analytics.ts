@@ -90,6 +90,7 @@ async function questionStats(gameId: string): Promise<QuestionStat[]> {
   );
 }
 
+// shortcut: MVP only. This table exists because PocketBase has no GROUP BY, so totals are saved once at game end. Still to do: backfill games that ended earlier, retry a failed save later, cap the late sign-up refresh to the sign-up count, and keep the newest games when there are over 200.
 export async function saveGameStats(gameId: string, clubId: string): Promise<void> {
   const game = await getClubGame(gameId, clubId);
   if (!game) return;
@@ -110,7 +111,6 @@ export async function saveGameStats(gameId: string, clubId: string): Promise<voi
 export const saveGameStatsWithRetry = (gameId: string, clubId: string) =>
   retry(() => saveGameStats(gameId, clubId), ATTEMPTS, RETRY_DELAY_MS);
 
-/** A guest can sign up for up to 24 h after the game, so only the sign-up count is refreshed then. */
 export async function refreshGameSignups(gameId: string, clubId: string): Promise<void> {
   const row = await findRow(gameId);
   if (!row) return;
