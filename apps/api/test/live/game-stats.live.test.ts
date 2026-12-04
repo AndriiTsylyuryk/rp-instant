@@ -92,8 +92,6 @@ describeLive("getGameStats against a live PocketBase", () => {
     }
   });
 
-  // PocketBase sets `created` itself, so the fan is "created now" and the game
-  // window moves around that moment instead.
   async function signupsFor(startsAt: number, endedAt: number) {
     const { getGameStats } = await import("../../src/repo/game-stats.js");
     const stats = await getGameStats({ id: gameId, startsAt, endedAt } as AdminGame);

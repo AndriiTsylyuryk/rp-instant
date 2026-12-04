@@ -185,7 +185,7 @@ async function countByFilter(filter: string): Promise<number> {
 const endedRanks = new Map<string, Promise<{ rank: number; players: number }>>();
 const MAX_ENDED_RANKS = 5000;
 
-function endedRank(gameId: string, score: number) {
+export function endedRank(gameId: string, score: number) {
   const key = `${gameId}:${score}`;
   let hit = endedRanks.get(key);
   if (!hit) {

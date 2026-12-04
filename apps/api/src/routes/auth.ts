@@ -23,6 +23,7 @@ import {
   getAuthSession,
 } from "../auth/session-store.js";
 import { buildViewer } from "../auth/viewer.js";
+import { logger } from "../logger.js";
 import {
   confirmFanVerification,
   createFan,
@@ -31,6 +32,7 @@ import {
   randomPassword,
   requestFanVerification,
 } from "../repo/fans.js";
+import { recomputeFanClubStats } from "../repo/fan-stats.js";
 import { linkParticipantToFan } from "../repo/participants.js";
 import { AppError } from "../errors.js";
 import { getCachedGameById } from "../game-cache.js";
@@ -141,6 +143,11 @@ async function startSession(
     if (!game || !resultsWindowOver(game, Date.now())) {
       await linkParticipantToFan(guest.id, user.userId);
       guest.fanId = user.userId;
+      if (game?.status === "ended") {
+        void recomputeFanClubStats(user.userId, game.clubId).catch((err) =>
+          logger.error({ err, gameId: game.id }, "fan stats update failed"),
+        );
+      }
     }
   }
 

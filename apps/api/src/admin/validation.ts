@@ -74,3 +74,25 @@ export const AiBody = z.object({
   count: z.number().int().min(1).max(10),
   avoid: z.array(text(1, 300)).max(30).default([]),
 });
+
+export const FAN_SORTS = [
+  "points",
+  "games",
+  "best_finish",
+  "first_played_at",
+  "last_played_at",
+] as const;
+export type FanSort = (typeof FAN_SORTS)[number];
+
+export const FansQuery = z.object({
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+  perPage: z.coerce.number().int().min(1).max(50).default(10),
+  filter: z.enum(["everyone", "regulars", "last"]).default("everyone"),
+  q: z
+    .string()
+    .transform(collapse)
+    .pipe(z.string().max(100))
+    .optional(),
+  sort: z.enum(FAN_SORTS).default("points"),
+  order: z.enum(["asc", "desc"]).default("desc"),
+});
