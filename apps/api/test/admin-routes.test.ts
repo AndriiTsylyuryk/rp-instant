@@ -27,6 +27,8 @@ const mocks = vi.hoisted(() => ({
   getGameStats: vi.fn(),
   listClubFans: vi.fn(),
   getFanDetail: vi.fn(),
+  getAnalytics: vi.fn(),
+  getGameQuestions: vi.fn(),
 }));
 
 vi.mock("../src/auth/session-store.js", () => ({
@@ -45,6 +47,10 @@ vi.mock("../src/repo/admin-games.js", () => ({
 vi.mock("../src/repo/fan-stats.js", () => ({
   listClubFans: mocks.listClubFans,
   getFanDetail: mocks.getFanDetail,
+}));
+vi.mock("../src/repo/analytics.js", () => ({
+  getAnalytics: mocks.getAnalytics,
+  getGameQuestions: mocks.getGameQuestions,
 }));
 vi.mock("../src/repo/game-stats.js", () => ({
   getGameStats: mocks.getGameStats,
@@ -560,6 +566,34 @@ describe("fans", () => {
 
     mocks.getFanDetail.mockResolvedValueOnce(null);
     const missing = await app.inject({ method: "GET", url: "/api/admin/fans/fan000000000002", headers: AUTH });
+    expect(missing.statusCode).toBe(404);
+  });
+});
+
+describe("analytics", () => {
+  it("passes the date range and rejects a reversed or invalid one", async () => {
+    mocks.getAnalytics.mockResolvedValue({ games: [], truncated: false, cameBack: 0 });
+
+    await app.inject({ method: "GET", url: "/api/admin/analytics", headers: AUTH });
+    expect(mocks.getAnalytics).toHaveBeenLastCalledWith("club_1", {});
+
+    await app.inject({ method: "GET", url: "/api/admin/analytics?from=1000&to=2000", headers: AUTH });
+    expect(mocks.getAnalytics).toHaveBeenLastCalledWith("club_1", { from: 1000, to: 2000 });
+
+    for (const query of ["from=2000&to=1000", "from=abc"]) {
+      const res = await app.inject({ method: "GET", url: `/api/admin/analytics?${query}`, headers: AUTH });
+      expect(res.statusCode).toBe(400);
+    }
+  });
+
+  it("returns a game's question stats and 404 for a foreign game", async () => {
+    mocks.getGameQuestions.mockResolvedValueOnce({ gameId: "game00000000001", questions: [] });
+    const ok = await app.inject({ method: "GET", url: "/api/admin/analytics/games/game00000000001/questions", headers: AUTH });
+    expect(ok.statusCode).toBe(200);
+    expect(mocks.getGameQuestions).toHaveBeenCalledWith("game00000000001", "club_1");
+
+    mocks.getGameQuestions.mockResolvedValueOnce(null);
+    const missing = await app.inject({ method: "GET", url: "/api/admin/analytics/games/game00000000002/questions", headers: AUTH });
     expect(missing.statusCode).toBe(404);
   });
 });
