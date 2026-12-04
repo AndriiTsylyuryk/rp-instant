@@ -96,3 +96,11 @@ export const FansQuery = z.object({
   sort: z.enum(FAN_SORTS).default("points"),
   order: z.enum(["asc", "desc"]).default("desc"),
 });
+
+export const AnalyticsQuery = z
+  .object({
+    from: z.coerce.number().int().min(0).optional(),
+    to: z.coerce.number().int().min(0).optional(),
+  })
+  .refine((q) => q.from === undefined || q.to === undefined || q.from <= q.to)
+  .refine((q) => (q.to ?? 0) < Date.now() + MAX_START_AHEAD_MS);

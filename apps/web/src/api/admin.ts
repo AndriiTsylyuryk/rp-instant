@@ -307,3 +307,45 @@ export async function getFan(id: string): Promise<FanDetail> {
   const { data } = await http.get<FanDetail>(`/admin/fans/${id}`);
   return data;
 }
+
+export type AnalyticsGame = {
+  gameId: string;
+  opponent: string;
+  startsAt: number | null;
+  played: number;
+  signedUp: number;
+  rightTotal: number;
+  questionCount: number;
+};
+
+export type Analytics = {
+  games: AnalyticsGame[];
+  truncated: boolean;
+  cameBack: number;
+};
+
+export type QuestionStat = {
+  position: number;
+  text: string;
+  answered: number;
+  right: number;
+};
+
+export async function getAnalytics(range: {
+  from: number;
+  to: number;
+}): Promise<Analytics> {
+  const { data } = await http.get<Analytics>("/admin/analytics", {
+    params: range,
+  });
+  return data;
+}
+
+export async function getGameQuestions(
+  gameId: string,
+): Promise<{ questions: QuestionStat[] }> {
+  const { data } = await http.get<{ questions: QuestionStat[] }>(
+    `/admin/analytics/games/${gameId}/questions`,
+  );
+  return data;
+}
