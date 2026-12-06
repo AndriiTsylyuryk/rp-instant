@@ -12,7 +12,7 @@ import Play from "./pages/Play";
 import Screen from "./pages/Screen";
 
 const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
-const AdminPlaceholder = lazy(() => import("./pages/admin/AdminPlaceholder"));
+const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
 const AdminGames = lazy(() => import("./pages/admin/AdminGames"));
 const GameWizard = lazy(() => import("./pages/admin/GameWizard"));
 const GameDetail = lazy(() => import("./pages/admin/GameDetail"));
@@ -65,10 +65,7 @@ export default function App() {
           <Route path="bank" element={<AdminBank />} />
           <Route path="fans" element={<AdminFans />} />
           <Route path="fans/:id" element={<FanDetail />} />
-          <Route
-            path="analytics"
-            element={<AdminPlaceholder title="Analytics" />}
-          />
+          <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>
       </Routes>

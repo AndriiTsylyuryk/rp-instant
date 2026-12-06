@@ -32,6 +32,7 @@ import {
   randomPassword,
   requestFanVerification,
 } from "../repo/fans.js";
+import { refreshGameSignups } from "../repo/analytics.js";
 import { recomputeFanClubStats } from "../repo/fan-stats.js";
 import { linkParticipantToFan } from "../repo/participants.js";
 import { AppError } from "../errors.js";
@@ -146,6 +147,9 @@ async function startSession(
       if (game?.status === "ended") {
         void recomputeFanClubStats(user.userId, game.clubId).catch((err) =>
           logger.error({ err, gameId: game.id }, "fan stats update failed"),
+        );
+        void refreshGameSignups(game.id, game.clubId).catch((err) =>
+          logger.error({ err, gameId: game.id }, "game signups refresh failed"),
         );
       }
     }

@@ -1,3 +1,4 @@
+import { saveGameStatsWithRetry } from "./repo/analytics.js";
 import { updateFanStatsForGame } from "./repo/fan-stats.js";
 import type { Game } from "./repo/games.js";
 import { saveFinalTop, setGameStatus } from "./repo/games.js";
@@ -59,6 +60,9 @@ export async function endGame(game: Game): Promise<void> {
   invalidateGame(game);
   void updateFanStatsForGame(game.id, game.clubId).catch((err) =>
     logger.error({ err, gameId: game.id }, "fan stats update failed"),
+  );
+  void saveGameStatsWithRetry(game.id, game.clubId).catch((err) =>
+    logger.error({ err, gameId: game.id }, "game stats save failed"),
   );
 }
 
