@@ -74,8 +74,18 @@ export default function Screen() {
     case "pause":
       return (
         <div>
-          <h1>{state.question?.text}</h1>
-          {/* TODO: show state.reveal.counts and correct answer */}
+          <p>{state.players} playing</p>
+          <p>
+            After question {phase.index + 1} of {state.questionCount}
+          </p>
+          <h1>Current top 5</h1>
+          <ol>
+            {state.top.map((row) => (
+              <li key={row.rank}>
+                {row.nickname} — {row.score}
+              </li>
+            ))}
+          </ol>
         </div>
       );
     case "final":
