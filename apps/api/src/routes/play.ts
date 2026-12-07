@@ -313,9 +313,15 @@ export async function playRoutes(app: FastifyInstance) {
       return reply.code(404).send({ error: "not_found" });
     }
 
+    const [state, board] = await Promise.all([
+      publicState(game, Date.now(), wantsSchedule(req)),
+      getBoard(game.id),
+    ]);
     return {
-      ...(await publicState(game, Date.now(), wantsSchedule(req))),
+      ...state,
       joinCode: game.code,
+      top: board.top.slice(0, 5),
+      questionCount: game.schedule?.questionCount ?? 0,
     };
   });
 

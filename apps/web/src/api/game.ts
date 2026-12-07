@@ -57,7 +57,11 @@ export async function fetchPublicState(code: string): Promise<PublicState> {
   return data;
 }
 
-export type ScreenState = PublicState & { joinCode: string };
+export type ScreenState = PublicState & {
+  joinCode: string;
+  top: LeaderboardRow[];
+  questionCount: number;
+};
 
 export type FetchOptions = { schedule?: boolean };
 
