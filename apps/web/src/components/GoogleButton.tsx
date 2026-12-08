@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { GOOGLE_CLIENT_ID, renderGoogleButton } from "../auth/google";
+import { GoogleSlot } from "./LoginForm.styles";
 
 type Props = {
   onCredential: (credential: string) => void;
@@ -33,5 +34,5 @@ export function GoogleButton({ onCredential, onError }: Props) {
   }, []);
 
   if (!GOOGLE_CLIENT_ID) return null;
-  return <div ref={ref} />;
+  return <GoogleSlot ref={ref} />;
 }

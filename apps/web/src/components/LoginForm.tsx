@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { z } from "zod";
+import { Alert, Button, Typography } from "@mui/material";
 import { Nickname } from "@rp/shared";
 import type { AuthCollection, Viewer } from "@rp/shared";
 import { isApiError } from "../api/http";
@@ -15,7 +16,10 @@ import {
   resendVerification,
   signUpFan,
 } from "../auth/login";
+import { GOOGLE_CLIENT_ID } from "../auth/google";
+import { Card, CardTitle, ErrorIcon, Field, Stack } from "./fanScreen.styles";
 import { GoogleButton } from "./GoogleButton";
+import { Consent as ConsentLabel, Divider } from "./LoginForm.styles";
 
 const Email = z.email("Enter a valid email.");
 const Consent = z
@@ -155,138 +159,166 @@ export function LoginForm({
     }
   }
 
-  const formErrors = form.formState.errors;
-  const fieldError =
-    formErrors.email?.message ??
-    formErrors.nickname?.message ??
-    formErrors.password?.message ??
-    formErrors.consent?.message;
+  const errors = form.formState.errors;
+  const googleErrors = googleForm.formState.errors;
+  const serverError = error && (
+    <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
+      {error}
+    </Alert>
+  );
+
+  /** RHF props for an MUI field: ref, error text and accessible name. */
+  function field(name: "email" | "nickname" | "password", label: string) {
+    const { ref, ...props } = form.register(name);
+    return {
+      ...props,
+      inputRef: ref,
+      error: !!errors[name],
+      helperText: errors[name]?.message,
+      placeholder: label,
+      slotProps: { htmlInput: { "aria-label": label } },
+    };
+  }
 
   if (verifyEmail) {
     return (
-      <div className="form">
-        <h2>Check your email</h2>
-        <p>
-          We sent a verification link to {verifyEmail}. Open it, then log in.
-        </p>
-        {resent && <p>Link sent again.</p>}
-        {error && <p role="alert">{error}</p>}
-        <button
-          type="button"
-          className="btn"
-          disabled={busy}
-          onClick={() => void onResend()}
-        >
-          Resend email
-        </button>
-        <button
-          type="button"
-          className="link"
-          onClick={() => {
-            setVerifyEmail(null);
-            setMode("login");
-            setError(null);
-          }}
-        >
-          Back to log in
-        </button>
-      </div>
+      <Stack>
+        <Typography variant="h1">Check your email.</Typography>
+        {serverError}
+        <Card as="section">
+          <p>
+            We sent a verification link to {verifyEmail}. Open it, then log in.
+          </p>
+          {resent && <p role="status">Link sent again.</p>}
+          <Button
+            variant="outlined"
+            loading={busy}
+            onClick={() => void onResend()}
+          >
+            Resend email
+          </Button>
+          <Button
+            size="medium"
+            onClick={() => {
+              setVerifyEmail(null);
+              setMode("login");
+              setError(null);
+            }}
+          >
+            Back to log in
+          </Button>
+        </Card>
+      </Stack>
     );
   }
 
   if (pending) {
+    const { ref, ...nickname } = googleForm.register("nickname");
     return (
-      <form className="form" onSubmit={(e) => void onCompleteGoogle(e)} noValidate>
-        <h2>Finish signing up</h2>
-        <p>{pending.email}</p>
-        <input
-          placeholder="Nickname"
-          maxLength={20}
-          {...googleForm.register("nickname")}
-        />
-        <label>
-          <input type="checkbox" {...googleForm.register("consent")} /> I consent
-          to the processing of personal data
-        </label>
-        {(googleForm.formState.errors.nickname?.message ??
-          googleForm.formState.errors.consent?.message ??
-          error) && (
-            <p role="alert">
-              {googleForm.formState.errors.nickname?.message ??
-                googleForm.formState.errors.consent?.message ??
-                error}
-            </p>
+      <Stack>
+        <Typography variant="h1">Finish signing up.</Typography>
+        {serverError}
+        <Card onSubmit={(e) => void onCompleteGoogle(e)} noValidate>
+          <CardTitle>{pending.email}</CardTitle>
+          <Field
+            {...nickname}
+            inputRef={ref}
+            error={!!googleErrors.nickname}
+            helperText={googleErrors.nickname?.message}
+            placeholder="Nickname"
+            slotProps={{
+              htmlInput: { "aria-label": "Nickname", maxLength: 20 },
+            }}
+          />
+          <ConsentLabel>
+            <input type="checkbox" {...googleForm.register("consent")} />I
+            consent to the processing of personal data
+          </ConsentLabel>
+          {googleErrors.consent && (
+            <Typography role="alert" color="error" variant="body2">
+              {googleErrors.consent.message}
+            </Typography>
           )}
-        <button className="btn primary" disabled={busy}>
-          Create account
-        </button>
-        <button
-          type="button"
-          className="link"
-          onClick={() => {
-            setPending(null);
-            setError(null);
-          }}
-        >
-          Cancel
-        </button>
-      </form>
+          <Button type="submit" variant="contained" loading={busy}>
+            Create account
+          </Button>
+          <Button
+            size="medium"
+            onClick={() => {
+              setPending(null);
+              setError(null);
+            }}
+          >
+            Cancel
+          </Button>
+        </Card>
+      </Stack>
     );
   }
 
+  const signup = mode === "signup";
+
   return (
-    <form className="form" onSubmit={(e) => void onSubmit(e)} noValidate>
-      <h2>{mode === "signup" ? "Create account" : "Log in"}</h2>
+    <Stack>
+      <Typography variant="h1">
+        {isFan ? "Log in or sign up." : "Log in."}
+      </Typography>
+      {serverError}
+      <Card onSubmit={(e) => void onSubmit(e)} noValidate>
+        {allowOAuth && GOOGLE_CLIENT_ID && (
+          <>
+            <GoogleButton
+              onCredential={onGoogleCredential}
+              onError={() => setError("Google sign-in is unavailable.")}
+            />
+            <Divider>OR</Divider>
+          </>
+        )}
 
-      {allowOAuth && (
-        <GoogleButton
-          onCredential={onGoogleCredential}
-          onError={() => setError("Google sign-in is unavailable.")}
+        <Field type="email" autoComplete="email" {...field("email", "Email")} />
+        {signup && (
+          <Field
+            {...field("nickname", "Nickname")}
+            slotProps={{
+              htmlInput: { "aria-label": "Nickname", maxLength: 20 },
+            }}
+          />
+        )}
+        <Field
+          type="password"
+          autoComplete={signup ? "new-password" : "current-password"}
+          {...field("password", "Password")}
         />
-      )}
 
-      <input
-        type="email"
-        placeholder="Email"
-        autoComplete="email"
-        {...form.register("email")}
-      />
-      {mode === "signup" && (
-        <input
-          placeholder="Nickname"
-          maxLength={20}
-          {...form.register("nickname")}
-        />
-      )}
-      <input
-        type="password"
-        placeholder="Password"
-        autoComplete={mode === "signup" ? "new-password" : "current-password"}
-        {...form.register("password")}
-      />
+        {signup && (
+          <ConsentLabel>
+            <input type="checkbox" {...form.register("consent")} />I consent to
+            the processing of personal data
+          </ConsentLabel>
+        )}
+        {signup && errors.consent && (
+          <Typography role="alert" color="error" variant="body2">
+            {errors.consent.message}
+          </Typography>
+        )}
 
-      {mode === "signup" && (
-        <label>
-          <input type="checkbox" {...form.register("consent")} /> I consent to
-          the processing of personal data
-        </label>
-      )}
+        <Button type="submit" variant="contained" loading={busy}>
+          {signup ? "Sign up" : "Log in"}
+        </Button>
 
-      {(fieldError ?? error) && <p role="alert">{fieldError ?? error}</p>}
-
-      <button className="btn primary" disabled={busy}>
-        {mode === "signup" ? "Sign up" : "Log in"}
-      </button>
-
-      {isFan && (
-        <button
-          type="button"
-          className="link"
-          onClick={() => setMode(mode === "signup" ? "login" : "signup")}
-        >
-          {mode === "signup" ? "Already have an account? Log in" : "No account? Sign up"}
-        </button>
-      )}
-    </form>
+        {isFan && (
+          <Button
+            size="medium"
+            onClick={() => {
+              form.clearErrors();
+              setError(null);
+              setMode(signup ? "login" : "signup");
+            }}
+          >
+            {signup ? "I already have an account" : "Create an account"}
+          </Button>
+        )}
+      </Card>
+    </Stack>
   );
 }

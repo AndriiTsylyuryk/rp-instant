@@ -67,7 +67,8 @@ export async function renderGoogleButton(
     theme: "outline",
     size: "large",
     text: "continue_with",
-    width: 280,
+    // Google accepts at most 400px.
+    width: Math.min(400, parent.clientWidth || 280),
   });
   return () => {
     if (handler === onCredential) handler = null;

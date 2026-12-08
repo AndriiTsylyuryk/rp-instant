@@ -28,7 +28,7 @@ export const JOIN_ERRORS: Record<string, string> = {
   game_ended: "This game has already ended.",
   joining_locked: "Joining this game is closed.",
   nickname_taken: "This nickname is already taken.",
-  not_found: "Game with this code was not found.",
+  not_found: "Wrong PIN. Check the big screen and try again.",
   rate_limited: "Too many attempts. Try again in a minute.",
 };
 
