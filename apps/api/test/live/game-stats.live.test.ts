@@ -111,6 +111,8 @@ describeLive("getGameStats against a live PocketBase", () => {
     expect(stats).toEqual({
       played: 2,
       newSignups: 1,
+      anonymous: 1,
+      returningFans: 0,
       correctAnswers: 1,
       winnerCorrect: 1,
     });

@@ -163,6 +163,14 @@ export default function GameDetail() {
                 <strong>{stats.newSignups}</strong>
               </div>
               <div className="stat">
+                <span className="muted">Returning fans</span>
+                <strong>{stats.returningFans}</strong>
+              </div>
+              <div className="stat">
+                <span className="muted">Anonymous</span>
+                <strong>{stats.anonymous}</strong>
+              </div>
+              <div className="stat">
                 <span className="muted">Avg right</span>
                 <strong>
                   {stats.played > 0

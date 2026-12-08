@@ -123,6 +123,8 @@ export async function listGames(page: number): Promise<Page<AdminGameSummary>> {
 export type GameStats = {
   played: number;
   newSignups: number;
+  anonymous: number;
+  returningFans: number;
   correctAnswers: number;
   winnerCorrect: number | null;
 };

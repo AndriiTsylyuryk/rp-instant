@@ -510,7 +510,7 @@ describe("start and end", () => {
   });
 
   it("returns stats only for an ended game", async () => {
-    const stats = { played: 3, newSignups: 1, correctAnswers: 6, winnerCorrect: 4 };
+    const stats = { played: 3, newSignups: 1, anonymous: 1, returningFans: 1, correctAnswers: 6, winnerCorrect: 4 };
     mocks.getGameStats.mockResolvedValue(stats);
 
     mocks.getClubGame.mockResolvedValue(makeGame({ status: "ended" }));

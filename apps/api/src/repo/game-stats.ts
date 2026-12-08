@@ -7,6 +7,8 @@ const SIGNUP_LEAD_MS = 60 * 60 * 1000;
 export type GameStats = {
   played: number;
   newSignups: number;
+  anonymous: number;
+  returningFans: number;
   correctAnswers: number;
   winnerCorrect: number | null;
 };
@@ -26,8 +28,9 @@ export async function getGameStats(game: AdminGame): Promise<GameStats> {
   const to = new Date((game.endedAt ?? Date.now()) + GUEST_RESULTS_TTL_MS);
   const gameId = game.id;
 
-  const [played, newSignups, correctAnswers, winner] = await Promise.all([
+  const [played, linked, newSignups, correctAnswers, winner] = await Promise.all([
     count("participants", pb.filter("game = {:gameId} && hidden = false", { gameId })),
+    count("participants", pb.filter("game = {:gameId} && hidden = false && fan != ''", { gameId })),
     count(
       "participants",
       pb.filter(
@@ -60,5 +63,13 @@ export async function getGameStats(game: AdminGame): Promise<GameStats> {
       )
     : null;
 
-  return { played, newSignups, correctAnswers, winnerCorrect };
+  // A returning fan already had an account before the sign-up window opened.
+  return {
+    played,
+    newSignups,
+    anonymous: played - linked,
+    returningFans: linked - newSignups,
+    correctAnswers,
+    winnerCorrect,
+  };
 }
