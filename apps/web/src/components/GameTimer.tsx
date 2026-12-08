@@ -13,11 +13,15 @@ type Props = {
   clock?: boolean;
   /** The color turns from green to red at the end (question). */
   urgency?: boolean;
+  /** Ring width; 0 leaves only the digits. */
+  strokeWidth?: number;
+  /** Ring color before the urgency colors. */
+  color?: Hex;
 };
 
-const CALM = "#2e7d32";
 type Hex = `#${string}`;
-const URGENCY: [Hex, Hex, Hex, Hex] = ["#2e7d32", "#f9a825", "#c62828", "#c62828"];
+const CALM: Hex = "#2e7d32";
+const URGENCY: [Hex, Hex, Hex] = ["#f9a825", "#c62828", "#c62828"];
 
 function formatClock(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -40,6 +44,8 @@ export function GameTimer({
   size = 120,
   clock = false,
   urgency = false,
+  strokeWidth = Math.max(6, Math.round(size / 12)),
+  color = CALM,
 }: Props) {
   const [{ left, duration, startedAt }] = useState(() => {
     const left = Math.max(0, (targetAt - serverNow) / 1000);
@@ -72,7 +78,7 @@ export function GameTimer({
         initialRemainingTime={initial}
         {...(urgency
           ? {
-              colors: URGENCY,
+              colors: [color, ...URGENCY] as [Hex, Hex, Hex, Hex],
               colorsTime: [duration, duration * 0.6, duration * 0.3, 0] as [
                 number,
                 number,
@@ -80,9 +86,9 @@ export function GameTimer({
                 number,
               ],
             }
-          : { colors: CALM })}
+          : { colors: color })}
         size={size}
-        strokeWidth={Math.max(6, Math.round(size / 12))}
+        strokeWidth={strokeWidth}
       >
         {({ remainingTime }) => (
           <span className="game-timer-text">
