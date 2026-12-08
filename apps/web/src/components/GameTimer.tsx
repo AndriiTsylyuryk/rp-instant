@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
 
 type Props = {
@@ -41,16 +41,32 @@ export function GameTimer({
   clock = false,
   urgency = false,
 }: Props) {
-  const [{ initial, duration }] = useState(() => {
+  const [{ left, duration, startedAt }] = useState(() => {
     const left = Math.max(0, (targetAt - serverNow) / 1000);
     // If the start was moved further than the lobby lasted, the ring stays full.
     const total = Math.max(totalSeconds, left);
-    return { initial: left, duration: total };
+    return { left, duration: total, startedAt: Date.now() };
   });
+  const [{ initial, epoch }, setTimer] = useState({ initial: left, epoch: 0 });
+
+  // The library counts with requestAnimationFrame, which freezes in a background tab
+  // or on a locked phone. On return, restart it with the time that really passed.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      setTimer((t) => ({
+        initial: Math.max(0, left - (Date.now() - startedAt) / 1000),
+        epoch: t.epoch + 1,
+      }));
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [left, startedAt]);
 
   return (
     <div className="game-timer">
       <CountdownCircleTimer
+        key={epoch}
         isPlaying
         duration={duration}
         initialRemainingTime={initial}
