@@ -32,6 +32,16 @@ export const JOIN_ERRORS: Record<string, string> = {
   rate_limited: "Too many attempts. Try again in a minute.",
 };
 
+const ANSWER_ERRORS: Record<string, string> = {
+  ...COMMON_ERRORS,
+  closed: "Time is up.",
+  wrong_question: "Time is up.",
+};
+
+export function describeAnswerError(err: unknown): string {
+  return describeError(err, ANSWER_ERRORS, "Could not send your answer.");
+}
+
 export const ACCOUNT_ERRORS: Record<string, string> = {
   ...COMMON_ERRORS,
   invalid_credentials: "Could not confirm your identity.",

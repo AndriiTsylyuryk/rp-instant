@@ -72,7 +72,7 @@ function derive<S extends PublicState>(
 export function useGameState<S extends PublicState>(
   fetchState: (opts: { schedule: boolean }) => Promise<S>,
   deps: unknown[],
-): { state: S | null; error: unknown } {
+): { state: S | null; error: unknown; schedule: Schedule | null } {
   const [clock] = useState(() => new ServerClock());
   const [now, setNow] = useState(0);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
@@ -142,5 +142,5 @@ export function useGameState<S extends PublicState>(
     return () => clearTimeout(timer);
   }, [missing, pollNow]);
 
-  return { state, error };
+  return { state, error, schedule };
 }

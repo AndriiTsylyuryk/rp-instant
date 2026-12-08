@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Button } from "@mui/material";
 import { skipLogin } from "../api/game";
 import type { ServerPhase } from "../api/game";
 import { useAuth } from "../auth/useAuth";
-import { isAuthCtaVisible, isGameOverPhase } from "../lib/authCta";
+import { isAuthCtaVisible } from "../lib/authCta";
+import { Row } from "./AuthCta.styles";
 import { AuthDialog } from "./AuthDialog";
 
 export function AuthCta({ phase }: { phase: ServerPhase }) {
@@ -16,10 +18,7 @@ export function AuthCta({ phase }: { phase: ServerPhase }) {
     return null;
   }
 
-  const canSkip =
-    viewer.kind === "guest" &&
-    !viewer.participant.hasAccount &&
-    isGameOverPhase(phase);
+  const canSkip = viewer.kind === "guest" && !viewer.participant.hasAccount;
 
   async function skip() {
     setSkipping(true);
@@ -36,27 +35,36 @@ export function AuthCta({ phase }: { phase: ServerPhase }) {
   }
 
   return (
-    <div className="cta">
-      <button className="btn" onClick={() => setDialog("login")}>
+    <Row>
+      <Button
+        size="medium"
+        variant="outlined"
+        onClick={() => setDialog("login")}
+      >
         Log in
-      </button>
-      <button className="btn primary" onClick={() => setDialog("signup")}>
+      </Button>
+      <Button
+        size="medium"
+        variant="contained"
+        onClick={() => setDialog("signup")}
+      >
         Create account
-      </button>
+      </Button>
       {canSkip && (
-        <button
-          className="btn"
-          disabled={skipping}
+        <Button
+          size="medium"
+          variant="outlined"
+          loading={skipping}
           onClick={() => void skip()}
         >
-          {skipping ? "Skipping..." : "No thanks"}
-        </button>
+          No thanks
+        </Button>
       )}
       {error && <p role="alert">Could not skip. Try again.</p>}
 
       {dialog && (
         <AuthDialog initialMode={dialog} onClose={() => setDialog(null)} />
       )}
-    </div>
+    </Row>
   );
 }
