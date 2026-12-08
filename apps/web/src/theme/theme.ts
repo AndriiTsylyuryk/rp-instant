@@ -1,0 +1,181 @@
+import { createTheme } from "@mui/material/styles";
+
+/** Palette from the Figma file. */
+export const colors = {
+  ink: "#082227",
+  inkSoft: "#3d5256",
+  muted: "#6b7c7e",
+  mutedOnDark: "#8fa3a5",
+  cream: "#f2efe9",
+  white: "#fff",
+  border: "#e4e3dc",
+  lime: "#c8f24d",
+  teal: "#188079",
+  tealDark: "#08525a",
+  tealTint: "#eefaf6",
+  red: "#d4483c",
+  redTint: "#feedeb",
+  redBorder: "#f5b9b0",
+  green: "#1a8f63",
+  greenTint: "#eaf4ee",
+  greenBorder: "#add2be",
+};
+
+export const fonts = {
+  body: "'Geist Variable', system-ui, sans-serif",
+  heading: "'Bricolage Grotesque Variable', system-ui, sans-serif",
+  mono: "'DM Mono', ui-monospace, monospace",
+};
+
+/** Widest content (1132px) plus the desktop side padding. */
+const CONTAINER_MAX_WIDTH = 1212;
+
+// Mobile first: base styles are for phones, wider screens only add `up(...)`.
+const { breakpoints } = createTheme();
+
+const heading = { fontFamily: fonts.heading, fontWeight: 800 };
+
+/** The status banner of the fan screens. */
+const alert = (
+  severity: "error" | "success",
+  color: string,
+  background: string,
+  border: string,
+) => ({
+  props: { severity, variant: "standard" as const },
+  style: {
+    alignItems: "center",
+    padding: "6px 16px",
+    borderRadius: 12,
+    border: `1px solid ${border}`,
+    backgroundColor: background,
+    color,
+    fontSize: "0.9375rem",
+    fontWeight: 600,
+  },
+});
+
+export const theme = createTheme({
+  palette: {
+    mode: "light",
+    primary: { main: colors.teal, dark: colors.tealDark, light: colors.tealTint },
+    error: { main: colors.red },
+    text: { primary: colors.ink, secondary: colors.muted },
+    background: { default: colors.cream, paper: colors.white },
+    divider: colors.border,
+  },
+  typography: {
+    fontFamily: fonts.body,
+    h1: {
+      ...heading,
+      fontSize: "1.75rem",
+      lineHeight: 1.05,
+      letterSpacing: "-0.04em",
+      [breakpoints.up("md")]: { fontSize: "2.25rem", letterSpacing: "-0.02em" },
+    },
+    h2: {
+      ...heading,
+      fontSize: "1.25rem",
+      lineHeight: 1.2,
+      letterSpacing: "-0.02em",
+      [breakpoints.up("md")]: { fontSize: "1.5rem" },
+    },
+    overline: {
+      fontFamily: fonts.mono,
+      fontSize: "0.6875rem",
+      lineHeight: 1.5,
+      letterSpacing: "0.16em",
+    },
+    button: { fontWeight: 600, textTransform: "none" },
+  },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: (t) => ({
+        // Used by styles/scaffold.css; delete together with that file.
+        ":root": {
+          "--bg": colors.white,
+          "--border": colors.border,
+          "--code-bg": colors.cream,
+          "--accent": colors.teal,
+          "--text-h": colors.ink,
+        },
+        h1: t.typography.h1,
+        h2: t.typography.h2,
+      }),
+    },
+    // <Container> is the one page container; headers stay full width around it.
+    MuiContainer: {
+      defaultProps: { maxWidth: false },
+      styleOverrides: {
+        root: ({ theme: t, ownerState }) => ({
+          paddingLeft: 16,
+          paddingRight: 16,
+          [t.breakpoints.up("sm")]: { paddingLeft: 24, paddingRight: 24 },
+          [t.breakpoints.up("md")]: { paddingLeft: 40, paddingRight: 40 },
+          ...(ownerState.maxWidth === false && {
+            maxWidth: CONTAINER_MAX_WIDTH,
+          }),
+        }),
+      },
+    },
+    MuiButton: {
+      defaultProps: { disableElevation: true, size: "large" },
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+          "&.Mui-focusVisible": {
+            outline: `2px solid ${colors.teal}`,
+            outlineOffset: 2,
+          },
+          variants: [
+            {
+              props: { size: "large" },
+              style: {
+                minHeight: 50,
+                paddingLeft: 24,
+                paddingRight: 24,
+                fontSize: "1.0625rem",
+                letterSpacing: "-0.005em",
+              },
+            },
+            {
+              props: { variant: "contained", color: "primary" },
+              style: {
+                backgroundImage: `linear-gradient(to right, ${colors.tealDark}, ${colors.teal})`,
+                "&:hover": { filter: "brightness(1.1)" },
+                "&.Mui-disabled": { backgroundImage: "none" },
+              },
+            },
+            {
+              props: { variant: "outlined", color: "primary" },
+              style: {
+                color: colors.ink,
+                backgroundColor: colors.white,
+                borderColor: colors.border,
+              },
+            },
+          ],
+        },
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          variants: [
+            alert("error", colors.red, colors.redTint, colors.redBorder),
+            alert("success", colors.green, colors.greenTint, colors.greenBorder),
+          ],
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: { borderRadius: 10, backgroundColor: colors.white },
+        notchedOutline: { borderColor: colors.border },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: { rounded: { borderRadius: 16 } },
+    },
+  },
+});

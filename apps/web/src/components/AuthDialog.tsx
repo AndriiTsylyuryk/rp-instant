@@ -1,3 +1,5 @@
+import { Button } from "@mui/material";
+import { Dialog } from "./AuthDialog.styles";
 import { LoginForm } from "./LoginForm";
 
 type Props = {
@@ -7,17 +9,16 @@ type Props = {
 
 export function AuthDialog({ initialMode, onClose }: Props) {
   return (
-    <dialog
-      className="modal"
+    <Dialog
       ref={(el) => {
         if (el && !el.open) el.showModal();
       }}
       onClose={onClose}
     >
       <LoginForm collection="fans" initialMode={initialMode} onDone={onClose} />
-      <button className="link" onClick={onClose}>
+      <Button fullWidth size="medium" onClick={onClose}>
         Close
-      </button>
-    </dialog>
+      </Button>
+    </Dialog>
   );
 }

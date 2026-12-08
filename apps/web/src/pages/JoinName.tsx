@@ -2,17 +2,35 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { Alert, Button, Typography } from "@mui/material";
+import { visuallyHidden } from "@mui/utils"; // ships with @mui/material
 import { Nickname } from "@rp/shared";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { joinGame } from "../api/game";
 import { useAuth } from "../auth/useAuth";
-import { AuthCta } from "../components/AuthCta";
+import {
+  Card,
+  CardTitle,
+  Cards,
+  ErrorIcon,
+  Field,
+  Muted,
+  Stack,
+  SuccessIcon,
+} from "../components/fanScreen.styles";
+import { LoginForm } from "../components/LoginForm";
 import { describeJoinError } from "../lib/errorMessages";
 import { shouldResumeGame } from "../lib/resumeGame";
+import { AuthScreen } from "./JoinName.styles";
 
 const Fields = z.object({ nickname: Nickname });
 
-type NameState = { code?: string; title?: string } | null;
+type NameState = {
+  code?: string;
+  title?: string;
+  /** Set while the log in / sign up screen is open, so browser "Back" closes it. */
+  auth?: "login" | "signup";
+} | null;
 
 export default function JoinName() {
   const { viewer, refresh } = useAuth();
@@ -68,11 +86,7 @@ export default function JoinName() {
 
   // A fan with a nickname: join straight away and show a note instead of the form.
   if (viewer?.kind === "fan" && viewer.fan.nickname.trim() && !error) {
-    return (
-      <div className="page center">
-        <p>Joining the game…</p>
-      </div>
-    );
+    return <Muted role="status">Joining the game…</Muted>;
   }
 
   const onSubmit = handleSubmit(async ({ nickname }) => {
@@ -89,25 +103,93 @@ export default function JoinName() {
     }
   });
 
-  return (
-    <div>
-      <form className="form" onSubmit={(e) => void onSubmit(e)} noValidate>
-        <h1>{state?.title ?? "Join game"}</h1>
-        <input
-          placeholder="Nickname (5–20 characters)"
-          maxLength={20}
-          autoComplete="nickname"
-          {...register("nickname")}
-        />
-        {(errors.nickname?.message ?? error) && (
-          <p role="alert">{errors.nickname?.message ?? error}</p>
-        )}
-        <button className="btn primary" disabled={busy}>
-          {viewer?.kind === "fan" ? "Play" : "Play as guest"}
-        </button>
-      </form>
+  const isFan = viewer?.kind === "fan";
 
-      <AuthCta phase={{ type: "lobby" }} />
-    </div>
+  const openAuth = (auth: "login" | "signup") =>
+    navigate(".", { state: { ...state, auth } });
+
+  // After logging in the viewer is a fan, and the effect above joins the game.
+  if (state?.auth && !isFan) {
+    return (
+      <AuthScreen>
+        <LoginForm
+          collection="fans"
+          initialMode={state.auth}
+          onDone={() => {}}
+        />
+        <Button
+          size="medium"
+          startIcon={<span aria-hidden>←</span>}
+          sx={{ alignSelf: "center", color: "text.secondary" }}
+          onClick={() => navigate(-1)}
+        >
+          Back
+        </Button>
+      </AuthScreen>
+    );
+  }
+
+  const { ref, ...nicknameField } = register("nickname");
+
+  return (
+    <Stack>
+      <Typography variant="h1" sx={visuallyHidden}>
+        {state?.title ?? "Join game"}
+      </Typography>
+      {error ? (
+        <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
+          {error}
+        </Alert>
+      ) : (
+        <Alert
+          severity="success"
+          role="status"
+          icon={<SuccessIcon aria-hidden>✓</SuccessIcon>}
+        >
+          PIN accepted
+        </Alert>
+      )}
+
+      <Cards>
+        <Card onSubmit={(e) => void onSubmit(e)} noValidate>
+          <CardTitle>{isFan ? "Choose a nickname" : "Play as a guest"}</CardTitle>
+          <Field
+            {...nicknameField}
+            inputRef={ref}
+            error={!!errors.nickname}
+            helperText={errors.nickname?.message}
+            placeholder="Nickname (5–20 characters)"
+            autoComplete="nickname"
+            slotProps={{
+              htmlInput: { "aria-label": "Nickname", maxLength: 20 },
+            }}
+          />
+          <Button type="submit" variant="outlined" loading={busy}>
+            {isFan ? "Play" : "Play as guest"}
+          </Button>
+        </Card>
+
+        {!isFan && (
+          <Card as="section">
+            <div>
+              <CardTitle>Log in</CardTitle>
+              <Muted sx={{ mt: 0.75 }}>
+                Tonight counts toward the season table.
+              </Muted>
+            </div>
+            <Button
+              variant="contained"
+              endIcon={<span aria-hidden>→</span>}
+              onClick={() => openAuth("login")}
+            >
+              Log in
+            </Button>
+            <Button size="medium" onClick={() => openAuth("signup")}>
+              Create an account
+            </Button>
+          </Card>
+        )}
+      </Cards>
+    </Stack>
   );
 }

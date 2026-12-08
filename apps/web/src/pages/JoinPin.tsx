@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Alert, Button, Typography } from "@mui/material";
 import { joinGame, lookupGame } from "../api/game";
 import { useAuth } from "../auth/useAuth";
 import { describeJoinError } from "../lib/errorMessages";
 import { shouldResumeGame } from "../lib/resumeGame";
+import { Card, ErrorIcon, Muted, Stack } from "../components/fanScreen.styles";
+import { PinInput } from "./JoinPin.styles";
 
 export default function JoinPin() {
   const { viewer, refresh } = useAuth();
@@ -63,22 +66,44 @@ export default function JoinPin() {
   }
 
   const onSubmit = handleSubmit(({ code }) => check(code, false));
+  const { ref, ...codeField } = register("code", {
+    setValueAs: (v: string) => v.toUpperCase(),
+  });
 
   return (
-    <form className="form" onSubmit={(e) => void onSubmit(e)}>
-      <h1>Join game</h1>
-      <input
-        placeholder="Game code"
-        autoComplete="off"
-        autoCapitalize="characters"
-        required
-        style={{ textTransform: "uppercase" }}
-        {...register("code", { setValueAs: (v: string) => v.toUpperCase() })}
-      />
-      {error && <p role="alert">{error}</p>}
-      <button className="btn primary" disabled={busy}>
-        Continue
-      </button>
-    </form>
+    <Stack>
+      <Typography variant="h1">Enter the game PIN.</Typography>
+      {error && (
+        <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
+          {error}
+        </Alert>
+      )}
+      <Card onSubmit={(e) => void onSubmit(e)}>
+        <PinInput
+          {...codeField}
+          inputRef={ref}
+          error={!!error}
+          required
+          fullWidth
+          autoComplete="off"
+          inputProps={{
+            "aria-label": "Game PIN",
+            autoCapitalize: "characters",
+            maxLength: 12,
+            spellCheck: false,
+          }}
+        />
+        <Button
+          type="submit"
+          variant="contained"
+          loading={busy}
+          loadingPosition="end"
+          endIcon={<span aria-hidden>→</span>}
+        >
+          {error ? "Try again" : "Join the game"}
+        </Button>
+        {!error && <Muted sx={{ textAlign: "center" }}>It's on the big screen.</Muted>}
+      </Card>
+    </Stack>
   );
 }

@@ -1,15 +1,13 @@
 .page { max-width: 480px; margin: 0 auto; padding: 16px; }
 .page.center { text-align: center; }
-.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.brand { font-weight: 700; text-decoration: none; }
 .form { display: flex; flex-direction: column; gap: 12px; }
 .form input { padding: 10px; font: inherit; }
 .btn { padding: 10px 14px; font: inherit; cursor: pointer; }
+.btn:not(.primary) { border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+input:not([class]), select:not([class]), textarea:not([class]) { border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
 .btn.primary { background: var(--accent); color: #fff; border: 0; border-radius: 6px; }
 .link { background: none; border: 0; text-decoration: underline; cursor: pointer; font: inherit; }
 .cta { display: flex; gap: 8px; margin-bottom: 16px; }
-.modal { border: 0; border-radius: 12px; padding: 20px; max-width: 420px; width: calc(100% - 32px); }
-.modal::backdrop { background: rgba(0, 0, 0, 0.5); }
 .admin { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
 .sidebar { padding: 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
 .sidebar nav { display: flex; flex-direction: column; gap: 8px; }
