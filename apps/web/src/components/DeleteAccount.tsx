@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Alert, Button } from "@mui/material";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { deleteAccountApi } from "../api/account";
 import { useAuth } from "../auth/useAuth";
 import { describeAccountError } from "../lib/errorMessages";
+import { Card, CardTitle, Field, Muted } from "./fanScreen.styles";
 import { GoogleButton } from "./GoogleButton";
 
 export function DeleteAccount() {
@@ -32,40 +34,45 @@ export function DeleteAccount() {
 
   if (!open) {
     return (
-      <button className="link" onClick={() => setOpen(true)}>
+      <Button color="error" onClick={() => setOpen(true)}>
         Delete account
-      </button>
+      </Button>
     );
   }
 
   return (
-    <form
-      className="form"
+    <Card
+      sx={{ mt: 2 }}
       onSubmit={(e) => void handleSubmit(({ password }) => run({ password }))(e)}
     >
-      <h2>Delete account</h2>
-      <p>
+      <CardTitle>Delete account</CardTitle>
+      <Muted>
         Your account and email will be permanently deleted. Nicknames and scores
         in past games stay in those games' results, no longer linked to you.
         Confirm with your password or with Google.
-      </p>
-      <input
+      </Muted>
+      <Field
         type="password"
         placeholder="Password"
         autoComplete="current-password"
+        slotProps={{ htmlInput: { "aria-label": "Password" } }}
         {...register("password")}
       />
-      <button className="btn" disabled={busy || password === ""}>
+      <Button
+        type="submit"
+        color="error"
+        variant="contained"
+        loading={busy}
+        disabled={password === ""}
+      >
         Delete with password
-      </button>
+      </Button>
       <GoogleButton
         onCredential={(credential) => void run({ credential })}
         onError={() => setError("Google sign-in is unavailable.")}
       />
-      {error && <p role="alert">{error}</p>}
-      <button type="button" className="link" onClick={() => setOpen(false)}>
-        Cancel
-      </button>
-    </form>
+      {error && <Alert severity="error">{error}</Alert>}
+      <Button onClick={() => setOpen(false)}>Cancel</Button>
+    </Card>
   );
 }
