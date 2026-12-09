@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
@@ -65,7 +65,10 @@ export function LoginForm({
   initialMode = "login",
   onDone,
 }: Props) {
-  const { setViewer } = useAuth();
+  const { viewer, setViewer } = useAuth();
+  // A guest who played keeps the nickname they chose when they sign up.
+  const guestNickname =
+    viewer?.kind === "guest" ? viewer.participant.nickname : "";
   const isFan = collection === "fans";
 
   const [mode, setMode] = useState(initialMode);
@@ -83,6 +86,11 @@ export function LoginForm({
     resolver: zodResolver(GoogleFields) as Resolver<GoogleValues>,
     defaultValues: { nickname: "", consent: false },
   });
+  const { resetField } = form;
+  const lockedLook = guestNickname ? { "& input": { opacity: 0.6 } } : undefined;
+  useEffect(() => {
+    if (guestNickname) resetField("nickname", { defaultValue: guestNickname });
+  }, [guestNickname, resetField]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingSignup | null>(null);
@@ -111,7 +119,10 @@ export function LoginForm({
       const res = await loginWithGoogle(collection, credential);
       if (res.status === "ok") return res.viewer;
       setPending(res);
-      googleForm.reset({ nickname: res.suggestedNickname, consent: false });
+      googleForm.reset({
+        nickname: guestNickname || res.suggestedNickname,
+        consent: false,
+      });
       return null;
     });
   }
@@ -226,8 +237,13 @@ export function LoginForm({
             error={!!googleErrors.nickname}
             helperText={googleErrors.nickname?.message}
             placeholder="Nickname"
+            sx={lockedLook}
             slotProps={{
-              htmlInput: { "aria-label": "Nickname", maxLength: 20 },
+              htmlInput: {
+                "aria-label": "Nickname",
+                maxLength: 20,
+                readOnly: !!guestNickname,
+              },
             }}
           />
           <ConsentLabel>
@@ -279,8 +295,13 @@ export function LoginForm({
         {signup && (
           <Field
             {...field("nickname", "Nickname")}
+            sx={lockedLook}
             slotProps={{
-              htmlInput: { "aria-label": "Nickname", maxLength: 20 },
+              htmlInput: {
+                "aria-label": "Nickname",
+                maxLength: 20,
+                readOnly: !!guestNickname,
+              },
             }}
           />
         )}
