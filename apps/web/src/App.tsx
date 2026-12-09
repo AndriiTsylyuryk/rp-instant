@@ -22,6 +22,8 @@ const AdminBank = lazy(() => import("./pages/admin/AdminBank"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const Me = lazy(() => import("./pages/Me"));
+const MyGames = lazy(() => import("./pages/MyGames"));
+const Settings = lazy(() => import("./pages/Settings"));
 
 export default function App() {
   return (
@@ -39,6 +41,22 @@ export default function App() {
             element={
               <RequireRole roles={["fan"]}>
                 <Me />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/me/games"
+            element={
+              <RequireRole roles={["fan"]}>
+                <MyGames />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/me/settings"
+            element={
+              <RequireRole roles={["fan"]}>
+                <Settings />
               </RequireRole>
             }
           />

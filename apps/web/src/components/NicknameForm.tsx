@@ -2,18 +2,22 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { Button } from "@mui/material";
 import { Nickname } from "@rp/shared";
 import { updateNicknameApi } from "../api/account";
 import { describeNicknameError } from "../lib/errorMessages";
+import { Group, Label, SettingsField } from "../pages/Settings.styles";
 
 type Props = {
   current: string;
+  email: string;
   onSaved: () => Promise<void>;
 };
 
 const Fields = z.object({ nickname: Nickname });
 
-export function NicknameForm({ current, onSaved }: Props) {
+/** The account card: a nickname that can change and the email (read-only). */
+export function NicknameForm({ current, email, onSaved }: Props) {
   const {
     register,
     handleSubmit,
@@ -41,16 +45,33 @@ export function NicknameForm({ current, onSaved }: Props) {
   const shown = errors.nickname?.message ?? serverError;
 
   return (
-    <form className="form" onSubmit={(e) => void onSubmit(e)} noValidate>
-      <h2>Nickname</h2>
-      <input {...register("nickname")} maxLength={20} />
-      {shown && <p role="alert">{shown}</p>}
-      <button
-        className="btn"
-        disabled={isSubmitting || typed.trim() === current}
+    <form
+      onSubmit={(e) => void onSubmit(e)}
+      noValidate
+      style={{ display: "flex", flexDirection: "column", flex: 1 }}
+    >
+      <Group>
+        <Label htmlFor="nickname">Nickname</Label>
+        <SettingsField
+          id="nickname"
+          {...register("nickname")}
+          error={!!shown}
+          helperText={shown}
+          autoComplete="nickname"
+          slotProps={{ htmlInput: { maxLength: 20 } }}
+        />
+        <Label htmlFor="email">Email</Label>
+        <SettingsField id="email" value={email} disabled />
+      </Group>
+      <Button
+        type="submit"
+        variant="contained"
+        loading={isSubmitting}
+        disabled={typed.trim() === current}
+        sx={{ mt: "auto" }}
       >
-        Save
-      </button>
+        Save changes
+      </Button>
     </form>
   );
 }

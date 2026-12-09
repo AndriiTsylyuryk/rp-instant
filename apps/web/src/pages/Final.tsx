@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@mui/material";
+import { Link } from "react-router-dom";
 import { visuallyHidden } from "@mui/utils"; // ships with @mui/material
 import type { PlayStateResponse } from "../api/game";
 import { useAuth } from "../auth/useAuth";
@@ -17,10 +18,11 @@ export function Final({ state }: { state: PlayStateResponse }) {
   const { viewer } = useAuth();
   const [step, setStep] = useState<"table" | "save" | "skipped">("table");
   const winner = top[0];
-  // Only a guest has a next step: saving the score.
-  const canContinue = !!viewer && isAuthCtaVisible(viewer, phase);
+  // A guest is asked to save the score; a fan goes straight to the account.
+  const isGuest = !!viewer && isAuthCtaVisible(viewer, phase);
+  const canContinue = isGuest || viewer?.kind === "fan";
 
-  if (canContinue && step === "save") {
+  if (isGuest && step === "save") {
     return <SaveScore score={me.score} onSkip={() => setStep("skipped")} />;
   }
 
@@ -56,7 +58,9 @@ export function Final({ state }: { state: PlayStateResponse }) {
           <Button
             fullWidth
             variant="contained"
-            onClick={() => setStep("save")}
+            {...(isGuest
+              ? { onClick: () => setStep("save") }
+              : { component: Link, to: "/me" })}
           >
             Continue <span aria-hidden>&nbsp;→</span>
           </Button>
