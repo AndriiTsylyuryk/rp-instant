@@ -48,7 +48,6 @@ export function SaveScore({ score, onSkip }: Props) {
         variant="contained"
         component={Link}
         to={`/login?mode=${guest?.hasAccount ? "login" : "signup"}`}
-        state={{ from: "/play" }}
       >
         Save my score <span aria-hidden>&nbsp;→</span>
       </Button>

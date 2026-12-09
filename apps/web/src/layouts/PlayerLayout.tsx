@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.svg";
+import { AccountMenu } from "../components/AccountMenu";
 import { useAuth } from "../auth/useAuth";
 import {
   Header,
@@ -10,7 +11,6 @@ import {
 
 const NAV = {
   anonymous: { to: "/login", label: "Log in" },
-  fan: { to: "/me", label: "Account" },
   manager: { to: "/admin", label: "Admin" },
 };
 
@@ -18,10 +18,12 @@ export function PlayerLayout() {
   const { viewer } = useAuth();
   const { pathname } = useLocation();
   // The join, log in and game screens have only the logo in their header.
-  const nav =
-    !pathname.startsWith("/join") && !["/login", "/play"].includes(pathname) && viewer && viewer.kind !== "guest"
-      ? NAV[viewer.kind]
-      : null;
+  const showNav =
+    !pathname.startsWith("/join") &&
+    !["/login", "/play"].includes(pathname) &&
+    viewer &&
+    viewer.kind !== "guest";
+  const nav = showNav && viewer.kind !== "fan" ? NAV[viewer.kind] : null;
 
   return (
     <>
@@ -30,6 +32,9 @@ export function PlayerLayout() {
           <Link to="/">
             <img src={logo} alt="RP Instant" width={118} height={28} />
           </Link>
+          {showNav && viewer.kind === "fan" && (
+            <AccountMenu nickname={viewer.fan.nickname} />
+          )}
           {nav && (
             <nav>
               <NavItem component={Link} to={nav.to} underline="hover">
