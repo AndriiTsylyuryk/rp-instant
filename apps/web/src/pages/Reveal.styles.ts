@@ -24,7 +24,7 @@ export const Pending = styled("div")({
 export const Answers = styled("div")({
   display: "grid",
   gap: 8,
-  paddingTop: 12,
+  padding: "12px 0 18px",
 });
 
 export const Answer = styled("div", {
@@ -68,19 +68,17 @@ export const Answer = styled("div", {
   };
 });
 
-export const Gained = styled("p", {
-  shouldForwardProp: (prop) => prop !== "scored",
-})<{ scored: boolean }>(({ scored }) => ({
-  paddingTop: 20,
+export const Gained = styled("p")({
+  padding: "2px 0 18px",
   textAlign: "center",
   fontFamily: fonts.heading,
   fontSize: "2.75rem",
   fontWeight: 800,
   lineHeight: 1,
   letterSpacing: "-0.04em",
-  color: scored ? colors.green : "#8b9899",
+  color: colors.green,
   [motion]: { animation: `${pop} 0.5s ease-out` },
-}));
+});
 
 export const Rank = styled("p")({
   padding: "8px 0 18px",

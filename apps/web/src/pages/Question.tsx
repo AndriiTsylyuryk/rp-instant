@@ -35,7 +35,6 @@ export type Answered = {
   isCorrect: boolean;
   points: number;
   total: number;
-  rankBefore: number;
 };
 
 type BarProps = {
@@ -71,33 +70,26 @@ export function GameBar({ state, schedule, index, score, gained }: BarProps) {
 export function Question({ state, schedule, index, onAnswered }: Props) {
   const question = state.question;
   const [picked, setPicked] = useState<number | null>(null);
-  const [answeredIn, setAnsweredIn] = useState<number | null>(null);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // When the question opened, on the clock of this device.
-  const [openedAt] = useState(() => {
-    const left = (state.nextBoundaryAt ?? state.serverNow) - state.serverNow;
-    return performance.now() - (QUESTION_TIME_S * 1000 - left);
-  });
 
   if (!question) return <p>Loading question…</p>;
 
   const promo = question.kind === "promo";
   const quizNext = schedule?.questions[index + 1]?.kind === "quiz";
 
-  async function pick(option: number, clickedAt: number) {
-    const seconds = (clickedAt - openedAt) / 1000;
+  async function pick(option: number) {
     setPicked(option);
     setError(null);
     try {
       const { isCorrect, points, total } = await submitAnswer(index, option);
-      setAnsweredIn(seconds);
+      setSaved(true);
       onAnswered({
         index,
         option,
         isCorrect,
         points,
         total,
-        rankBefore: state.me.rank,
       });
     } catch (err) {
       setError(describeAnswerError(err));
@@ -138,7 +130,7 @@ export function Question({ state, schedule, index, onAnswered }: Props) {
               key={i}
               disabled={picked !== null}
               aria-pressed={picked === i}
-              onClick={(e) => void pick(i, e.timeStamp)}
+              onClick={() => void pick(i)}
             >
               {text}
               <small>
@@ -155,7 +147,7 @@ export function Question({ state, schedule, index, onAnswered }: Props) {
               key={i}
               disabled={picked !== null}
               aria-pressed={picked === i}
-              onClick={(e) => void pick(i, e.timeStamp)}
+              onClick={() => void pick(i)}
             >
               <span>{letter(i)}</span>
               <span>{text}</span>
@@ -164,17 +156,11 @@ export function Question({ state, schedule, index, onAnswered }: Props) {
         </List>
       )}
 
-      <Status role="status">
-        {answeredIn !== null &&
-          (promo ? (
-            <p>{quizNext ? "Thanks! Real questions next." : "Thanks!"}</p>
-          ) : (
-            <>
-              <strong>Locked in.</strong>
-              Answered in {answeredIn.toFixed(1)}s · eyes on the big screen
-            </>
-          ))}
-      </Status>
+      {promo && saved && (
+        <Status role="status">
+          <p>{quizNext ? "Thanks! Real questions next." : "Thanks!"}</p>
+        </Status>
+      )}
       {error && <Alert severity="error">{error}</Alert>}
 
       {promo ? (
