@@ -19,3 +19,8 @@ export function ordinal(n: number | null): string {
     ? ""
     : `${n}${SUFFIX[new Intl.PluralRules("en", { type: "ordinal" }).select(n)]}`;
 }
+
+/** 1750 -> "1 750". */
+export function formatPoints(n: number): string {
+  return n.toLocaleString("en-US").replaceAll(",", " ");
+}

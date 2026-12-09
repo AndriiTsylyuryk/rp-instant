@@ -50,6 +50,7 @@ export const Score = styled("span")({
   fontFamily: fonts.heading,
   fontSize: "1rem",
   fontWeight: 800,
+  "&[data-gained]": { color: colors.lime },
 });
 
 export const Card = styled("div")({
