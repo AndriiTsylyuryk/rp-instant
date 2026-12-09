@@ -21,6 +21,7 @@ DOMAIN=quiz.example.com
 WEB_ORIGIN=https://quiz.example.com
 VITE_GOOGLE_CLIENT_ID=...        # baked into the web build, rebuild after changing
 GOOGLE_CLIENT_ID=...             # same value
+VITE_CONTACT_EMAIL=...          # "For clubs" mailto on the save-score screen; baked into the build, rebuild caddy after changing
 PB_SUPERUSER_EMAIL=...
 PB_SUPERUSER_PASSWORD=...        # long and random
 SIGNUP_TOKEN_SECRET=...          # openssl rand -hex 32

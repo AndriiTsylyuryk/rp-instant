@@ -9,6 +9,8 @@ COPY packages/shared packages/shared
 COPY apps/web apps/web
 ARG VITE_GOOGLE_CLIENT_ID
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+ARG VITE_CONTACT_EMAIL
+ENV VITE_CONTACT_EMAIL=$VITE_CONTACT_EMAIL
 RUN npm run build -w @rp/shared && npm run build -w web
 
 FROM caddy:2.11-alpine

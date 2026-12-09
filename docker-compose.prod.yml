@@ -52,6 +52,7 @@ services:
       dockerfile: deploy/web.Dockerfile
       args:
         VITE_GOOGLE_CLIENT_ID: "${VITE_GOOGLE_CLIENT_ID:-}"
+        VITE_CONTACT_EMAIL: "${VITE_CONTACT_EMAIL:-}"
     restart: unless-stopped
     logging: *logging
     ports: ["80:80", "443:443", "443:443/udp"]
