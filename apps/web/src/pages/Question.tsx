@@ -5,6 +5,7 @@ import { submitAnswer } from "../api/game";
 import type { PlayStateResponse } from "../api/game";
 import { GameTimer } from "../components/GameTimer";
 import { describeAnswerError } from "../lib/errorMessages";
+import { formatPoints } from "../lib/format";
 import {
   Bar,
   Card,
@@ -24,12 +25,50 @@ type Props = {
   state: PlayStateResponse;
   schedule: Schedule | null;
   index: number;
+  onAnswered: (answered: Answered) => void;
 };
 
-const formatPoints = (n: number) => n.toLocaleString("en-US").replaceAll(",", " ");
+/** An answer the server accepted, kept for the reveal that follows. */
+export type Answered = {
+  index: number;
+  option: number;
+  isCorrect: boolean;
+  points: number;
+  total: number;
+  rankBefore: number;
+};
+
+type BarProps = {
+  state: PlayStateResponse;
+  schedule: Schedule | null;
+  index: number;
+  score: number;
+  gained?: boolean;
+};
+
+/** Question number, nickname and score above a question and its reveal. */
+export function GameBar({ state, schedule, index, score, gained }: BarProps) {
+  const promo = state.question?.kind === "promo";
+  const quiz = schedule?.questions.filter((q) => q.kind === "quiz");
+  const number = quiz
+    ? `Q${quiz.filter((q) => q.index <= index).length}/${quiz.length}`
+    : `Q${index + 1}`;
+
+  return (
+    <Bar>
+      {promo ? <WarmUp>WARM-UP</WarmUp> : <span>{number}</span>}
+      <span>{state.me.nickname}</span>
+      {promo ? (
+        <span>no points</span>
+      ) : (
+        <Score data-gained={gained || undefined}>{formatPoints(score)}</Score>
+      )}
+    </Bar>
+  );
+}
 
 /** One live question: a quiz one (rows) or a sponsor warm-up (tiles, no points). */
-export function Question({ state, schedule, index }: Props) {
+export function Question({ state, schedule, index, onAnswered }: Props) {
   const question = state.question;
   const [picked, setPicked] = useState<number | null>(null);
   const [answeredIn, setAnsweredIn] = useState<number | null>(null);
@@ -43,10 +82,6 @@ export function Question({ state, schedule, index }: Props) {
   if (!question) return <p>Loading question…</p>;
 
   const promo = question.kind === "promo";
-  const quiz = schedule?.questions.filter((q) => q.kind === "quiz");
-  const number = quiz
-    ? `Q${quiz.filter((q) => q.index <= index).length}/${quiz.length}`
-    : `Q${index + 1}`;
   const quizNext = schedule?.questions[index + 1]?.kind === "quiz";
 
   async function pick(option: number, clickedAt: number) {
@@ -54,8 +89,16 @@ export function Question({ state, schedule, index }: Props) {
     setPicked(option);
     setError(null);
     try {
-      await submitAnswer(index, option);
+      const { isCorrect, points, total } = await submitAnswer(index, option);
       setAnsweredIn(seconds);
+      onAnswered({
+        index,
+        option,
+        isCorrect,
+        points,
+        total,
+        rankBefore: state.me.rank,
+      });
     } catch (err) {
       setError(describeAnswerError(err));
     }
@@ -65,15 +108,12 @@ export function Question({ state, schedule, index }: Props) {
 
   return (
     <Root>
-      <Bar>
-        {promo ? <WarmUp>WARM-UP</WarmUp> : <span>{number}</span>}
-        <span>{state.me.nickname}</span>
-        {promo ? (
-          <span>no points</span>
-        ) : (
-          <Score>{formatPoints(state.me.score)}</Score>
-        )}
-      </Bar>
+      <GameBar
+        state={state}
+        schedule={schedule}
+        index={index}
+        score={state.me.score}
+      />
 
       <Card>
         <h1>{question.text}</h1>
