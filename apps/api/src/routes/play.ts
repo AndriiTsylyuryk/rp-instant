@@ -98,6 +98,21 @@ function readInt(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
 
+// Most a request may wait between Caddy and the handler and still keep its arrival time.
+const MAX_QUEUE_MS = 5_000;
+
+/**
+ * When Caddy received the request (its `X-Received-At` header, deploy/Caddyfile).
+ * On a busy CPU an answer can queue for seconds before this handler runs, and scoring by
+ * `now` would cost the player points. Falls back to `now` without a sane stamp (dev, tests).
+ */
+function receivedAt(header: unknown, now: number): number {
+  const stamped = Number(header);
+  return Number.isInteger(stamped) && stamped <= now && now - stamped <= MAX_QUEUE_MS
+    ? stamped
+    : now;
+}
+
 function openQuestionIndex(
   game: Game,
   phase: StateSlice["phase"],
@@ -529,7 +544,7 @@ export async function playRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: "bad_request" });
     }
 
-    const now = Date.now();
+    const now = receivedAt(req.headers["x-received-at"], Date.now());
     const { phase } = computeState(game, now);
     const openIndex = openQuestionIndex(game, phase, now);
     if (openIndex === null) {

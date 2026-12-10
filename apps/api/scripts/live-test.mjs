@@ -10,6 +10,7 @@ const apiDir = resolve(repoRoot, "apps/api");
 const email = process.env.PB_SUPERUSER_EMAIL ?? "live@rp.local";
 const password = process.env.PB_SUPERUSER_PASSWORD ?? "live-test-password";
 const pbUrl = process.env.PB_URL ?? "http://127.0.0.1:8091";
+const caddyUrl = "http://127.0.0.1:8092";
 const keep = process.env.KEEP_PB === "1";
 
 function run(command, args, options = {}) {
@@ -28,18 +29,18 @@ function compose(args) {
   run("docker", ["compose", "-f", composeFile, ...args]);
 }
 
-async function waitForHealth(timeoutMs = 60_000) {
+async function waitForHealth(url, timeoutMs = 60_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`${pbUrl}/api/health`);
+      const res = await fetch(url);
       if (res.ok) return;
     } catch {
       // not up yet
     }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
-  throw new Error(`PocketBase did not become healthy at ${pbUrl}`);
+  throw new Error(`${url} did not become healthy`);
 }
 
 let testExitCode = 1;
@@ -72,8 +73,13 @@ try {
   ]);
   compose(["up", "-d", "pocketbase-test"]);
 
-  await waitForHealth();
+  await waitForHealth(`${pbUrl}/api/health`);
   console.log(`PocketBase is healthy at ${pbUrl}`);
+
+  console.log("Starting Caddy with the production Caddyfile...");
+  compose(["build", "caddy-test"]);
+  compose(["up", "-d", "caddy-test", "caddy-echo"]);
+  await waitForHealth(`${caddyUrl}/api/health`);
 
   const result = spawnSync(
     "npx",
@@ -88,6 +94,7 @@ try {
         PB_URL: pbUrl,
         PB_SUPERUSER_EMAIL: email,
         PB_SUPERUSER_PASSWORD: password,
+        CADDY_URL: caddyUrl,
       },
     },
   );
@@ -97,7 +104,7 @@ try {
   console.error(err instanceof Error ? err.message : err);
 } finally {
   if (!keep) {
-    console.log("Cleaning up PocketBase...");
+    console.log("Cleaning up containers...");
     try {
       compose(["down", "-v"]);
     } catch {

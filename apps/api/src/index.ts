@@ -13,6 +13,8 @@ const PROXY_HOPS = Number(process.env.TRUST_PROXY_HOPS ?? 1);
 
 const app = Fastify({
   loggerInstance: logger,
+  // Two log lines per request cost real CPU at ~2000 polling players; errors are still logged.
+  disableRequestLogging: process.env.NODE_ENV === "production",
   trustProxy: (_addr, hop) => hop < PROXY_HOPS,
 });
 

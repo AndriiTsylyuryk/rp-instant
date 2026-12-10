@@ -22,7 +22,7 @@ npm run dev:api              # tsx watch, reads ../../.env if present (default :
 npm run dev:web              # vite; proxies /api -> :3000 and /pb -> :8090
 npm run build                # shared -> api -> web, in that order
 npm test                     # vitest in every workspace that has tests
-npm run test:live -w @rp/api # integration tests against a throwaway PocketBase (docker-compose.test.yml, port 8091); KEEP_PB=1 keeps the container
+npm run test:live -w @rp/api # integration tests against a throwaway PocketBase (docker-compose.test.yml, port 8091) and the production Caddyfile (port 8092); KEEP_PB=1 keeps the containers
 npm run lint -w web          # eslint (web only)
 npm run seed:load            # create a load-test game + load/game.js
 npm run load:test            # k6 run load/match.js
@@ -56,6 +56,7 @@ The API throws on startup without `PB_SUPERUSER_EMAIL` and `PB_SUPERUSER_PASSWOR
 
 - Rate limits (`auth/rate-limit.ts`) are in-memory and per IP. A whole venue can share one IP, so limits on `/join`, `/game/lookup` and `/screen/state` are deliberately high (they only stop scripts). Don't tighten them without thinking about 2000 players behind one NAT.
 - Log through `apps/api/src/logger.ts` (pino, passed to Fastify as `loggerInstance`; silent when `NODE_ENV=test`), not `console`. Its `req` serializer drops the query string (it carries the PIN and the screen token); don't log full URLs.
+- Answers are scored by the time Caddy received them (`X-Received-At`, set in `deploy/Caddyfile`, trusted only up to 5 s old), not when the handler runs: on a busy CPU requests queue for seconds. In production Fastify does not log every request (`disableRequestLogging`), only errors.
 - Background failures (score bump, status reconcile) are logged with `logger.error` and not thrown; a failed score bump falls back to `recomputeScore` from the answers table.
 
 - `README.md` is empty; `load/README.md` (Ukrainian) documents the load-test workflow. Don't start k6 within 1–2 min of seeding a game (VUs may miss the lobby); raise `LOAD_LEAD_SECONDS` if needed.

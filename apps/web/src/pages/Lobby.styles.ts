@@ -27,8 +27,12 @@ export const Root = styled("div")({
     lineHeight: 1,
     fontWeight: 800,
     letterSpacing: "-0.05em",
+    whiteSpace: "nowrap",
     color: colors.lime,
+    // 10 minutes and more is one digit wider: shrink so it fits a narrow phone.
+    "&[data-long]": { fontSize: "min(6rem, 17vw)" },
   },
+  "& .game-timer-colon": { margin: "0 0.1em" },
 });
 
 export const Badge = styled("span")({

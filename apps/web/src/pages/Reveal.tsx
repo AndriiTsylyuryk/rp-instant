@@ -1,6 +1,6 @@
 import type { Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
-import { formatPoints, ordinal } from "../lib/format";
+import { formatPoints } from "../lib/format";
 import { Leaderboard } from "./Leaderboard";
 import { GameBar, type Answered } from "./Question";
 import { Card, Root, Status } from "./Question.styles";
@@ -9,7 +9,6 @@ import {
   Answers,
   Gained,
   Pending,
-  Rank,
 } from "./Reveal.styles";
 
 type Props = {
@@ -22,7 +21,7 @@ type Props = {
 
 /** The pause after a question: the right answer, the points and the leaders. */
 export function Reveal({ state, schedule, index, answered }: Props) {
-  const { question, reveal, me, players } = state;
+  const { question, reveal, me } = state;
 
   if (!question) return <p>Loading…</p>;
 
@@ -59,8 +58,6 @@ export function Reveal({ state, schedule, index, answered }: Props) {
   const correct =
     reveal?.correctOption ?? (answered?.isCorrect ? answered.option : null);
   const wrong = answered && !answered.isCorrect ? answered.option : null;
-  const climbed = answered ? answered.rankBefore - me.rank : 0;
-  const left = next.filter((q) => q.kind === "quiz").length;
 
   return (
     <Root>
@@ -92,19 +89,11 @@ export function Reveal({ state, schedule, index, answered }: Props) {
         )}
       </Answers>
 
-      <div role="status">
-        {answered && (
-          <Gained scored={answered.points > 0}>
-            {answered.points > 0
-              ? `+${formatPoints(answered.points)}`
-              : "No points"}
-          </Gained>
-        )}
-        <Rank>
-          You're <strong>{ordinal(me.rank)}</strong> of {players}
-          {climbed > 0 ? ` · up ${climbed}` : left > 0 && ` · ${left} to go`}
-        </Rank>
-      </div>
+      {!!answered?.points && (
+        <div role="status">
+          <Gained>+{formatPoints(answered.points)}</Gained>
+        </div>
+      )}
 
       <Leaderboard
         title="Live leaderboard"

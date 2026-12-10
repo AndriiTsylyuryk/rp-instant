@@ -23,10 +23,15 @@ type Hex = `#${string}`;
 const CALM: Hex = "#2e7d32";
 const URGENCY: [Hex, Hex, Hex] = ["#f9a825", "#c62828", "#c62828"];
 
-function formatClock(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = String(seconds % 60).padStart(2, "0");
-  return `${m}:${s}`;
+/** m:ss, with the colon in its own element so a page can space it. */
+function Clock({ seconds }: { seconds: number }) {
+  return (
+    <>
+      {Math.floor(seconds / 60)}
+      <span className="game-timer-colon">:</span>
+      {String(seconds % 60).padStart(2, "0")}
+    </>
+  );
 }
 
 /**
@@ -91,8 +96,11 @@ export function GameTimer({
         strokeWidth={strokeWidth}
       >
         {({ remainingTime }) => (
-          <span className="game-timer-text">
-            {clock ? formatClock(remainingTime) : remainingTime}
+          <span
+            className="game-timer-text"
+            data-long={(clock && remainingTime >= 600) || undefined}
+          >
+            {clock ? <Clock seconds={remainingTime} /> : remainingTime}
           </span>
         )}
       </CountdownCircleTimer>

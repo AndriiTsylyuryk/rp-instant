@@ -41,7 +41,6 @@ export function Final({ state }: { state: PlayStateResponse }) {
           <WinnerName>{winner.nickname}</WinnerName>
           <p>
             {formatPoints(winner.score)} points
-            {winner.nickname === me.nickname && " · head down to the floor now."}
           </p>
         </Winner>
       )}

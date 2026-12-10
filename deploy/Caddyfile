@@ -13,7 +13,11 @@
 	}
 
 	handle /api/* {
-		reverse_proxy api:3000
+		reverse_proxy api:3000 {
+			# Arrival time for answer scoring (apps/api/src/routes/play.ts); replaces any client value.
+			# Checked by apps/api/test/live/caddy.live.test.ts.
+			header_up X-Received-At {time.now.unix_ms}
+		}
 	}
 
 	handle {

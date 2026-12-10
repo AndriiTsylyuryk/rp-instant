@@ -9,5 +9,27 @@ services:
       - pb_test_data:/pb_data
       - ./pocketbase/pb_migrations:/pb_migrations
 
+  # The production Caddy image and Caddyfile, served over plain HTTP.
+  caddy-test:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+      target: proxy
+    environment:
+      DOMAIN: ":80"
+    ports: ["127.0.0.1:8092:80"]
+    depends_on: [caddy-echo]
+
+  # Stands in for the API (`api:3000` in the Caddyfile): answers with the request headers it got.
+  caddy-echo:
+    image: node:22-alpine
+    command:
+      - node
+      - -e
+      - "require('http').createServer((q,s)=>{s.setHeader('content-type','application/json');s.end(JSON.stringify(q.headers))}).listen(3000)"
+    networks:
+      default:
+        aliases: [api]
+
 volumes:
   pb_test_data:

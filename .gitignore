@@ -5,6 +5,7 @@ data/
 *.log
 load/game.js
 load/results.json
+load/full-results.json
 load/poll-schedule.js
 load/poll.json
 .env.prod

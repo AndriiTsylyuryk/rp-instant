@@ -155,13 +155,6 @@ export const Status = styled("div")({
   textAlign: "center",
   fontSize: "0.8125rem",
   color: colors.muted,
-  "& strong": {
-    display: "block",
-    marginBottom: 8,
-    color: colors.ink,
-    fontFamily: fonts.heading,
-    fontSize: "1.125rem",
-  },
 });
 
 export const Footer = styled("p")({
