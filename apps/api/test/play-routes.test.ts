@@ -175,12 +175,13 @@ function liveGame(
 function answer(
   payload: Record<string, unknown>,
   cookieHeader: string | null = PLAY_COOKIE,
+  headers: Record<string, string> = {},
 ) {
   return app.inject({
     method: "POST",
     url: "/api/play/answer",
     payload,
-    headers: cookieHeader ? { cookie: cookieHeader } : undefined,
+    headers: cookieHeader ? { cookie: cookieHeader, ...headers } : headers,
   });
 }
 
@@ -1305,6 +1306,44 @@ describe("POST /api/play/answer", () => {
       expect.objectContaining({ isCorrect: false, points: 0 }),
     );
     expect(res.json()).toEqual({ isCorrect: false, points: 0, total: 5 });
+  });
+
+  it("scores by the arrival time Caddy stamped, not by when the handler ran", async () => {
+    setupOpenQuestion();
+
+    const res = await answer({ index: 0, option: 1 }, PLAY_COOKIE, {
+      "x-received-at": String(BASE - 1500),
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.createAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ elapsedMs: 500 }),
+    );
+  });
+
+  it("accepts an answer that arrived in time but queued past the grace window", async () => {
+    const schedule = buildSchedule([{ kind: "quiz" }]);
+    setupOpenQuestion({
+      elapsedMs: schedule.questions[0].closesAt + ANSWER_GRACE_MS + 1000,
+    });
+
+    const res = await answer({ index: 0, option: 1 }, PLAY_COOKIE, {
+      "x-received-at": String(BASE - 1500),
+    });
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("ignores an arrival stamp that is malformed, in the future or over 5 s old", async () => {
+    setupOpenQuestion();
+
+    for (const stamp of ["soon", String(BASE + 1), String(BASE - 5001)]) {
+      mocks.createAnswer.mockClear();
+      await answer({ index: 0, option: 1 }, PLAY_COOKIE, { "x-received-at": stamp });
+      expect(mocks.createAnswer).toHaveBeenCalledWith(
+        expect.objectContaining({ elapsedMs: 2000 }),
+      );
+    }
   });
 
   it("returns conflict when the question was already answered", async () => {

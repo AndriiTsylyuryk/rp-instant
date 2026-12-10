@@ -13,6 +13,9 @@ ARG VITE_CONTACT_EMAIL
 ENV VITE_CONTACT_EMAIL=$VITE_CONTACT_EMAIL
 RUN npm run build -w @rp/shared && npm run build -w web
 
-FROM caddy:2.11-alpine
+# Built alone (target: proxy) by docker-compose.test.yml to test the Caddyfile without the web build.
+FROM caddy:2.11-alpine AS proxy
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
+
+FROM proxy
 COPY --from=build /app/apps/web/dist /srv
