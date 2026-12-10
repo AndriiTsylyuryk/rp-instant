@@ -5,6 +5,8 @@ import { PlayerLayout } from "./layouts/PlayerLayout";
 import { ScreenLayout } from "./layouts/ScreenLayout";
 import JoinName from "./pages/JoinName";
 import JoinPin from "./pages/JoinPin";
+import ForFans from "./pages/ForFans";
+import ForClubs from "./pages/ForClubs";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import VerifyEmail from "./pages/VerifyEmail";
@@ -29,8 +31,10 @@ export default function App() {
   return (
     <Suspense fallback={<div className="page center">Loading…</div>}>
       <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/fans" element={<ForFans />} />
+        <Route path="/clubs" element={<ForClubs />} />
         <Route element={<PlayerLayout />}>
-          <Route path="/" element={<Landing />} />
           <Route path="/join" element={<JoinPin />} />
           <Route path="/join/name" element={<JoinName />} />
           <Route path="/login" element={<Login />} />

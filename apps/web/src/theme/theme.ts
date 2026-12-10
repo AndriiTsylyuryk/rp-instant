@@ -6,6 +6,11 @@ export const colors = {
   inkSoft: "#3d5256",
   muted: "#6b7c7e",
   mutedOnDark: "#8fa3a5",
+  /** Landing page: the darkest ink, and the greys and mint used on it. */
+  inkDeep: "#061a1d",
+  softOnDark: "#a9b9ba",
+  faintOnDark: "#6f8a8d",
+  mint: "#59d9b9",
   cream: "#f2efe9",
   white: "#fff",
   border: "#e4e3dc",
