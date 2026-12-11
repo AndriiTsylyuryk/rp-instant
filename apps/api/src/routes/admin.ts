@@ -1,4 +1,4 @@
-import { buildSchedule } from "@rp/shared";
+import { buildSchedule, COUNTDOWN_MS } from "@rp/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { } from "@fastify/cookie";
 import { generateQuestions } from "../admin/gemini.js";
@@ -50,8 +50,6 @@ import {
 
 const GAMES_PER_PAGE = 10;
 const MIN_LEAD_MS = 5_000;
-const LOBBY_MINUTES_MIN = 1;
-const LOBBY_MINUTES_MAX = 30;
 const MAX_PIN_ATTEMPTS = 8;
 /**
  * "Start now" moves the start this far ahead, not to now: lobby clients poll
@@ -188,7 +186,7 @@ export async function adminRoutes(app: FastifyInstance) {
     const patch = GameFieldsPatch.parse(req.body);
     if (
       game.status === "lobby" &&
-      patch.startsAt !== undefined &&
+      typeof patch.startsAt === "number" &&
       patch.startsAt <= Date.now()
     ) {
       throw new AppError(400, "start_in_past");
@@ -241,15 +239,12 @@ export async function adminRoutes(app: FastifyInstance) {
     }
 
     const now = Date.now();
-    if (game.startsAt === null || game.startsAt < now + MIN_LEAD_MS) {
+    if (game.startsAt !== null && game.startsAt < now + MIN_LEAD_MS) {
       throw new AppError(400, "start_in_past");
     }
 
     const schedule = questionsToSchedule(questions.length);
-    const lobbyMinutes = Math.min(
-      LOBBY_MINUTES_MAX,
-      Math.max(LOBBY_MINUTES_MIN, Math.ceil((game.startsAt - now) / 60_000)),
-    );
+    const lobbyMinutes = COUNTDOWN_MS / 60_000;
 
     let code = "";
     for (let attempt = 0; attempt < MAX_PIN_ATTEMPTS && !code; attempt += 1) {
@@ -285,8 +280,10 @@ export async function adminRoutes(app: FastifyInstance) {
     if (game.startsAt !== null && game.startsAt <= now) {
       throw new AppError(409, "already_started");
     }
-    // Never push an earlier start later.
-    const startsAt = Math.min(game.startsAt ?? Infinity, now + START_NOW_DELAY_MS);
+    const startsAt =
+      game.startsAt !== null && now >= game.startsAt - COUNTDOWN_MS
+        ? Math.min(game.startsAt, now + START_NOW_DELAY_MS)
+        : now + COUNTDOWN_MS;
     await moveStartsAt(game.id, new Date(startsAt).toISOString());
     invalidateGameById(game.id, game.code);
     return { startsAt };

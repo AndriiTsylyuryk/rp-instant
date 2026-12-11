@@ -142,8 +142,8 @@ function prefetchIndex(
   }
 
   const index =
-    phase.type === "get-ready"
-      ? phase.nextIndex
+    phase.type === "lobby"
+      ? 0
       : phase.type === "pause"
         ? phase.index + 1
         : null;
@@ -335,6 +335,9 @@ export async function playRoutes(app: FastifyInstance) {
     return {
       ...state,
       joinCode: game.code,
+      homeTeam: game.homeTeam,
+      opponent: game.opponent,
+      stadium: game.stadium,
       top: board.top.slice(0, 5),
       questionCount: game.schedule?.questionCount ?? 0,
     };

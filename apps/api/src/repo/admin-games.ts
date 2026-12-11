@@ -97,7 +97,7 @@ export async function listClubGames(
   const res = await withPb(() =>
     pb.collection("games").getList<AdminGameRow>(page, perPage, {
       filter: pb.filter("club = {:clubId}", { clubId }),
-      sort: "-starts_at",
+      sort: "-created",
       fields:
         "id,title,home_team,opponent,stadium,status,join_code,starts_at",
     }),
@@ -138,6 +138,10 @@ export async function getClubGame(
   }
 }
 
+function toPbDate(ms: number | null): string {
+  return ms === null ? "" : new Date(ms).toISOString();
+}
+
 export async function createDraftGame(input: {
   clubId: string;
   locale: "et" | "en";
@@ -145,7 +149,7 @@ export async function createDraftGame(input: {
   homeTeam: string;
   opponent: string;
   stadium: string;
-  startsAt: number;
+  startsAt: number | null;
 }): Promise<AdminGame> {
   const row = await withPb(() =>
     pb.collection("games").create<AdminGameRow>({
@@ -155,7 +159,7 @@ export async function createDraftGame(input: {
       home_team: input.homeTeam,
       opponent: input.opponent,
       stadium: input.stadium,
-      starts_at: new Date(input.startsAt).toISOString(),
+      starts_at: toPbDate(input.startsAt),
       status: "draft",
       // required in PB (1..30); the real value is set on publish
       lobby_minutes: 1,
@@ -171,7 +175,7 @@ export async function updateGameFields(
     homeTeam?: string;
     opponent?: string;
     stadium?: string;
-    startsAt?: number;
+    startsAt?: number | null;
   },
 ): Promise<AdminGame> {
   const data: Record<string, unknown> = {};
@@ -180,7 +184,7 @@ export async function updateGameFields(
   if (patch.opponent !== undefined) data.opponent = patch.opponent;
   if (patch.stadium !== undefined) data.stadium = patch.stadium;
   if (patch.startsAt !== undefined) {
-    data.starts_at = new Date(patch.startsAt).toISOString();
+    data.starts_at = toPbDate(patch.startsAt);
   }
 
   const row = await withPb(() =>

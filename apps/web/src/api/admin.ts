@@ -93,7 +93,7 @@ export type GameFields = {
   homeTeam: string;
   opponent: string;
   stadium?: string;
-  startsAt: number;
+  startsAt: number | null;
 };
 
 /* ───────── club ───────── */

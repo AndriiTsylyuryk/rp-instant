@@ -1,11 +1,11 @@
-import { PAUSE_MS, QUESTION_TIME_S, STARTING_BUFFER_MS } from "./constants.js";
+import { PAUSE_MS, QUESTION_TIME_S } from "./constants.js";
 import { Phase, Schedule } from "./types.js";
 
 export function buildSchedule(
   questions: Array<{ kind: "quiz" | "promo" }>,
 ): Schedule {
   const items: Schedule["questions"] = [];
-  let time = STARTING_BUFFER_MS;
+  let time = 0;
 
   for (const [index, question] of questions.entries()) {
     const opensAt = time;
@@ -45,11 +45,9 @@ export function getPhaseAt(
   }
 
   for (const question of questions) {
+
     if (elapsedMs < question.opensAt) {
-      return {
-        phase: { type: "get-ready", nextIndex: question.index },
-        nextBoundaryAt: question.opensAt,
-      };
+      return { phase: { type: "lobby" }, nextBoundaryAt: question.opensAt };
     }
     if (elapsedMs < question.closesAt) {
       return {

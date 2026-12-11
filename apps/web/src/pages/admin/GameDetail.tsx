@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { COUNTDOWN_MS } from "@rp/shared";
 import { endGame, getGame, startGameNow } from "../../api/admin";
 import type { AdminGame, AdminQuestion, GameStats } from "../../api/admin";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -80,7 +81,9 @@ export default function GameDetail() {
   const shown = effectiveStatus(game, now);
   const published = game.code !== "";
   const screenUrl = `${window.location.origin}/screen/${game.screenToken}`;
-  const notStarted = game.startsAt !== null && game.startsAt > now;
+  const notStarted = game.startsAt === null || game.startsAt > now;
+  const countdownRunning =
+    game.startsAt !== null && now >= game.startsAt - COUNTDOWN_MS;
 
   return (
     <div>
@@ -91,7 +94,9 @@ export default function GameDetail() {
       <p className="muted">
         {game.homeTeam} vs {game.opponent}
         {game.stadium ? ` · ${game.stadium}` : ""} ·{" "}
-        {formatDateTime(game.startsAt)}
+        {game.startsAt === null
+          ? "Starts manually"
+          : `Countdown starts ${formatDateTime(game.startsAt - COUNTDOWN_MS)}`}
       </p>
 
       {error && <p role="alert">{error}</p>}
@@ -126,11 +131,13 @@ export default function GameDetail() {
                 onClick={() =>
                   void act(
                     () => startGameNow(game.id),
-                    "Start the game early? It will begin in about 35 seconds, so all players have time to see it.",
+                    countdownRunning
+                      ? "Start the game early? It will begin in about 35 seconds, so all players have time to see it."
+                      : "Start the 3-minute countdown now? Players and the big screen will see it.",
                   )
                 }
               >
-                Start now
+                {countdownRunning ? "Start now" : "Start countdown"}
               </button>
             )}
             <button

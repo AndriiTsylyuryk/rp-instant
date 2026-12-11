@@ -1,5 +1,5 @@
 import { GlobalStyles, Typography } from "@mui/material";
-import { STARTING_BUFFER_MS, type Schedule } from "@rp/shared";
+import type { Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
 import { GameTimer } from "../components/GameTimer";
 import {
@@ -21,13 +21,7 @@ type Props = {
 export function Lobby({ state, schedule }: Props) {
   // Promo warm-ups are not counted: they give no points.
   const questions = schedule?.questions.filter((q) => q.kind === "quiz").length;
-  // One countdown to the first question, through the buffer after the lobby.
-  const inLobby =
-    typeof state.phase !== "string" && state.phase.type === "lobby";
-  const startsAt =
-    state.nextBoundaryAt === null
-      ? null
-      : state.nextBoundaryAt + (inLobby ? STARTING_BUFFER_MS : 0);
+  const startsAt = state.nextBoundaryAt;
 
   return (
     <Root>

@@ -13,7 +13,6 @@ export type Schedule = {
 
 export type Phase =
   | { type: "lobby" }
-  | { type: "get-ready"; nextIndex: number }
   | { type: "question"; index: number }
   | { type: "pause"; index: number }
   | { type: "final" };

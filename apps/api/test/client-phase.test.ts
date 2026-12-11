@@ -16,18 +16,14 @@ describe("localPhaseAt", () => {
     const at = (ms: number) => localPhaseAt(START, schedule, START + ms);
 
     expect(at(0)).toEqual({
-      phase: { type: "get-ready", nextIndex: 0 },
-      nextBoundaryAt: START + 5000,
-    });
-    expect(at(5000)).toEqual({
       phase: { type: "question", index: 0 },
-      nextBoundaryAt: START + 15_000,
+      nextBoundaryAt: START + 10_000,
     });
-    expect(at(16_000)).toEqual({
+    expect(at(11_000)).toEqual({
       phase: { type: "pause", index: 0 },
-      nextBoundaryAt: START + 23_000,
+      nextBoundaryAt: START + 18_000,
     });
-    expect(at(23_000).phase).toEqual({ type: "question", index: 1 });
+    expect(at(18_000).phase).toEqual({ type: "question", index: 1 });
     expect(at(41_000)).toEqual({
       phase: { type: "final" },
       nextBoundaryAt: null,

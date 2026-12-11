@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  COUNTDOWN_MS,
   ServerClock,
   localPhaseAt,
   type PublicQuestion,
@@ -72,6 +73,7 @@ function derive<S extends PublicState>(
 export function useGameState<S extends PublicState>(
   fetchState: (opts: { schedule: boolean }) => Promise<S>,
   deps: unknown[],
+  delay: (state: S) => number | null = pollDelay,
 ): { state: S | null; error: unknown; schedule: Schedule | null } {
   const [clock] = useState(() => new ServerClock());
   const [now, setNow] = useState(0);
@@ -80,7 +82,7 @@ export function useGameState<S extends PublicState>(
 
   const wantSchedule = useRef(true);
   const knownKey = useRef<string | null | undefined>(undefined);
-  const pollNowRef = useRef<() => void>(() => {});
+  const pollNowRef = useRef<() => void>(() => { });
 
   const estimate = useCallback(() => clock.now() - SAFETY_MS, [clock]);
 
@@ -107,7 +109,7 @@ export function useGameState<S extends PublicState>(
     pollNow,
   } = usePolling(
     () => fetchState({ schedule: wantSchedule.current }),
-    pollDelay,
+    delay,
     deps,
     onResult,
   );
@@ -129,11 +131,26 @@ export function useGameState<S extends PublicState>(
     return () => clearTimeout(timer);
   }, [boundary, now, estimate]);
 
+  const countdownAt =
+    state &&
+      typeof state.phase !== "string" &&
+      state.phase.type === "lobby" &&
+      state.game.startsAt !== null
+      ? state.game.startsAt - COUNTDOWN_MS
+      : null;
+  useEffect(() => {
+    if (countdownAt === null) return;
+    const left = countdownAt - estimate();
+    if (left < 0) return;
+    const timer = setTimeout(() => setNow(estimate()), left + 1);
+    return () => clearTimeout(timer);
+  }, [countdownAt, estimate]);
+
   const missing =
     state &&
-    typeof state.phase !== "string" &&
-    (state.phase.type === "question" || state.phase.type === "pause") &&
-    state.question === null
+      typeof state.phase !== "string" &&
+      (state.phase.type === "question" || state.phase.type === "pause") &&
+      state.question === null
       ? `${state.phase.type}:${state.phase.index}`
       : null;
   useEffect(() => {
