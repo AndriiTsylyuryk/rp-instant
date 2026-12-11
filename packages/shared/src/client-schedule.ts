@@ -9,7 +9,6 @@ import {
   MIN_DELAY_MS,
   PREFETCH_JITTER_MS,
   PREFETCH_MS,
-  STARTING_BUFFER_MS,
 } from "./constants.js";
 import { Phase } from "./types.js";
 
@@ -57,14 +56,16 @@ export function nextPollDelay(
       return null;
 
     case "lobby": {
+      // Waiting for a manual start: nothing is close, so poll slowly.
+      if (state.nextBoundaryAt === null) {
+        return LOBBY_FAR_MS + random() * LOBBY_JITTER_MS;
+      }
+
       const left = untilBoundary(state, now);
 
-      if (state.nextBoundaryAt !== null && left <= LOBBY_NEAR_MS) {
-        return (
-          left +
-          (STARTING_BUFFER_MS - PREFETCH_MS) +
-          random() * PREFETCH_JITTER_MS
-        );
+      // Close to the start: fetch the first question just before it opens.
+      if (left <= LOBBY_NEAR_MS) {
+        return nextBoundaryDelay(state, now, random);
       }
 
       const base =
@@ -75,9 +76,6 @@ export function nextPollDelay(
             : LOBBY_LAST_MS;
       return base + random() * LOBBY_JITTER_MS;
     }
-
-    case "get-ready":
-      return nextBoundaryDelay(state, now, random);
 
     case "question":
       return floor(untilBoundary(state, now) + random() * BOUNDARY_JITTER_MS);

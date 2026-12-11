@@ -1,4 +1,5 @@
-export const STARTING_BUFFER_MS = 5000;
+/** The visible countdown before the first question; it ends at `startsAt`. */
+export const COUNTDOWN_MS = 3 * 60_000;
 export const ANSWER_GRACE_MS = 250;
 export const BASE_POINTS = 1000;
 export const PROMO_POINTS = 0;

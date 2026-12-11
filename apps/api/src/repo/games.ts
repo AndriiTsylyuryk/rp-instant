@@ -6,6 +6,9 @@ type GameRow = {
   id: string;
   club: string;
   title: string;
+  home_team: string | null;
+  opponent: string | null;
+  stadium: string | null;
   join_code: string;
   status: "draft" | "lobby" | "live" | "ended" | "cancelled";
   locale: "et" | "en";
@@ -21,6 +24,9 @@ export type Game = {
   id: string;
   clubId: string;
   title: string;
+  homeTeam: string;
+  opponent: string;
+  stadium: string;
   code: string;
   status: GameRow["status"];
   locale: GameRow["locale"];
@@ -39,6 +45,9 @@ function toGame(row: GameRow): Game {
     id: row.id,
     clubId: row.club,
     title: row.title,
+    homeTeam: row.home_team ?? "",
+    opponent: row.opponent ?? "",
+    stadium: row.stadium ?? "",
     code: row.join_code,
     status: row.status,
     locale: row.locale,

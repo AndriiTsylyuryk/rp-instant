@@ -5,7 +5,6 @@ import {
   ANSWER_GRACE_MS,
   buildSchedule,
   PREFETCH_MS,
-  STARTING_BUFFER_MS,
 } from "@rp/shared";
 
 const mocks = vi.hoisted(() => ({
@@ -333,7 +332,7 @@ describe("GET /api/game/state", () => {
   it("returns the current question during a question phase", async () => {
     useTime(BASE);
     mocks.getCachedGameByCode.mockResolvedValue(
-      liveGame(STARTING_BUFFER_MS + 2000),
+      liveGame(2000),
     );
     mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
 
@@ -401,7 +400,7 @@ describe("GET /api/game/state", () => {
   it("returns a null question when the question is missing", async () => {
     useTime(BASE);
     mocks.getCachedGameByCode.mockResolvedValue(
-      liveGame(STARTING_BUFFER_MS + 2000),
+      liveGame(2000),
     );
     mocks.getCachedQuestionAt.mockResolvedValue(null);
 
@@ -804,7 +803,7 @@ describe("play cookie lifetime", () => {
     useTime(BASE);
     mocks.getSession.mockResolvedValue(makeSession());
     mocks.getCachedGameById.mockResolvedValue(
-      liveGame(STARTING_BUFFER_MS + 2000),
+      liveGame(2000),
     );
     mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
 
@@ -907,7 +906,7 @@ describe("GET /api/play/state", () => {
     useTime(BASE);
     mocks.getSession.mockResolvedValue(makeSession());
     mocks.getCachedGameById.mockResolvedValue(
-      liveGame(STARTING_BUFFER_MS + 2000),
+      liveGame(2000),
     );
     mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
 
@@ -1127,7 +1126,7 @@ describe("POST /api/play/answer", () => {
   it("rejects non-integer or negative indexes and options", async () => {
     mocks.getSession.mockResolvedValue(makeSession());
     mocks.getCachedGameById.mockResolvedValue(
-      liveGame(STARTING_BUFFER_MS + 2000),
+      liveGame(2000),
     );
 
     for (const payload of [
@@ -1143,10 +1142,10 @@ describe("POST /api/play/answer", () => {
     }
   });
 
-  it("returns closed during get-ready", async () => {
+  it("returns closed before the game starts", async () => {
     useTime(BASE);
     mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(liveGame(0));
+    mocks.getCachedGameById.mockResolvedValue(liveGame(-1000));
 
     const res = await answer({ index: 0, option: 1 });
 

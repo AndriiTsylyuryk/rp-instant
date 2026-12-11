@@ -7,9 +7,9 @@ const schedule: Schedule = {
   version: 1,
   questionCount: 1,
   questions: [
-    { index: 0, kind: "quiz", opensAt: 5000, closesAt: 15000, pauseEndsAt: 23000 },
+    { index: 0, kind: "quiz", opensAt: 0, closesAt: 10000, pauseEndsAt: 18000 },
   ],
-  endsAt: 23000,
+  endsAt: 18000,
 };
 
 function makeGame(overrides: Partial<Game> = {}): Game {
@@ -72,16 +72,12 @@ describe("computeState", () => {
     const game = makeGame({ startsAt: 1000 });
 
     expect(computeState(game, 1000)).toEqual({
-      phase: { type: "get-ready", nextIndex: 0 },
-      nextBoundaryAt: 6000,
-    });
-    expect(computeState(game, 6000)).toEqual({
       phase: { type: "question", index: 0 },
-      nextBoundaryAt: 16000,
+      nextBoundaryAt: 11000,
     });
-    expect(computeState(game, 16000)).toEqual({
+    expect(computeState(game, 11000)).toEqual({
       phase: { type: "pause", index: 0 },
-      nextBoundaryAt: 24000,
+      nextBoundaryAt: 19000,
     });
   });
 

@@ -244,6 +244,21 @@ describe("games", () => {
     });
   });
 
+  it("creates a game that starts by hand (no start time)", async () => {
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Flora", stadium: "Lilleküla", locale: "et" });
+    mocks.createDraftGame.mockResolvedValue(makeGame({ startsAt: null }));
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/games",
+      headers: WRITE,
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: null },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.createDraftGame).toHaveBeenCalledWith(expect.objectContaining({ startsAt: null }));
+  });
+
   it("validates the first step", async () => {
     const res = await app.inject({
       method: "POST",
@@ -365,7 +380,7 @@ describe("publish", () => {
       GAME_ID,
       expect.objectContaining({
         code: res.json().code,
-        lobbyMinutes: 30, // starts in an hour, PB caps it at 30
+        lobbyMinutes: 3, // the countdown is always 3 minutes
         schedule: expect.objectContaining({ questionCount: 3 }),
       }),
     );
@@ -373,14 +388,15 @@ describe("publish", () => {
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, res.json().code);
   });
 
-  it("sets the lobby ring to the minutes until the start", async () => {
-    mocks.getClubGame.mockResolvedValue(makeGame({ startsAt: NOW + 7 * 60_000 }));
+  it("publishes a game that starts by hand", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ startsAt: null }));
 
-    await publish();
+    const res = await publish();
 
+    expect(res.statusCode).toBe(200);
     expect(mocks.tryPublishGame).toHaveBeenCalledWith(
       GAME_ID,
-      expect.objectContaining({ lobbyMinutes: 7 }),
+      expect.objectContaining({ lobbyMinutes: 3 }),
     );
   });
 
@@ -437,8 +453,10 @@ describe("start and end", () => {
   const post = (action: string) =>
     app.inject({ method: "POST", url: `/api/admin/games/${GAME_ID}/${action}`, headers: WRITE });
 
-  it("starts a lobby game in 35 s so polling clients can catch up", async () => {
-    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+  it("skips the running countdown: starts in 35 s so polling clients can catch up", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
+    );
 
     const res = await post("start-now");
 
@@ -449,6 +467,26 @@ describe("start and end", () => {
       new Date(NOW + 35_000).toISOString(),
     );
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+  });
+
+  it("starts the 3-minute countdown for a game with no start time", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: null }),
+    );
+
+    const res = await post("start-now");
+
+    expect(res.json()).toEqual({ startsAt: NOW + 180_000 });
+  });
+
+  it("starts the countdown now when the set time is still far away", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 3_600_000 }),
+    );
+
+    const res = await post("start-now");
+
+    expect(res.json()).toEqual({ startsAt: NOW + 180_000 });
   });
 
   it("does not push back a start that is already sooner", async () => {

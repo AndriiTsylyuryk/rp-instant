@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildSchedule, STARTING_BUFFER_MS } from "@rp/shared";
+import { buildSchedule } from "@rp/shared";
 import type { Game } from "../src/repo/games.js";
 import type { AuthSession } from "../src/auth/session-store.js";
 import type { Session } from "../src/session-cache.js";
@@ -124,7 +124,7 @@ describe("buildViewer", () => {
 
     it("is live while questions are running", async () => {
       const game = makeGame({
-        startsAt: NOW - STARTING_BUFFER_MS - 2000,
+        startsAt: NOW - 2000,
         schedule,
       });
       await expect(statusOf(game)).resolves.toBe("live");

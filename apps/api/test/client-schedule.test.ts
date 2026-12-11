@@ -69,7 +69,7 @@ describe("nextPollDelay lobby", () => {
     expect(delay).toBe(LOBBY_FAR_MS);
   });
 
-  it("schedules the next poll inside get-ready when the start is near", () => {
+  it("fetches the first question just before the start when the start is near", () => {
     const delay = nextPollDelay(
       {
         phase: { type: "lobby" },
@@ -80,7 +80,7 @@ describe("nextPollDelay lobby", () => {
       0,
       () => 0,
     )!;
-    // start + (5000 - 4000) = first moment the server returns the question
-    expect(delay).toBe(8000 + 1000);
+    // 4 s before the start is the first moment the server returns the question
+    expect(delay).toBe(8000 - 4000);
   });
 });

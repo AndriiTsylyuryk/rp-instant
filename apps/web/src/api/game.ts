@@ -59,6 +59,9 @@ export async function fetchPublicState(code: string): Promise<PublicState> {
 
 export type ScreenState = PublicState & {
   joinCode: string;
+  homeTeam: string;
+  opponent: string;
+  stadium: string;
   top: LeaderboardRow[];
   questionCount: number;
 };

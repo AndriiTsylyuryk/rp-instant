@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { COUNTDOWN_MS } from "@rp/shared";
 import { DataGrid } from "@mui/x-data-grid";
 import type { GridColDef, GridPaginationModel } from "@mui/x-data-grid";
 import { listGames } from "../../api/admin";
@@ -27,9 +28,10 @@ const COLUMNS: GridColDef<AdminGameSummary>[] = [
   },
   {
     field: "startsAt",
-    headerName: "Starts",
+    headerName: "Countdown starts",
     width: 170,
-    valueFormatter: (value: number) => formatDateTime(value),
+    valueFormatter: (value: number | null) =>
+      value === null ? "Manual" : formatDateTime(value - COUNTDOWN_MS),
   },
   {
     field: "status",

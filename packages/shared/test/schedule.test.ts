@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAUSE_MS, QUESTION_TIME_S, STARTING_BUFFER_MS } from "../src/constants.js";
+import { PAUSE_MS, QUESTION_TIME_S } from "../src/constants.js";
 import { buildSchedule, getPhaseAt } from "../src/schedule.js";
 
 const QUESTION_MS = QUESTION_TIME_S * 1000;
@@ -10,7 +10,7 @@ describe("buildSchedule", () => {
       version: 1,
       questionCount: 0,
       questions: [],
-      endsAt: STARTING_BUFFER_MS,
+      endsAt: 0,
     });
   });
 
@@ -23,12 +23,12 @@ describe("buildSchedule", () => {
       {
         index: 0,
         kind: "quiz",
-        opensAt: STARTING_BUFFER_MS,
-        closesAt: STARTING_BUFFER_MS + QUESTION_MS,
-        pauseEndsAt: STARTING_BUFFER_MS + QUESTION_MS + PAUSE_MS,
+        opensAt: 0, // the first question opens at the start, no gap
+        closesAt: QUESTION_MS,
+        pauseEndsAt: QUESTION_MS + PAUSE_MS,
       },
     ]);
-    expect(schedule.endsAt).toBe(STARTING_BUFFER_MS + QUESTION_MS + PAUSE_MS);
+    expect(schedule.endsAt).toBe(QUESTION_MS + PAUSE_MS);
   });
 
   it("chains questions back to back after each pause", () => {
@@ -48,7 +48,7 @@ describe("buildSchedule", () => {
 
     const step = QUESTION_MS + PAUSE_MS;
     for (const [i, question] of schedule.questions.entries()) {
-      const opensAt = STARTING_BUFFER_MS + i * step;
+      const opensAt = i * step;
       expect(question.opensAt).toBe(opensAt);
       expect(question.closesAt).toBe(opensAt + QUESTION_MS);
       expect(question.pauseEndsAt).toBe(opensAt + QUESTION_MS + PAUSE_MS);
@@ -81,14 +81,27 @@ describe("getPhaseAt", () => {
     });
   });
 
-  it("is in get-ready from start until the first question opens", () => {
+  it("opens the first question right at the start", () => {
     expect(getPhaseAt(schedule, 0)).toEqual({
-      phase: { type: "get-ready", nextIndex: 0 },
-      nextBoundaryAt: first.opensAt,
+      phase: { type: "question", index: 0 },
+      nextBoundaryAt: first.closesAt,
     });
-    expect(getPhaseAt(schedule, first.opensAt - 1)).toEqual({
-      phase: { type: "get-ready", nextIndex: 0 },
-      nextBoundaryAt: first.opensAt,
+  });
+
+  it("keeps the lobby until a later first question opens (older saved schedules)", () => {
+    const old = {
+      ...schedule,
+      questions: schedule.questions.map((q) => ({
+        ...q,
+        opensAt: q.opensAt + 5000,
+        closesAt: q.closesAt + 5000,
+        pauseEndsAt: q.pauseEndsAt + 5000,
+      })),
+      endsAt: schedule.endsAt + 5000,
+    };
+    expect(getPhaseAt(old, 4999)).toEqual({
+      phase: { type: "lobby" },
+      nextBoundaryAt: 5000,
     });
   });
 

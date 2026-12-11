@@ -36,7 +36,9 @@ export const GameFieldsBody = GameDetails.extend({
     .number()
     .int()
     .positive()
-    .refine((ms) => ms < Date.now() + MAX_START_AHEAD_MS, "start_too_far"),
+    .refine((ms) => ms < Date.now() + MAX_START_AHEAD_MS, "start_too_far")
+    // null: the manager starts the game by hand (start-now) instead of at a set time.
+    .nullable(),
 });
 export const GameFieldsPatch = GameFieldsBody.partial().refine(nonEmpty);
 

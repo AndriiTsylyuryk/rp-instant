@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { GameDetails } from "@rp/shared";
+import { useForm, useWatch } from "react-hook-form";
+import { COUNTDOWN_MS, GameDetails } from "@rp/shared";
 import { z } from "zod";
 import {
   Link,
@@ -33,13 +33,11 @@ import { QuestionModal } from "../../components/QuestionModal";
 import { describeAdminError } from "../../lib/adminErrors";
 import {
   defaultStart,
-  formatDateTime,
   fromLocalInput,
   toLocalInput,
 } from "../../lib/datetime";
 
-type Step = 1 | 2 | 3;
-type Published = { code: string; screenToken: string };
+type Step = 1 | 2;
 
 /** The part of a question the server stores (origin stays on the client). */
 function toSaved(q: QuestionDraft) {
@@ -60,14 +58,15 @@ function toDraft(q: AdminQuestion): QuestionDraft {
   };
 }
 
-const STEPS = ["Details", "Questions", "PIN and screen"];
+const STEPS = ["Game", "Questions"];
 
 /**
- * Three-step game creation wizard.
- *   1. Details: title, teams, date and stadium. After step 1 the game is saved
- *      as a draft (you can close the tab and come back from the games list).
+ * Two-step game creation wizard.
+ *   1. Game: title, teams, stadium and how it starts (at a set time or by hand).
+ *      After step 1 the game is saved as a draft (you can close the tab and
+ *      come back from the games list).
  *   2. Questions: add on the left (own, AI, from the bank), an editable list on the right.
- *   3. Publish: the PIN and a link to the big screen.
+ *      Saving publishes the game and goes back to the games list.
  */
 export default function GameWizard() {
   const { id } = useParams();
@@ -80,7 +79,6 @@ export default function GameWizard() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>(params.get("step") === "2" ? 2 : 1);
-  const [published, setPublished] = useState<Published | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,11 +109,11 @@ export default function GameWizard() {
   if (loadError || !club) return <p role="alert">{loadError}</p>;
 
   // The wizard is for drafts only (a published game opens as the game page).
-  if (game && game.status !== "draft" && !published) {
+  if (game && game.status !== "draft") {
     return <Navigate to={`/admin/games/${game.id}`} replace />;
   }
 
-  // Steps 2-3 are impossible without a saved game.
+  // Step 2 is impossible without a saved game.
   const current: Step = !game ? 1 : step;
 
   return (
@@ -157,15 +155,8 @@ export default function GameWizard() {
           questions={questions}
           setQuestions={setQuestions}
           onBack={() => setStep(1)}
-          onPublished={(result) => {
-            setPublished(result);
-            setStep(3);
-          }}
+          onPublished={() => navigate("/admin/games")}
         />
-      )}
-
-      {current === 3 && game && published && (
-        <PublishStep game={game} published={published} />
       )}
     </div>
   );
@@ -174,7 +165,12 @@ export default function GameWizard() {
 /* ───────── step 1: details ───────── */
 
 const DetailsFields = GameDetails.extend({
-  startsAt: z.string().min(1, "Pick a start date and time."),
+  start: z.enum(["time", "manual"]),
+  date: z.string(),
+  time: z.string(),
+}).refine((v) => v.start === "manual" || (v.date !== "" && v.time !== ""), {
+  message: "Pick a start date and time.",
+  path: ["date"],
 });
 type DetailsInput = z.input<typeof DetailsFields>;
 type DetailsValues = z.output<typeof DetailsFields>;
@@ -188,9 +184,15 @@ function DetailsStep({
   game: AdminGame | null;
   onSaved: (game: AdminGame) => void;
 }) {
+  // The form holds when the countdown starts; the game itself starts COUNTDOWN_MS later.
+  // A saved draft without a start time was set up to start by hand.
+  const initial = toLocalInput(
+    game?.startsAt != null ? game.startsAt - COUNTDOWN_MS : defaultStart(),
+  );
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<DetailsInput, unknown, DetailsValues>({
     resolver: zodResolver(DetailsFields),
@@ -200,18 +202,25 @@ function DetailsStep({
       homeTeam: game?.homeTeam ?? club.name,
       opponent: game?.opponent ?? "",
       stadium: game?.stadium ?? club.stadium,
-      startsAt: toLocalInput(game?.startsAt ?? defaultStart()),
+      start: game && game.startsAt === null ? "manual" : "time",
+      date: initial.slice(0, 10),
+      time: initial.slice(11),
     },
   });
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const onSubmit = handleSubmit(async ({ startsAt, ...rest }) => {
+  const manual = useWatch({ control, name: "start" }) === "manual";
+
+  const onSubmit = handleSubmit(async ({ start, date, time, ...rest }) => {
     setServerError(null);
     try {
       const fields = {
         ...rest,
         stadium: rest.stadium ?? "",
-        startsAt: fromLocalInput(startsAt),
+        startsAt:
+          start === "manual"
+            ? null
+            : fromLocalInput(`${date}T${time}`) + COUNTDOWN_MS,
       };
       onSaved(
         game ? await updateGame(game.id, fields) : await createGame(fields),
@@ -226,7 +235,7 @@ function DetailsStep({
     errors.homeTeam?.message ??
     errors.opponent?.message ??
     errors.stadium?.message ??
-    errors.startsAt?.message;
+    errors.date?.message;
 
   return (
     <form className="form wizard-form" onSubmit={onSubmit} noValidate>
@@ -246,10 +255,37 @@ function DetailsStep({
         Stadium
         <input {...register("stadium")} maxLength={80} />
       </label>
-      <label>
-        Start date and time
-        <input type="datetime-local" {...register("startsAt")} />
-      </label>
+      <fieldset>
+        <legend>Start</legend>
+        <label>
+          <input type="radio" value="time" {...register("start")} />
+          At a set time
+        </label>
+        <label>
+          <input type="radio" value="manual" {...register("start")} />
+          Manually
+        </label>
+      </fieldset>
+      {manual ? (
+        <p className="muted">
+          You press “Start countdown” on the game page on game night. The
+          3-minute countdown starts when you do.
+        </p>
+      ) : (
+        <>
+          <label>
+            Date
+            <input type="date" {...register("date")} />
+          </label>
+          <label>
+            Countdown starts at
+            <input type="time" {...register("time")} />
+          </label>
+          <p className="muted">
+            The 3-minute countdown starts on the big screen at the time you pick.
+          </p>
+        </>
+      )}
 
       {(fieldError ?? serverError) && (
         <p role="alert">{fieldError ?? serverError}</p>
@@ -286,7 +322,7 @@ function QuestionsStep({
   questions: QuestionDraft[];
   setQuestions: (questions: QuestionDraft[]) => void;
   onBack: () => void;
-  onPublished: (result: Published) => void;
+  onPublished: () => void;
 }) {
   const [modal, setModal] = useState<ModalState>(null);
   const [busy, setBusy] = useState(false);
@@ -327,7 +363,8 @@ function QuestionsStep({
     setError(null);
     try {
       await saveQuestions(game.id, questions);
-      onPublished(await publishGame(game.id));
+      await publishGame(game.id);
+      onPublished();
     } catch (err) {
       setError(describeAdminError(err));
       setBusy(false);
@@ -421,7 +458,7 @@ function QuestionsStep({
             disabled={busy || questions.length === 0}
             onClick={() => void saveAndPublish()}
           >
-            Save and generate PIN
+            Save
           </button>
         </div>
       </section>
@@ -502,46 +539,6 @@ function QuestionsStep({
           }}
         />
       )}
-    </div>
-  );
-}
-
-/* ───────── step 3: PIN and screen ───────── */
-
-function PublishStep({
-  game,
-  published,
-}: {
-  game: AdminGame;
-  published: Published;
-}) {
-  const origin = window.location.origin;
-  const screenUrl = `${origin}/screen/${published.screenToken}`;
-
-  return (
-    <div className="publish">
-      <p>The lobby is open. Players can join with this PIN:</p>
-      <div className="pin">{published.code}</div>
-      <p className="muted">
-        Join link: {origin}/join?code={published.code}
-        <br />
-        Starts: {formatDateTime(game.startsAt)}
-      </p>
-
-      <div className="modal-actions">
-        <button
-          className="btn primary"
-          onClick={() => window.open(screenUrl, "_blank", "noopener")}
-        >
-          Open big screen
-        </button>
-        <Link className="btn" to={`/admin/games/${game.id}`}>
-          Go to game
-        </Link>
-        <Link className="btn" to="/admin/games">
-          All games
-        </Link>
-      </div>
     </div>
   );
 }

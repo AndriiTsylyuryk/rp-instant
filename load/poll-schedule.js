@@ -23,7 +23,6 @@ const C = {
   COUNTS_RETRY_MS: 400,
   HEARTBEAT_MS: 10000,
   MIN_DELAY_MS: 250,
-  STARTING_BUFFER_MS: 5000,
 };
 
 export const options = {
@@ -79,13 +78,12 @@ function nextDelay(s) {
       return null;
 
     case "lobby": {
+      if (!LEGACY && s.nextBoundaryAt === null) {
+        return C.LOBBY_FAR_MS + Math.random() * C.LOBBY_JITTER_MS;
+      }
       const left = until(s);
-      if (!LEGACY && s.nextBoundaryAt !== null && left <= C.LOBBY_NEAR_MS) {
-        return (
-          left +
-          (C.STARTING_BUFFER_MS - C.PREFETCH_MS) +
-          Math.random() * C.PREFETCH_JITTER_MS
-        );
+      if (!LEGACY && left <= C.LOBBY_NEAR_MS) {
+        return boundaryDelay(s);
       }
       const base =
         left > 300000
@@ -95,9 +93,6 @@ function nextDelay(s) {
             : C.LOBBY_LAST_MS;
       return base + Math.random() * C.LOBBY_JITTER_MS;
     }
-
-    case "get-ready":
-      return boundaryDelay(s);
 
     case "question":
       return floor(until(s) + Math.random() * C.BOUNDARY_JITTER_MS);

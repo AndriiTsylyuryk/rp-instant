@@ -22,11 +22,7 @@ export default function Play() {
     return <p>Loading…</p>;
   }
 
-  // "get-ready" is the short buffer before question 1: the lobby stays on.
-  if (
-    typeof state.phase !== "string" &&
-    (state.phase.type === "lobby" || state.phase.type === "get-ready")
-  ) {
+  if (typeof state.phase !== "string" && state.phase.type === "lobby") {
     return <Lobby state={state} schedule={schedule} />;
   }
 
@@ -59,7 +55,6 @@ function PhaseView({
 
   switch (phase.type) {
     case "lobby":
-    case "get-ready":
       return null; // Play renders <Lobby> instead.
     case "question":
       return (
