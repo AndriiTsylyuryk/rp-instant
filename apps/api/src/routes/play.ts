@@ -1,6 +1,11 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type {} from "@fastify/cookie";
-import { ANSWER_GRACE_MS, PREFETCH_MS, scoreAnswer } from "@rp/shared";
+import {
+  ANSWER_GRACE_MS,
+  hasCountdownStarted,
+  PREFETCH_MS,
+  scoreAnswer,
+} from "@rp/shared";
 import { Game } from "../repo/games.js";
 import {
   createParticipant,
@@ -310,6 +315,9 @@ export async function playRoutes(app: FastifyInstance) {
     if (game.joiningLocked) {
       return reply.code(403).send({ error: "joining_locked" });
     }
+    if (game.status === "lobby" && !hasCountdownStarted(game.startsAt, Date.now())) {
+      return reply.code(403).send({ error: "not_open_yet" });
+    }
 
     return { title: game.title, sponsor: game.sponsor };
   });
@@ -369,6 +377,9 @@ export async function playRoutes(app: FastifyInstance) {
     }
     if (game.joiningLocked) {
       return reply.code(403).send({ error: "joining_locked" });
+    }
+    if (game.status === "lobby" && !hasCountdownStarted(game.startsAt, Date.now())) {
+      return reply.code(403).send({ error: "not_open_yet" });
     }
 
     const authToken = req.cookies[AUTH_COOKIE];

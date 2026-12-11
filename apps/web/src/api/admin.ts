@@ -185,6 +185,10 @@ export async function publishGame(
   return data;
 }
 
+export async function deleteGame(id: string): Promise<void> {
+  await http.delete(`/admin/games/${id}`);
+}
+
 export async function startGameNow(id: string): Promise<void> {
   await http.post(`/admin/games/${id}/start-now`);
 }

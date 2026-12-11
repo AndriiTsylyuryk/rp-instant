@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PAUSE_MS, QUESTION_TIME_S } from "../src/constants.js";
-import { buildSchedule, getPhaseAt } from "../src/schedule.js";
+import { COUNTDOWN_MS, PAUSE_MS, QUESTION_TIME_S } from "../src/constants.js";
+import { buildSchedule, getPhaseAt, hasCountdownStarted } from "../src/schedule.js";
 
 const QUESTION_MS = QUESTION_TIME_S * 1000;
 
@@ -167,5 +167,19 @@ describe("getPhaseAt", () => {
       phase: { type: "lobby" },
       nextBoundaryAt: 0,
     });
+  });
+});
+
+describe("hasCountdownStarted", () => {
+  const startsAt = 1_000_000;
+
+  it("is false for a game without a start time", () => {
+    expect(hasCountdownStarted(null, startsAt)).toBe(false);
+  });
+
+  it("starts exactly COUNTDOWN_MS before the game", () => {
+    expect(hasCountdownStarted(startsAt, startsAt - COUNTDOWN_MS - 1)).toBe(false);
+    expect(hasCountdownStarted(startsAt, startsAt - COUNTDOWN_MS)).toBe(true);
+    expect(hasCountdownStarted(startsAt, startsAt + 1)).toBe(true);
   });
 });

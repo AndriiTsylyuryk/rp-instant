@@ -119,6 +119,11 @@ function makeGame(overrides: Partial<Game> = {}): Game {
   };
 }
 
+/** A lobby game whose countdown has begun, so players can join. */
+function openGame(overrides: Partial<Game> = {}): Game {
+  return makeGame({ startsAt: BASE + 60_000, ...overrides });
+}
+
 function makeParticipant(overrides: Record<string, unknown> = {}) {
   return {
     id: "participant_1",
@@ -476,23 +481,40 @@ describe("GET /api/game/lookup", () => {
     expect((await lookup("ABC123")).statusCode).toBe(404);
 
     mocks.getCachedGameByCode.mockResolvedValueOnce(
-      makeGame({ status: "draft" }),
+      openGame({ status: "draft" }),
     );
     expect((await lookup("ABC123")).statusCode).toBe(404);
   });
 
   it("returns game_ended for ended and cancelled games", async () => {
     for (const status of ["ended", "cancelled"] as const) {
-      mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ status }));
+      mocks.getCachedGameByCode.mockResolvedValueOnce(openGame({ status }));
       const res = await lookup("ABC123");
       expect(res.statusCode).toBe(410);
       expect(res.json()).toEqual({ error: "game_ended" });
     }
   });
 
+  it("is not open before the countdown starts", async () => {
+    useTime(BASE);
+    for (const startsAt of [null, BASE + 3 * 60_000 + 1]) {
+      mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ startsAt }));
+      const res = await lookup("ABC123");
+      expect(res.statusCode).toBe(403);
+      expect(res.json()).toEqual({ error: "not_open_yet" });
+    }
+  });
+
+  it("opens exactly when the countdown starts", async () => {
+    useTime(BASE);
+    mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ startsAt: BASE + 3 * 60_000 }));
+
+    expect((await lookup("ABC123")).statusCode).toBe(200);
+  });
+
   it("returns joining_locked when joining is closed", async () => {
     mocks.getCachedGameByCode.mockResolvedValue(
-      makeGame({ joiningLocked: true }),
+      openGame({ joiningLocked: true }),
     );
 
     const res = await lookup("ABC123");
@@ -503,7 +525,7 @@ describe("GET /api/game/lookup", () => {
 
   it("returns only the title and sponsor of a joinable game", async () => {
     mocks.getCachedGameByCode.mockResolvedValue(
-      makeGame({ sponsor: { name: "Acme", logoUrl: null } }),
+      openGame({ sponsor: { name: "Acme", logoUrl: null } }),
     );
 
     const res = await lookup("abc123");
@@ -556,16 +578,27 @@ describe("POST /api/join", () => {
 
   it("returns game_ended for ended and cancelled games", async () => {
     for (const status of ["ended", "cancelled"] as const) {
-      mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ status }));
+      mocks.getCachedGameByCode.mockResolvedValueOnce(openGame({ status }));
       const res = await join({ code: "ABC123", nickname: "player" });
       expect(res.statusCode).toBe(410);
       expect(res.json()).toEqual({ error: "game_ended" });
     }
   });
 
+  it("does not let anyone join before the countdown starts", async () => {
+    useTime(BASE);
+    mocks.getCachedGameByCode.mockResolvedValue(makeGame({ startsAt: null }));
+
+    const res = await join({ code: "ABC123", nickname: "player" });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "not_open_yet" });
+    expect(mocks.createParticipant).not.toHaveBeenCalled();
+  });
+
   it("returns joining_locked when joining is locked", async () => {
     mocks.getCachedGameByCode.mockResolvedValue(
-      makeGame({ joiningLocked: true }),
+      openGame({ joiningLocked: true }),
     );
 
     const res = await join({ code: "ABC123", nickname: "player" });
@@ -575,7 +608,7 @@ describe("POST /api/join", () => {
   });
 
   it("reuses an existing participant from the same game", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.getParticipantByToken.mockResolvedValue(makeParticipant());
 
     const res = await join(
@@ -594,7 +627,7 @@ describe("POST /api/join", () => {
   });
 
   it("does not reuse a participant from another game", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.getParticipantByToken.mockResolvedValue(
       makeParticipant({ gameId: "other_game" }),
     );
@@ -614,7 +647,7 @@ describe("POST /api/join", () => {
   });
 
   it("returns conflict when the nickname is taken", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.createParticipant.mockResolvedValue({
       ok: false,
       reason: "nickname_taken",
@@ -627,7 +660,7 @@ describe("POST /api/join", () => {
   });
 
   it("creates a participant and sets the play cookie", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.createParticipant.mockResolvedValue({
       ok: true,
       participant: makeParticipant({ score: 0 }),
@@ -666,7 +699,7 @@ describe("POST /api/join as a logged-in fan", () => {
   }
 
   it("links the new participant to the fan account", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.getAuthSession.mockResolvedValue({ role: "fan", userId: "fan_1" });
     mocks.createParticipant.mockResolvedValue({
       ok: true,
@@ -690,7 +723,7 @@ describe("POST /api/join as a logged-in fan", () => {
   });
 
   it("does not link managers", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.getAuthSession.mockResolvedValue({ role: "manager", userId: "m_1" });
     mocks.createParticipant.mockResolvedValue({
       ok: true,
@@ -704,7 +737,7 @@ describe("POST /api/join as a logged-in fan", () => {
   });
 
   it("does not look up an auth session for guests", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.createParticipant.mockResolvedValue({
       ok: true,
       participant: makeParticipant({ score: 0 }),
@@ -721,7 +754,7 @@ describe("POST /api/join as a logged-in fan", () => {
   });
 
   it("links an already joined guest who logged in afterwards", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.getAuthSession.mockResolvedValue({ role: "fan", userId: "fan_1" });
     mocks.getParticipantByToken.mockResolvedValue(makeParticipant());
 
@@ -742,7 +775,7 @@ describe("play cookie lifetime", () => {
 
   function endedGameHoursAgo(hours: number): Game {
     const schedule = buildSchedule([{ kind: "quiz" }]);
-    return makeGame({
+    return openGame({
       status: "ended",
       startsAt: BASE - schedule.endsAt - hours * HOUR,
       schedule,
@@ -750,7 +783,7 @@ describe("play cookie lifetime", () => {
   }
 
   it("sets a 24h cookie when joining", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.createParticipant.mockResolvedValue({
       ok: true,
       participant: makeParticipant({ score: 0 }),

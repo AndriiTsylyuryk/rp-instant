@@ -1,4 +1,4 @@
-import { buildSchedule, COUNTDOWN_MS } from "@rp/shared";
+import { buildSchedule, COUNTDOWN_MS, hasCountdownStarted } from "@rp/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { } from "@fastify/cookie";
 import { generateQuestions } from "../admin/gemini.js";
@@ -23,9 +23,11 @@ import { csrfGuard, requireRole } from "../auth/guards.js";
 import { rateLimit } from "../auth/rate-limit.js";
 import { AppError } from "../errors.js";
 import { invalidateGameById } from "../game-cache.js";
+import { invalidateQuestions } from "../questions-cache.js";
 import { endGame } from "../transitions.js";
 import {
   createDraftGame,
+  deleteGame,
   getClubGame,
   getGameQuestionsAdmin,
   listClubGames,
@@ -33,6 +35,7 @@ import {
   replaceGameQuestions,
   tryPublishGame,
   updateGameFields,
+  updateGameSchedule,
   type AdminGame,
 } from "../repo/admin-games.js";
 import { getClub, updateClub } from "../repo/clubs.js";
@@ -75,12 +78,12 @@ const aiLimit = rateLimit({
 });
 
 
+/** A game can be edited or deleted until its countdown begins. */
 function assertEditable(game: AdminGame): void {
-  const started = game.startsAt !== null && game.startsAt <= Date.now();
-  if (
-    (game.status !== "draft" && game.status !== "lobby") ||
-    (game.status === "lobby" && started)
-  ) {
+  const open =
+    game.status === "draft" ||
+    (game.status === "lobby" && !hasCountdownStarted(game.startsAt, Date.now()));
+  if (!open) {
     throw new AppError(409, "game_locked");
   }
 }
@@ -179,24 +182,42 @@ export async function adminRoutes(app: FastifyInstance) {
     };
   });
 
+  // Edit, delete and start-now share one per-game lock and re-read the game inside it,
+  // so an edit cannot slip in after the countdown was started (one API process, see DEPLOY.md).
   app.patch("/admin/games/:id", write, async (req) => {
-    const game = await loadGame(req);
-    assertEditable(game);
-
+    const { id } = IdParam.parse(req.params);
     const patch = GameFieldsPatch.parse(req.body);
-    if (
-      game.status === "lobby" &&
-      typeof patch.startsAt === "number" &&
-      patch.startsAt <= Date.now()
-    ) {
-      throw new AppError(400, "start_in_past");
-    }
+    return withGameLock(id, async () => {
+      const game = await loadGame(req);
+      assertEditable(game);
 
-    const updated = await updateGameFields(game.id, patch);
-    if (game.status === "lobby") {
-      invalidateGameById(game.id, game.code);
-    }
-    return { game: updated };
+      if (
+        game.status === "lobby" &&
+        typeof patch.startsAt === "number" &&
+        patch.startsAt <= Date.now()
+      ) {
+        throw new AppError(400, "start_in_past");
+      }
+
+      const updated = await updateGameFields(game.id, patch);
+      if (game.status === "lobby") {
+        invalidateGameById(game.id, game.code);
+      }
+      return { game: updated };
+    });
+  });
+
+  app.delete("/admin/games/:id", write, async (req) => {
+    const { id } = IdParam.parse(req.params);
+    return withGameLock(id, async () => {
+      const game = await loadGame(req);
+      assertEditable(game);
+
+      await deleteGame(game.id);
+      invalidateGameById(game.id, game.code || undefined);
+      invalidateQuestions(game.id);
+      return { ok: true };
+    });
   });
 
 
@@ -204,11 +225,13 @@ export async function adminRoutes(app: FastifyInstance) {
     const { id } = IdParam.parse(req.params);
     return withGameLock(id, async () => {
       const game = await loadGame(req);
-      if (game.status !== "draft") {
-        throw new AppError(409, "game_locked");
-      }
+      assertEditable(game);
 
       const { questions } = QuestionsBody.parse(req.body);
+      // A published game must keep its questions (a draft may be saved half-way).
+      if (game.status === "lobby" && questions.length < MIN_GAME_QUESTIONS) {
+        throw new AppError(400, "no_questions");
+      }
 
       const bankIds = questions.flatMap((q) => (q.bankId ? [q.bankId] : []));
       const own = await ownBankIds(clubIdOf(req), bankIds);
@@ -217,6 +240,12 @@ export async function adminRoutes(app: FastifyInstance) {
       }
 
       await replaceGameQuestions(game.id, questions);
+      if (game.status === "lobby") {
+        // The schedule depends on the number of questions; players' caches must drop the old ones.
+        await updateGameSchedule(game.id, questionsToSchedule(questions.length));
+        invalidateQuestions(game.id);
+        invalidateGameById(game.id, game.code);
+      }
 
       return { questions: await getGameQuestionsAdmin(game.id) };
     });
@@ -271,22 +300,27 @@ export async function adminRoutes(app: FastifyInstance) {
   }
 
   app.post("/admin/games/:id/start-now", write, async (req) => {
-    const game = await loadGame(req);
-    if (game.status !== "lobby") {
-      throw new AppError(409, "not_in_lobby");
-    }
+    const { id } = IdParam.parse(req.params);
+    return withGameLock(id, async () => {
+      const game = await loadGame(req);
+      if (game.status !== "lobby") {
+        throw new AppError(409, "not_in_lobby");
+      }
 
-    const now = Date.now();
-    if (game.startsAt !== null && game.startsAt <= now) {
-      throw new AppError(409, "already_started");
-    }
-    const startsAt =
-      game.startsAt !== null && now >= game.startsAt - COUNTDOWN_MS
-        ? Math.min(game.startsAt, now + START_NOW_DELAY_MS)
-        : now + COUNTDOWN_MS;
-    await moveStartsAt(game.id, new Date(startsAt).toISOString());
-    invalidateGameById(game.id, game.code);
-    return { startsAt };
+      const now = Date.now();
+      if (game.startsAt !== null && game.startsAt <= now) {
+        throw new AppError(409, "already_started");
+      }
+      // Before the countdown (or with no start time) this starts the countdown now;
+      // during it, this skips the rest and never pushes an earlier start later.
+      const startsAt =
+        game.startsAt !== null && hasCountdownStarted(game.startsAt, now)
+          ? Math.min(game.startsAt, now + START_NOW_DELAY_MS)
+          : now + COUNTDOWN_MS;
+      await moveStartsAt(game.id, new Date(startsAt).toISOString());
+      invalidateGameById(game.id, game.code);
+      return { startsAt };
+    });
   });
 
   app.post("/admin/games/:id/end", write, async (req) => {
