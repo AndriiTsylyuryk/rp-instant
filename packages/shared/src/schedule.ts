@@ -1,4 +1,4 @@
-import { PAUSE_MS, QUESTION_TIME_S } from "./constants.js";
+import { COUNTDOWN_MS, PAUSE_MS, QUESTION_TIME_S } from "./constants.js";
 import { Phase, Schedule } from "./types.js";
 
 export function buildSchedule(
@@ -28,6 +28,13 @@ export function buildSchedule(
     questions: items,
     endsAt: time,
   };
+}
+
+export function hasCountdownStarted(
+  startsAt: number | null,
+  now: number,
+): boolean {
+  return startsAt !== null && now >= startsAt - COUNTDOWN_MS;
 }
 
 export function getPhaseAt(

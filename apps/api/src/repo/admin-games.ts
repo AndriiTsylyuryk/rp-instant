@@ -323,6 +323,30 @@ export async function replaceGameQuestions(
   });
 }
 
+/**
+ * Deletes a game with its questions. Quizzes, participants, answers and stats go with the
+ * game (cascade), but quiz_questions only lose their quiz link, so they are removed here.
+ */
+export async function deleteGame(id: string): Promise<void> {
+  const quizId = await findQuizId(id);
+  if (quizId) {
+    const rows = await withPb(() =>
+      pb.collection("quiz_questions").getFullList<{ id: string }>({
+        filter: pb.filter("quiz = {:quizId}", { quizId }),
+        fields: "id",
+      }),
+    );
+    if (rows.length > 0) {
+      await withPb((client) => {
+        const batch = client.createBatch();
+        for (const row of rows) batch.collection("quiz_questions").delete(row.id);
+        return batch.send();
+      });
+    }
+  }
+  await withPb(() => pb.collection("games").delete(id));
+}
+
 export async function markBankUsed(bankIds: string[]): Promise<void> {
   if (bankIds.length === 0) return;
   const now = new Date().toISOString();

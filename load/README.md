@@ -126,7 +126,7 @@ k6 run load/match.js
 | `ANSWER_RPS` | `600` | цільова швидкість `POST /api/play/answer` |
 | `ANSWER_JITTER_MS` | `100` | випадковий розкид часу відповіді |
 | `LOAD_QUESTIONS` | `20` | кількість питань у новій грі |
-| `LOAD_LEAD_SECONDS` | `120` | скільки секунд від seeder до старту гри |
+| `LOAD_LEAD_SECONDS` | `120` | скільки секунд від seeder до старту гри (не більше 180: раніше за 3 хв до старту вхід закритий, `403 not_open_yet`) |
 | `LOAD_CODE` | випадковий | явний join-код нової гри |
 | `BASE_URL` | `http://127.0.0.1:3000` | адреса API |
 | `RESULTS_FILE` | `load/results.json` | куди k6 збереже повний summary |

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { COUNTDOWN_MS, GameDetails } from "@rp/shared";
+import { COUNTDOWN_MS, GameDetails, hasCountdownStarted } from "@rp/shared";
 import { z } from "zod";
 import {
   Link,
@@ -79,6 +79,7 @@ export default function GameWizard() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>(params.get("step") === "2" ? 2 : 1);
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
@@ -108,8 +109,13 @@ export default function GameWizard() {
   if (loading) return <p>Loading…</p>;
   if (loadError || !club) return <p role="alert">{loadError}</p>;
 
-  // The wizard is for drafts only (a published game opens as the game page).
-  if (game && game.status !== "draft") {
+  // Drafts, and published games whose countdown has not begun, can be edited (same rule
+  // as the server); anything else opens as the game page.
+  if (
+    game &&
+    game.status !== "draft" &&
+    (game.status !== "lobby" || hasCountdownStarted(game.startsAt, now))
+  ) {
     return <Navigate to={`/admin/games/${game.id}`} replace />;
   }
 
@@ -118,7 +124,7 @@ export default function GameWizard() {
 
   return (
     <div>
-      <h1>{game ? "Set up game" : "New game"}</h1>
+      <h1>{!game ? "New game" : game.status === "draft" ? "Set up game" : "Edit game"}</h1>
       <ol className="stepper">
         {STEPS.map((label, i) => (
           <li
@@ -155,7 +161,7 @@ export default function GameWizard() {
           questions={questions}
           setQuestions={setQuestions}
           onBack={() => setStep(1)}
-          onPublished={() => navigate("/admin/games")}
+          onSaved={() => navigate("/admin/games")}
         />
       )}
     </div>
@@ -316,13 +322,13 @@ function QuestionsStep({
   questions,
   setQuestions,
   onBack,
-  onPublished,
+  onSaved,
 }: {
   game: AdminGame;
   questions: QuestionDraft[];
   setQuestions: (questions: QuestionDraft[]) => void;
   onBack: () => void;
-  onPublished: () => void;
+  onSaved: () => void;
 }) {
   const [modal, setModal] = useState<ModalState>(null);
   const [busy, setBusy] = useState(false);
@@ -330,12 +336,15 @@ function QuestionsStep({
   const [draftState, setDraftState] = useState<"saving" | "saved" | "error" | null>(
     null,
   );
+  // A published game is edited in one go and saved with the button: its PIN is already out.
+  const isDraft = game.status === "draft";
   // What the server already has, so loading a draft does not trigger a save.
   const savedRef = useRef(JSON.stringify(questions.map(toSaved)));
 
   // Autosave the draft one second after the last change (debounce): typing or
   // adding several questions in a row sends one request, not one per change.
   useEffect(() => {
+    if (!isDraft) return;
     const body = JSON.stringify(questions.map(toSaved));
     if (body === savedRef.current) return;
 
@@ -349,7 +358,7 @@ function QuestionsStep({
         .catch(() => setDraftState("error"));
     }, 1000);
     return () => clearTimeout(timer);
-  }, [questions, game.id]);
+  }, [questions, game.id, isDraft]);
 
   const emptySlots = Math.max(0, DEFAULT_QUESTIONS - questions.length);
   const full = questions.length >= MAX_QUESTIONS;
@@ -358,13 +367,13 @@ function QuestionsStep({
     setQuestions(questions.map((q, i) => (i === index ? question : q)));
   }
 
-  async function saveAndPublish() {
+  async function save() {
     setBusy(true);
     setError(null);
     try {
       await saveQuestions(game.id, questions);
-      await publishGame(game.id);
-      onPublished();
+      if (isDraft) await publishGame(game.id);
+      onSaved();
     } catch (err) {
       setError(describeAdminError(err));
       setBusy(false);
@@ -456,7 +465,7 @@ function QuestionsStep({
           <button
             className="btn primary"
             disabled={busy || questions.length === 0}
-            onClick={() => void saveAndPublish()}
+            onClick={() => void save()}
           >
             Save
           </button>

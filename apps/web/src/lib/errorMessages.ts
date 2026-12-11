@@ -27,6 +27,7 @@ export const JOIN_ERRORS: Record<string, string> = {
   bad_nickname: "Nickname must be 5–20 characters.",
   game_ended: "This game has already ended.",
   joining_locked: "Joining this game is closed.",
+  not_open_yet: "This game is not open yet. You can join when the countdown starts.",
   nickname_taken: "This nickname is already taken.",
   not_found: "Wrong PIN. Check the big screen and try again.",
   rate_limited: "Too many attempts. Try again in a minute.",

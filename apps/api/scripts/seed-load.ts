@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSchedule } from "@rp/shared";
+import { buildSchedule, COUNTDOWN_MS } from "@rp/shared";
 import { pb, withPb } from "../src/repo/pb.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -38,6 +38,12 @@ async function main() {
     throw new Error("LOAD_CODE must be 6-20 letters or digits");
   }
 
+  if (leadSeconds * 1000 > COUNTDOWN_MS) {
+    console.warn(
+      `Warning: players cannot join until the last ${COUNTDOWN_MS / 1000}s before the start; ` +
+        `with LOAD_LEAD_SECONDS=${leadSeconds} early joins get 403 not_open_yet.`,
+    );
+  }
   const startsAt = Date.now() + leadSeconds * 1000;
   const schedule = buildSchedule(
     Array.from({ length: questionCount }, () => ({ kind: "quiz" as const })),

@@ -8,6 +8,9 @@ const mocks = vi.hoisted(() => ({
   getClubGame: vi.fn(),
   createDraftGame: vi.fn(),
   updateGameFields: vi.fn(),
+  updateGameSchedule: vi.fn(),
+  deleteGame: vi.fn(),
+  invalidateQuestions: vi.fn(),
   tryPublishGame: vi.fn(),
   getGameQuestionsAdmin: vi.fn(),
   replaceGameQuestions: vi.fn(),
@@ -39,6 +42,8 @@ vi.mock("../src/repo/admin-games.js", () => ({
   getClubGame: mocks.getClubGame,
   createDraftGame: mocks.createDraftGame,
   updateGameFields: mocks.updateGameFields,
+  updateGameSchedule: mocks.updateGameSchedule,
+  deleteGame: mocks.deleteGame,
   tryPublishGame: mocks.tryPublishGame,
   getGameQuestionsAdmin: mocks.getGameQuestionsAdmin,
   replaceGameQuestions: mocks.replaceGameQuestions,
@@ -75,6 +80,9 @@ vi.mock("../src/repo/question-bank.js", () => ({
 }));
 vi.mock("../src/game-cache.js", () => ({
   invalidateGameById: mocks.invalidateGameById,
+}));
+vi.mock("../src/questions-cache.js", () => ({
+  invalidateQuestions: mocks.invalidateQuestions,
 }));
 vi.mock("../src/transitions.js", () => ({ endGame: mocks.endGame }));
 
@@ -297,6 +305,38 @@ describe("games", () => {
     expect(res.json()).toEqual({ error: "game_locked" });
   });
 
+  it("edits a published game until its countdown begins", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+    mocks.updateGameFields.mockResolvedValue(makeGame({ status: "lobby", title: "New title" }));
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { title: "New title" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+  });
+
+  it("locks editing once the countdown has begun", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
+    );
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { title: "New title" },
+    });
+
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "game_locked" });
+    expect(mocks.updateGameFields).not.toHaveBeenCalled();
+  });
+
   it("does not move a lobby game's start into the past", async () => {
     mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
 
@@ -309,6 +349,53 @@ describe("games", () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.json()).toEqual({ error: "start_in_past" });
+  });
+});
+
+describe("delete", () => {
+  const del = () =>
+    app.inject({ method: "DELETE", url: `/api/admin/games/${GAME_ID}`, headers: WRITE });
+
+  it("deletes a draft", async () => {
+    const res = await del();
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.deleteGame).toHaveBeenCalledWith(GAME_ID);
+    expect(mocks.invalidateQuestions).toHaveBeenCalledWith(GAME_ID);
+  });
+
+  it("deletes a published game before its countdown and frees its caches", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+
+    const res = await del();
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.deleteGame).toHaveBeenCalledWith(GAME_ID);
+    expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+  });
+
+  it("does not delete a game whose countdown has begun, is live or ended", async () => {
+    for (const game of [
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW - 1000 }),
+      makeGame({ status: "live", code: "ABC234" }),
+      makeGame({ status: "ended", code: "ABC234" }),
+    ]) {
+      mocks.getClubGame.mockResolvedValue(game);
+      const res = await del();
+      expect(res.statusCode).toBe(409);
+      expect(res.json()).toEqual({ error: "game_locked" });
+    }
+    expect(mocks.deleteGame).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a game of another club", async () => {
+    mocks.getClubGame.mockResolvedValue(null);
+
+    const res = await del();
+
+    expect(res.statusCode).toBe(404);
+    expect(mocks.deleteGame).not.toHaveBeenCalled();
   });
 });
 
@@ -328,13 +415,40 @@ describe("questions", () => {
     expect(mocks.replaceGameQuestions).toHaveBeenCalledWith(GAME_ID, expect.any(Array));
   });
 
-  it("locks questions once the game is published", async () => {
-    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+  it("locks questions once the countdown has begun", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
+    );
 
     const res = await put({ questions: [body(0)] });
 
     expect(res.statusCode).toBe(409);
     expect(res.json()).toEqual({ error: "game_locked" });
+    expect(mocks.replaceGameQuestions).not.toHaveBeenCalled();
+  });
+
+  it("saves a published game's questions before the countdown and rebuilds its schedule", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+
+    const res = await put({ questions: [body(0), body(1)] });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.replaceGameQuestions).toHaveBeenCalled();
+    expect(mocks.updateGameSchedule).toHaveBeenCalledWith(
+      GAME_ID,
+      expect.objectContaining({ questionCount: 2 }),
+    );
+    expect(mocks.invalidateQuestions).toHaveBeenCalledWith(GAME_ID);
+    expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+  });
+
+  it("does not let a published game lose all its questions", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+
+    const res = await put({ questions: [] });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "no_questions" });
     expect(mocks.replaceGameQuestions).not.toHaveBeenCalled();
   });
 

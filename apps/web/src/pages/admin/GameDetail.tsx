@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { COUNTDOWN_MS } from "@rp/shared";
-import { endGame, getGame, startGameNow } from "../../api/admin";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { COUNTDOWN_MS, hasCountdownStarted } from "@rp/shared";
+import { deleteGame, endGame, getGame, startGameNow } from "../../api/admin";
 import type { AdminGame, AdminQuestion, GameStats } from "../../api/admin";
 import { StatusBadge } from "../../components/StatusBadge";
 import { describeAdminError } from "../../lib/adminErrors";
@@ -28,6 +28,7 @@ function effectiveStatus(game: AdminGame, now: number): AdminGame["status"] {
  */
 export default function GameDetail() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const [data, setData] = useState<{
     game: AdminGame;
     questions: AdminQuestion[];
@@ -77,13 +78,34 @@ export default function GameDetail() {
     return error ? <p role="alert">{error}</p> : <p>Loading…</p>;
   }
 
+  async function remove(gameId: string) {
+    if (
+      !window.confirm(
+        "Delete this game? It is removed with its questions and the PIN stops working. This cannot be undone.",
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteGame(gameId);
+      navigate("/admin/games");
+    } catch (err) {
+      setError(describeAdminError(err));
+      setBusy(false);
+    }
+  }
+
   const { game, questions, stats } = data;
   const shown = effectiveStatus(game, now);
   const published = game.code !== "";
   const screenUrl = `${window.location.origin}/screen/${game.screenToken}`;
   const notStarted = game.startsAt === null || game.startsAt > now;
-  const countdownRunning =
-    game.startsAt !== null && now >= game.startsAt - COUNTDOWN_MS;
+  const countdownRunning = hasCountdownStarted(game.startsAt, now);
+  // Same rule as the server: editable and deletable until the countdown begins.
+  const editable =
+    game.status === "draft" || (game.status === "lobby" && !countdownRunning);
 
   return (
     <div>
@@ -106,6 +128,23 @@ export default function GameDetail() {
           <Link className="btn primary" to={`/admin/games/${game.id}/edit?step=2`}>
             Continue setup
           </Link>
+        </div>
+      )}
+
+      {editable && (
+        <div className="modal-actions">
+          {game.status === "lobby" && (
+            <Link className="btn" to={`/admin/games/${game.id}/edit`}>
+              Edit game
+            </Link>
+          )}
+          <button
+            className="btn danger"
+            disabled={busy}
+            onClick={() => void remove(game.id)}
+          >
+            Delete game
+          </button>
         </div>
       )}
 

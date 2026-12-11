@@ -80,4 +80,49 @@ describeLive("games without a start time against a live PocketBase", () => {
 
     expect((await getClubGame(game.id, clubId))?.startsAt).toBe(at);
   });
+
+  it("deletes a game with its questions, quiz and players (no orphans)", async () => {
+    const { deleteGame, replaceGameQuestions, getClubGame } = await import(
+      "../../src/repo/admin-games.js"
+    );
+
+    const game = await draft(null);
+    created.push(["games", game.id]);
+    const marker = `Delete me ${run}`;
+    await replaceGameQuestions(game.id, [
+      { text: `${marker} 1`, options: ["a", "b", "c", "d"], correctOption: 0 },
+      { text: `${marker} 2`, options: ["a", "b", "c", "d"], correctOption: 1 },
+    ]);
+    const participant = await client.collection("participants").create({
+      game: game.id,
+      nickname: `ghost${run}`,
+      session_token: `ghost-${run}`,
+      score: 0,
+      hidden: false,
+    });
+
+    await deleteGame(game.id);
+
+    expect(await getClubGame(game.id, clubId)).toBeNull();
+    const questions = await client.collection("quiz_questions").getFullList({
+      filter: client.filter("text ~ {:marker}", { marker }),
+    });
+    expect(questions).toHaveLength(0);
+    const quizzes = await client
+      .collection("quizzes")
+      .getFullList({ filter: client.filter("game = {:id}", { id: game.id }) });
+    expect(quizzes).toHaveLength(0);
+    await expect(
+      client.collection("participants").getOne(participant.id),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("deletes a game that never had questions", async () => {
+    const { deleteGame, getClubGame } = await import("../../src/repo/admin-games.js");
+
+    const game = await draft(null);
+    await deleteGame(game.id);
+
+    expect(await getClubGame(game.id, clubId)).toBeNull();
+  });
 });
