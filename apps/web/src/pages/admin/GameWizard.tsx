@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
-import { COUNTDOWN_MS, GameDetails, hasCountdownStarted } from "@rp/shared";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { Alert, Button, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import {
+  buildSchedule,
+  COUNTDOWN_MS,
+  GameDetails,
+  hasCountdownStarted,
+  QUESTION_TIME_S,
+} from "@rp/shared";
 import { z } from "zod";
 import {
   Link,
@@ -36,6 +43,34 @@ import {
   fromLocalInput,
   toLocalInput,
 } from "../../lib/datetime";
+import sparkle from "../../assets/sparkle.svg";
+import { pad2 } from "../../lib/format";
+import {
+  Actions,
+  AiGradient,
+  BankButton,
+  Caption,
+  Card,
+  EditButton,
+  Eyebrow,
+  Heading,
+  Hint,
+  InBank,
+  Panel,
+  PanelHead,
+  PanelNote,
+  RemoveButton,
+  Row,
+  Rows,
+  RowTools,
+  Segments,
+  StepRow,
+  Stepper,
+  Tag,
+  ToolCard,
+  Tools,
+  Workspace,
+} from "./GameWizard.styles";
 
 type Step = 1 | 2;
 
@@ -59,6 +94,32 @@ function toDraft(q: AdminQuestion): QuestionDraft {
 }
 
 const STEPS = ["Game", "Questions"];
+
+/** The two steps of the wizard; a finished step takes you back to it when `onBack` is given. */
+function Steps({ current, onBack }: { current: Step; onBack?: () => void }) {
+  return (
+    <Stepper>
+      {STEPS.map((label, i) => {
+        const done = i + 1 < current;
+        const content = (
+          <>
+            <span>{done ? "✓" : i + 1}</span>
+            {label}
+          </>
+        );
+        return (
+          <li
+            key={label}
+            data-state={i + 1 === current ? "current" : done ? "done" : undefined}
+            aria-current={i + 1 === current ? "step" : undefined}
+          >
+            {done && onBack ? <button type="button" onClick={onBack}>{content}</button> : content}
+          </li>
+        );
+      })}
+    </Stepper>
+  );
+}
 
 /**
  * Two-step game creation wizard.
@@ -124,20 +185,6 @@ export default function GameWizard() {
 
   return (
     <div>
-      <h1>{!game ? "New game" : game.status === "draft" ? "Set up game" : "Edit game"}</h1>
-      <ol className="stepper">
-        {STEPS.map((label, i) => (
-          <li
-            key={label}
-            className={
-              i + 1 === current ? "current" : i + 1 < current ? "done" : ""
-            }
-          >
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
-
       {current === 1 && (
         <DetailsStep
           club={club}
@@ -216,6 +263,7 @@ function DetailsStep({
   const [serverError, setServerError] = useState<string | null>(null);
 
   const manual = useWatch({ control, name: "start" }) === "manual";
+  const time = useWatch({ control, name: "time" });
 
   const onSubmit = handleSubmit(async ({ start, date, time, ...rest }) => {
     setServerError(null);
@@ -243,68 +291,82 @@ function DetailsStep({
     errors.stadium?.message ??
     errors.date?.message;
 
-  return (
-    <form className="form wizard-form" onSubmit={onSubmit} noValidate>
-      <label>
-        Game title
-        <input {...register("title")} maxLength={80} />
-      </label>
-      <label>
-        Home team
-        <input {...register("homeTeam")} maxLength={60} />
-      </label>
-      <label>
-        Opponent
-        <input {...register("opponent")} maxLength={60} />
-      </label>
-      <label>
-        Stadium
-        <input {...register("stadium")} maxLength={80} />
-      </label>
-      <fieldset>
-        <legend>Start</legend>
-        <label>
-          <input type="radio" value="time" {...register("start")} />
-          At a set time
-        </label>
-        <label>
-          <input type="radio" value="manual" {...register("start")} />
-          Manually
-        </label>
-      </fieldset>
-      {manual ? (
-        <p className="muted">
-          You press “Start countdown” on the game page on game night. The
-          3-minute countdown starts when you do.
-        </p>
-      ) : (
-        <>
-          <label>
-            Date
-            <input type="date" {...register("date")} />
-          </label>
-          <label>
-            Countdown starts at
-            <input type="time" {...register("time")} />
-          </label>
-          <p className="muted">
-            The 3-minute countdown starts on the big screen at the time you pick.
-          </p>
-        </>
-      )}
+  /** RHF props for an MUI text field: ref and the error state. */
+  function field(name: "title" | "homeTeam" | "opponent" | "stadium" | "date" | "time") {
+    const { ref, ...props } = register(name);
+    return { ...props, inputRef: ref, error: !!errors[name], fullWidth: true };
+  }
 
-      {(fieldError ?? serverError) && (
-        <p role="alert">{fieldError ?? serverError}</p>
-      )}
-      <div className="modal-actions">
-        <Link className="btn" to="/admin/games">
-          Cancel
-        </Link>
-        <button className="btn primary" disabled={isSubmitting}>
-          Next: questions
-        </button>
-      </div>
-    </form>
+  return (
+    <>
+      <Steps current={1} />
+      <h1>{!game ? "New game." : game.status === "draft" ? "Set up game." : "Edit game."}</h1>
+      <Card onSubmit={onSubmit} noValidate>
+        <Caption>
+          Game title
+          <TextField {...field("title")} slotProps={{ htmlInput: { maxLength: 80 } }} />
+        </Caption>
+        <Caption data-half>
+          Home
+          <TextField {...field("homeTeam")} slotProps={{ htmlInput: { maxLength: 60 } }} />
+        </Caption>
+        <Caption data-half>
+          Opponent
+          <TextField {...field("opponent")} slotProps={{ htmlInput: { maxLength: 60 } }} />
+        </Caption>
+        {!manual && (
+          <Caption data-half>
+            Date
+            <TextField type="date" {...field("date")} />
+          </Caption>
+        )}
+        <Segments data-half data-col2={manual || undefined}>
+          <span id="start-mode">Start</span>
+          <Controller
+            control={control}
+            name="start"
+            render={({ field: { value, onChange } }) => (
+              <ToggleButtonGroup
+                exclusive
+                value={value}
+                aria-labelledby="start-mode"
+                onChange={(_, next) => next && onChange(next)}
+              >
+                <ToggleButton value="time">At a set time</ToggleButton>
+                <ToggleButton value="manual">Manually</ToggleButton>
+              </ToggleButtonGroup>
+            )}
+          />
+        </Segments>
+        {!manual && (
+          <Caption data-half>
+            Countdown starts at
+            <TextField type="time" {...field("time")} />
+          </Caption>
+        )}
+        <Caption>
+          Venue
+          <TextField {...field("stadium")} slotProps={{ htmlInput: { maxLength: 80 } }} />
+        </Caption>
+        <Hint>
+          {manual
+            ? "You press start on game night. The 3-minute countdown starts when you do."
+            : `The 3-minute countdown starts on the big screen at ${time || "the time you pick"}.`}
+        </Hint>
+
+        {(fieldError ?? serverError) && (
+          <Alert severity="error">{fieldError ?? serverError}</Alert>
+        )}
+        <Actions>
+          <Button variant="outlined" component={Link} to="/admin/games">
+            Cancel
+          </Button>
+          <Button type="submit" variant="contained" loading={isSubmitting}>
+            Next: questions →
+          </Button>
+        </Actions>
+      </Card>
+    </>
   );
 }
 
@@ -361,6 +423,10 @@ function QuestionsStep({
   }, [questions, game.id, isDraft]);
 
   const emptySlots = Math.max(0, DEFAULT_QUESTIONS - questions.length);
+  // How long the quiz itself runs (the countdown before it is not counted).
+  const minutes = questions.length
+    ? Math.max(1, Math.round(buildSchedule(questions.map(() => ({ kind: "quiz" as const }))).endsAt / 60_000))
+    : 0;
   const full = questions.length >= MAX_QUESTIONS;
 
   function replaceAt(index: number, question: QuestionDraft) {
@@ -387,90 +453,138 @@ function QuestionsStep({
   const savingToBank = modal?.kind === "bank-save" ? questions[modal.index] : null;
 
   return (
-    <div className="split">
-      <aside className="split-left">
-        <h2>Add questions</h2>
-        <button
-          className="btn"
-          disabled={full}
-          onClick={() => setModal({ kind: "edit", index: null })}
+    <>
+      <StepRow>
+        <Steps current={2} onBack={busy ? undefined : onBack} />
+        <Button
+          variant="contained"
+          loading={busy}
+          disabled={questions.length === 0}
+          onClick={() => void save()}
         >
-          Write your own
-        </button>
-        <button
-          className="btn"
-          disabled={full}
-          onClick={() => setModal({ kind: "ai" })}
-        >
-          Draft with AI
-        </button>
-        <button
-          className="btn"
-          disabled={full}
-          onClick={() => setModal({ kind: "bank-pick" })}
-        >
-          Pick from the bank
-        </button>
-      </aside>
-
-      <section className="split-right">
-        <h2>
-          Questions ({questions.length}/{DEFAULT_QUESTIONS})
-        </h2>
-        <ol className="question-list">
-          {questions.map((q, i) => (
-            <li key={i}>
-              <div>
-                <strong>{q.text}</strong>
-                <div className="muted">
-                  Answer: {q.options[q.correctOption]}
-                  {q.bankId ? " · from the bank" : ""}
-                </div>
-              </div>
-              <div className="row-actions">
-                <button
-                  className="btn"
-                  onClick={() => setModal({ kind: "edit", index: i })}
-                >
-                  Edit
-                </button>
-                <button
-                  className="btn"
-                  onClick={() => setModal({ kind: "bank-save", index: i })}
-                >
-                  Add to bank
-                </button>
-              </div>
-            </li>
-          ))}
-          {Array.from({ length: emptySlots }, (_, i) => (
-            <li key={`empty-${i}`} className="empty-slot">
-              Empty slot
-            </li>
-          ))}
-        </ol>
-
-        {error && <p role="alert">{error}</p>}
-        {draftState && (
-          <p className="muted">
-            {draftState === "saving" && "Saving draft…"}
-            {draftState === "saved" && "Draft saved."}
-            {draftState === "error" && "Could not save the draft. Check the connection."}
-          </p>
-        )}
-        <div className="modal-actions">
-          <button className="btn" onClick={onBack} disabled={busy}>
-            Back
-          </button>
-          <button
-            className="btn primary"
-            disabled={busy || questions.length === 0}
-            onClick={() => void save()}
-          >
-            Save
-          </button>
+          Save game
+        </Button>
+      </StepRow>
+      <Heading>
+        <div>
+          <Eyebrow>
+            {game.title} · vs {game.opponent}
+          </Eyebrow>
+          <h1>Questions.</h1>
         </div>
-      </section>
+        <p>{QUESTION_TIME_S} seconds per question</p>
+      </Heading>
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      <Workspace>
+        <Tools>
+          <ToolCard>
+            <div>
+              <h2>Write your own</h2>
+              <p>Type a question and four answers.</p>
+            </div>
+            <Button
+              variant="outlined"
+              disabled={full}
+              onClick={() => setModal({ kind: "edit", index: null })}
+            >
+              + Write a question
+            </Button>
+          </ToolCard>
+          <ToolCard>
+            <div>
+              <h2>Draft with AI</h2>
+              <p>Pick a topic. Keep the drafts you like.</p>
+            </div>
+            <Button
+              variant="contained"
+              disabled={full}
+              sx={AiGradient}
+              onClick={() => setModal({ kind: "ai" })}
+            >
+              <img src={sparkle} alt="" />
+              &nbsp;Draft with AI&nbsp;→
+            </Button>
+          </ToolCard>
+          <ToolCard>
+            <div>
+              <h2>Question bank</h2>
+              <p>Saved questions from past games.</p>
+            </div>
+            <Button
+              variant="outlined"
+              disabled={full}
+              onClick={() => setModal({ kind: "bank-pick" })}
+            >
+              Pick from the bank →
+            </Button>
+          </ToolCard>
+        </Tools>
+
+        <Panel>
+          <PanelHead>
+            <h2>
+              {questions.length} {questions.length === 1 ? "question" : "questions"}
+              {minutes > 0 && <span> · about {minutes} min</span>}
+            </h2>
+            {draftState && (
+              <p role="status">
+                {draftState === "saving" && "Saving draft…"}
+                {draftState === "saved" && "Draft saved."}
+                {draftState === "error" && "Could not save the draft. Check the connection."}
+              </p>
+            )}
+          </PanelHead>
+          <Rows>
+            {questions.map((q, i) => (
+              <Row key={i}>
+                <span>{pad2(i + 1)}</span>
+                <p>{q.text}</p>
+                <RowTools>
+                  {(q.bankId || q.origin) && <Tag>{q.bankId ? "Bank" : q.origin === "ai" ? "AI" : "Mine"}</Tag>}
+                  {q.bankId ? (
+                    <InBank>✓ In bank</InBank>
+                  ) : (
+                    <BankButton
+                      size="small"
+                      variant="outlined"
+                      aria-label={`Save question ${i + 1} to the bank`}
+                      onClick={() => setModal({ kind: "bank-save", index: i })}
+                    >
+                      + Save to bank
+                    </BankButton>
+                  )}
+                  <EditButton
+                    size="small"
+                    variant="text"
+                    aria-label={`Edit question ${i + 1}`}
+                    onClick={() => setModal({ kind: "edit", index: i })}
+                  >
+                    Edit
+                  </EditButton>
+                  <RemoveButton
+                    aria-label={`Remove question ${i + 1}`}
+                    onClick={() => setQuestions(questions.filter((_, j) => j !== i))}
+                  >
+                    ✕
+                  </RemoveButton>
+                </RowTools>
+              </Row>
+            ))}
+            {Array.from({ length: emptySlots }, (_, i) => (
+              <Row key={`empty-${i}`} data-empty>
+                <span>{pad2(questions.length + i + 1)}</span>
+                <p>Empty slot</p>
+              </Row>
+            ))}
+          </Rows>
+          <PanelNote>AI can get facts wrong. Read every question before the game.</PanelNote>
+        </Panel>
+      </Workspace>
 
       {modal?.kind === "edit" && (
         <QuestionModal
@@ -503,13 +617,16 @@ function QuestionsStep({
           topic="club"
           onClose={() => setModal(null)}
           onSave={async (question, topic) => {
-            await createBankItem({
+            const item = await createBankItem({
               topic,
               text: question.text,
               options: question.options,
               correctOption: question.correctOption,
               origin: savingToBank.origin === "ai" ? "ai" : "saved_from_game",
             });
+            // The game's question is now the one in the bank (with the edits made in the
+            // dialog): it shows "In bank", and the bank picker will not offer it again.
+            replaceAt(modal.index, { ...question, bankId: item.id });
             setModal(null);
           }}
         />
@@ -548,6 +665,6 @@ function QuestionsStep({
           }}
         />
       )}
-    </div>
+    </>
   );
 }
