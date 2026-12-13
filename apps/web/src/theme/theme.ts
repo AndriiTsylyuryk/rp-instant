@@ -14,6 +14,12 @@ export const colors = {
   cream: "#f2efe9",
   white: "#fff",
   border: "#e4e3dc",
+  /** Admin: dividers inside cards, the stronger outline, quiet icons, list rows and the AI accent. */
+  line: "#ecebe6",
+  borderStrong: "#d6d4cc",
+  faint: "#a3aeb0",
+  surface: "#f6f7f7",
+  violet: "#7a5af8",
   lime: "#c8f24d",
   teal: "#188079",
   tealDark: "#08525a",
