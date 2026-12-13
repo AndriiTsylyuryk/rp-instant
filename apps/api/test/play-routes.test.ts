@@ -111,6 +111,7 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     status: "lobby",
     locale: "et",
     startsAt: null,
+    endedAt: null,
     schedule: null,
     joiningLocked: false,
     lobbyMinutes: 5,
@@ -461,6 +462,97 @@ describe("GET /api/screen/state", () => {
       joinCode: "ABC123",
       game: { id: "game_1", title: "Derby" },
     });
+  });
+
+  const topOf = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      rank: i + 1,
+      nickname: `player${i + 1}`,
+      score: 1000 - i,
+    }));
+
+  const screenState = (query = "") =>
+    app.inject({ method: "GET", url: `/api/screen/state?token=${TOKEN}${query}` });
+
+  it("gives the right answer, its counts and only the top 5 during a pause", async () => {
+    useTime(BASE);
+    const kinds = [{ kind: "quiz" as const }, { kind: "quiz" as const }];
+    const closesAt = buildSchedule(kinds).questions[0].closesAt;
+    mocks.getCachedGameByScreenToken.mockResolvedValue(liveGame(closesAt + 3_000, kinds));
+    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
+    mocks.getCachedCounts.mockResolvedValue([3, 7]);
+    const board = topOf(8);
+    mocks.getBoard.mockResolvedValue({ top: board, scores: [], builtAt: 0 });
+
+    const res = await screenState();
+
+    expect(res.json()).toMatchObject({
+      phase: { type: "pause", index: 0 },
+      reveal: { index: 0, correctOption: 1, counts: [3, 7] },
+      question: { text: "Who wins?", options: ["A", "B"] },
+      questionCount: 2,
+    });
+    expect(res.json().top).toEqual(board.slice(0, 5));
+  });
+
+  it("keeps the answer's counts back until the last answers are in", async () => {
+    useTime(BASE);
+    const closesAt = buildSchedule([{ kind: "quiz" }]).questions[0].closesAt;
+    mocks.getCachedGameByScreenToken.mockResolvedValue(
+      liveGame(closesAt + ANSWER_GRACE_MS - 1),
+    );
+    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
+
+    const res = await screenState();
+
+    expect(res.json().reveal).toEqual({ index: 0, correctOption: 1, counts: null });
+    expect(mocks.getCachedCounts).not.toHaveBeenCalled();
+  });
+
+  it("gives the winner screens the top 5 once the last pause is over", async () => {
+    useTime(BASE);
+    const { endsAt } = buildSchedule([{ kind: "quiz" }]);
+    mocks.getCachedGameByScreenToken.mockResolvedValue(liveGame(endsAt));
+    mocks.getBoard.mockResolvedValue({ top: topOf(10), scores: [], builtAt: 0 });
+
+    const res = await screenState();
+
+    expect(res.json()).toMatchObject({ phase: { type: "final" }, nextBoundaryAt: null });
+    expect(res.json().top).toEqual(topOf(5));
+  });
+
+  it("tells the screen when the game was ended, so an early end crowns the winner then", async () => {
+    useTime(BASE);
+    const running = liveGame(2_000);
+    mocks.getCachedGameByScreenToken.mockResolvedValueOnce(running);
+    expect((await screenState()).json().endedAt).toBeNull();
+
+    // The manager ends the game half a minute into the schedule's length.
+    const endedAt = BASE - 30_000;
+    mocks.getCachedGameByScreenToken.mockResolvedValueOnce({
+      ...liveGame(60_000),
+      status: "ended" as const,
+      endedAt,
+    });
+    const res = await screenState();
+
+    expect(res.json()).toMatchObject({ phase: "ended", endedAt });
+  });
+
+  it("keeps serving the end of the game, with the schedule its timeline runs on", async () => {
+    useTime(BASE);
+    const ended = { ...liveGame(10 * 60_000), status: "ended" as const };
+    mocks.getCachedGameByScreenToken.mockResolvedValue(ended);
+    mocks.getBoard.mockResolvedValue({ top: topOf(10), scores: [], builtAt: 0 });
+
+    const res = await screenState("&schedule=1");
+
+    expect(res.json()).toMatchObject({
+      phase: "ended",
+      nextBoundaryAt: null,
+      game: { startsAt: ended.startsAt, schedule: ended.schedule },
+    });
+    expect(res.json().top).toHaveLength(5);
   });
 });
 

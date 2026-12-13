@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   countByOption: vi.fn(),
@@ -18,6 +18,10 @@ beforeEach(async () => {
   cache = await import("../src/reveal-cache.js");
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("getCachedCounts", () => {
   it("loads counts once and serves the cached array", async () => {
     const counts = [3, 5];
@@ -28,6 +32,23 @@ describe("getCachedCounts", () => {
 
     expect(mocks.countByOption).toHaveBeenCalledWith("question_1", 2);
     expect(mocks.countByOption).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts again once the counts are 2 s old, as answers are still being written after the close", async () => {
+    const now = vi.spyOn(Date, "now");
+    now.mockReturnValue(1_000_000);
+    mocks.countByOption
+      .mockResolvedValueOnce([3, 5])
+      .mockResolvedValueOnce([30, 50]);
+
+    await expect(cache.getCachedCounts("question_1", 2)).resolves.toEqual([3, 5]);
+    now.mockReturnValue(1_000_000 + 1_999);
+    await expect(cache.getCachedCounts("question_1", 2)).resolves.toEqual([3, 5]);
+    expect(mocks.countByOption).toHaveBeenCalledTimes(1);
+
+    now.mockReturnValue(1_000_000 + 2_000);
+    await expect(cache.getCachedCounts("question_1", 2)).resolves.toEqual([30, 50]);
+    expect(mocks.countByOption).toHaveBeenCalledTimes(2);
   });
 
   it("keeps separate caches per question", async () => {

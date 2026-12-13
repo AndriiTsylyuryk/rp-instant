@@ -3,6 +3,7 @@ import { LimeButton } from "../components/LandingButton.styles";
 import { PinEntry } from "../components/PinEntry";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteNav } from "../components/SiteNav";
+import { pad2 } from "../lib/format";
 import {
   Account,
   Checks,
@@ -89,7 +90,7 @@ export default function ForFans() {
           <Steps>
             {STEPS.map(([title, text], i) => (
               <Step key={title}>
-                <span aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+                <span aria-hidden>{pad2(i + 1)}</span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </Step>

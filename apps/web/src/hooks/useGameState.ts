@@ -37,14 +37,10 @@ function derive<S extends PublicState>(
   known: Known,
   now: number,
 ): S {
-  if (
-    now === 0 ||
-    typeof raw.phase === "string" ||
-    schedule === null ||
-    raw.game.startsAt === null
-  ) {
-    return raw;
-  }
+  if (now === 0) return raw;
+  // After the game the phase never changes, but the big screen still runs a timeline off the clock.
+  if (typeof raw.phase === "string") return { ...raw, serverNow: now };
+  if (schedule === null || raw.game.startsAt === null) return raw;
 
   const { phase, nextBoundaryAt } = localPhaseAt(
     raw.game.startsAt,
@@ -74,6 +70,8 @@ export function useGameState<S extends PublicState>(
   fetchState: (opts: { schedule: boolean }) => Promise<S>,
   deps: unknown[],
   delay: (state: S) => number | null = pollDelay,
+  /** A server time to re-render at besides the phase boundary (the big screen's steps). */
+  wakeAt?: (state: S, schedule: Schedule | null) => number | null,
 ): { state: S | null; error: unknown; schedule: Schedule | null } {
   const [clock] = useState(() => new ServerClock());
   const [now, setNow] = useState(0);
@@ -123,13 +121,17 @@ export function useGameState<S extends PublicState>(
     [raw, schedule, known, now],
   );
 
-  const boundary = state?.nextBoundaryAt ?? null;
+  // The next moment to redraw at: the phase changes, or the big screen's step does.
+  const wake = state && wakeAt ? wakeAt(state, schedule) : null;
+  const redrawAt = Math.min(state?.nextBoundaryAt ?? Infinity, wake ?? Infinity);
   useEffect(() => {
-    if (boundary === null) return;
-    const delay = Math.max(0, boundary - estimate());
-    const timer = setTimeout(() => setNow(estimate()), delay + 1);
+    if (redrawAt === Infinity) return;
+    const timer = setTimeout(
+      () => setNow(estimate()),
+      Math.max(0, redrawAt - estimate()) + 1,
+    );
     return () => clearTimeout(timer);
-  }, [boundary, now, estimate]);
+  }, [redrawAt, now, estimate]);
 
   const countdownAt =
     state &&

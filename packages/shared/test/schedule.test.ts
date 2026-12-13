@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { COUNTDOWN_MS, PAUSE_MS, QUESTION_TIME_S } from "../src/constants.js";
+import {
+  COUNTDOWN_MS,
+  PAUSE_MS,
+  QUESTION_TIME_S,
+  REVEAL_MS,
+  TOP_MS,
+} from "../src/constants.js";
 import { buildSchedule, getPhaseAt, hasCountdownStarted } from "../src/schedule.js";
 
 const QUESTION_MS = QUESTION_TIME_S * 1000;
@@ -14,6 +20,16 @@ describe("buildSchedule", () => {
     });
   });
 
+  it("pauses for the answer and the top 5, and only for the answer after the last question", () => {
+    expect(PAUSE_MS).toBe(REVEAL_MS + TOP_MS);
+
+    const schedule = buildSchedule([{ kind: "quiz" }, { kind: "quiz" }]);
+    const [first, last] = schedule.questions;
+
+    expect(first.pauseEndsAt - first.closesAt).toBe(PAUSE_MS);
+    expect(last.pauseEndsAt - last.closesAt).toBe(REVEAL_MS);
+  });
+
   it("schedules a single question with the expected boundaries", () => {
     const schedule = buildSchedule([{ kind: "quiz" }]);
 
@@ -25,10 +41,10 @@ describe("buildSchedule", () => {
         kind: "quiz",
         opensAt: 0, // the first question opens at the start, no gap
         closesAt: QUESTION_MS,
-        pauseEndsAt: QUESTION_MS + PAUSE_MS,
+        pauseEndsAt: QUESTION_MS + REVEAL_MS, // the last one: the winner follows the answer
       },
     ]);
-    expect(schedule.endsAt).toBe(QUESTION_MS + PAUSE_MS);
+    expect(schedule.endsAt).toBe(QUESTION_MS + REVEAL_MS);
   });
 
   it("chains questions back to back after each pause", () => {
@@ -49,9 +65,10 @@ describe("buildSchedule", () => {
     const step = QUESTION_MS + PAUSE_MS;
     for (const [i, question] of schedule.questions.entries()) {
       const opensAt = i * step;
+      const pause = i === 2 ? REVEAL_MS : PAUSE_MS;
       expect(question.opensAt).toBe(opensAt);
       expect(question.closesAt).toBe(opensAt + QUESTION_MS);
-      expect(question.pauseEndsAt).toBe(opensAt + QUESTION_MS + PAUSE_MS);
+      expect(question.pauseEndsAt).toBe(opensAt + QUESTION_MS + pause);
     }
 
     expect(schedule.questions[1].opensAt).toBe(

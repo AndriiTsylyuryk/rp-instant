@@ -1,4 +1,9 @@
-import { COUNTDOWN_MS, PAUSE_MS, QUESTION_TIME_S } from "./constants.js";
+import {
+  COUNTDOWN_MS,
+  PAUSE_MS,
+  QUESTION_TIME_S,
+  REVEAL_MS,
+} from "./constants.js";
 import { Phase, Schedule } from "./types.js";
 
 export function buildSchedule(
@@ -10,7 +15,9 @@ export function buildSchedule(
   for (const [index, question] of questions.entries()) {
     const opensAt = time;
     const closesAt = opensAt + QUESTION_TIME_S * 1000;
-    const pauseEndsAt = closesAt + PAUSE_MS;
+    // The winner follows the last answer, and its screen already has the top 5.
+    const last = index === questions.length - 1;
+    const pauseEndsAt = closesAt + (last ? REVEAL_MS : PAUSE_MS);
 
     items.push({
       index,

@@ -1,6 +1,6 @@
 import type { Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
-import { formatPoints } from "../lib/format";
+import { formatPoints, optionLetter } from "../lib/format";
 import { Leaderboard } from "./Leaderboard";
 import { GameBar, type Answered } from "./Question";
 import { Card, Root, Status } from "./Question.styles";
@@ -72,7 +72,7 @@ export function Reveal({ state, schedule, index, answered }: Props) {
           (option) =>
             option !== null && (
               <Answer key={option} correct={option === correct}>
-                <span>{String.fromCharCode(65 + option)}</span>
+                <span>{optionLetter(option)}</span>
                 {question.options[option]}
                 <span
                   role="img"

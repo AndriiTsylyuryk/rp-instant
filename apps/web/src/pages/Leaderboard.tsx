@@ -1,5 +1,5 @@
 import type { LeaderboardRow } from "@rp/shared";
-import { formatPoints } from "../lib/format";
+import { formatPoints, pad2 } from "../lib/format";
 import {
   Avatar,
   Board,
@@ -38,7 +38,7 @@ export function Leaderboard({ title, top, me, size, final }: Props) {
             data-me={row.nickname === me.nickname || undefined}
             data-leader={row.rank === 1 || undefined}
           >
-            <Place>{String(row.rank).padStart(2, "0")}</Place>
+            <Place>{pad2(row.rank)}</Place>
             <Avatar aria-hidden>{row.nickname[0]}</Avatar>
             <Name>
               {row.nickname}

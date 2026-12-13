@@ -346,6 +346,8 @@ export async function playRoutes(app: FastifyInstance) {
       homeTeam: game.homeTeam,
       opponent: game.opponent,
       stadium: game.stadium,
+      // An early end from the admin starts the winner then, not at the end of the schedule.
+      endedAt: game.endedAt,
       top: board.top.slice(0, 5),
       questionCount: game.schedule?.questionCount ?? 0,
     };

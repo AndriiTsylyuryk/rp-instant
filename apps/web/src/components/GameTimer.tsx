@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
+import { pad2 } from "../lib/format";
 
 type Props = {
   /** Server time when the countdown ends (state.nextBoundaryAt). */
@@ -29,7 +30,7 @@ function Clock({ seconds }: { seconds: number }) {
     <>
       {Math.floor(seconds / 60)}
       <span className="game-timer-colon">:</span>
-      {String(seconds % 60).padStart(2, "0")}
+      {pad2(seconds % 60)}
     </>
   );
 }

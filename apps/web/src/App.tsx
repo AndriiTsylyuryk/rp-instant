@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { RequireRole } from "./auth/RequireRole";
 import { PlayerLayout } from "./layouts/PlayerLayout";
 import { ScreenLayout } from "./layouts/ScreenLayout";
@@ -27,9 +27,19 @@ const Me = lazy(() => import("./pages/Me"));
 const MyGames = lazy(() => import("./pages/MyGames"));
 const Settings = lazy(() => import("./pages/Settings"));
 
+/** React Router keeps the scroll position on navigation; a new page starts at the top. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <Suspense fallback={<div className="page center">Loading…</div>}>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/fans" element={<ForFans />} />

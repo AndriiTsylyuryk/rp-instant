@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { ServerClock, buildSchedule, localPhaseAt } from "@rp/shared";
+import {
+  PAUSE_MS,
+  QUESTION_TIME_S,
+  REVEAL_MS,
+  ServerClock,
+  buildSchedule,
+  localPhaseAt,
+} from "@rp/shared";
 
 const schedule = buildSchedule([{ kind: "quiz" }, { kind: "quiz" }]);
 const START = 1_000_000;
+const QUESTION_MS = QUESTION_TIME_S * 1000;
 
 describe("localPhaseAt", () => {
   it("is lobby before the start", () => {
@@ -17,14 +25,18 @@ describe("localPhaseAt", () => {
 
     expect(at(0)).toEqual({
       phase: { type: "question", index: 0 },
-      nextBoundaryAt: START + 10_000,
+      nextBoundaryAt: START + QUESTION_MS,
     });
-    expect(at(11_000)).toEqual({
+    expect(at(QUESTION_MS + 1_000)).toEqual({
       phase: { type: "pause", index: 0 },
-      nextBoundaryAt: START + 18_000,
+      nextBoundaryAt: START + QUESTION_MS + PAUSE_MS,
     });
-    expect(at(18_000).phase).toEqual({ type: "question", index: 1 });
-    expect(at(41_000)).toEqual({
+    expect(at(QUESTION_MS + PAUSE_MS).phase).toEqual({ type: "question", index: 1 });
+
+    // The pause after the last question is the answer only: the winner follows.
+    const end = 2 * QUESTION_MS + PAUSE_MS + REVEAL_MS;
+    expect(at(end - 1).phase).toEqual({ type: "pause", index: 1 });
+    expect(at(end)).toEqual({
       phase: { type: "final" },
       nextBoundaryAt: null,
     });

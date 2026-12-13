@@ -7,6 +7,7 @@ import {
   LOBBY_LAST_MS,
   LOBBY_NEAR_MS,
   MIN_DELAY_MS,
+  PAUSE_POLL_MS,
   PREFETCH_JITTER_MS,
   PREFETCH_MS,
 } from "./constants.js";
@@ -88,6 +89,20 @@ export function nextPollDelay(
       return nextBoundaryDelay(state, now, random);
     }
   }
+}
+
+/**
+ * `nextPollDelay` for the big screen: while a pause lasts it asks again every PAUSE_POLL_MS,
+ * so the answer counts and the top 5 settle on screen. One screen per game, so this is cheap.
+ */
+export function screenPollDelay(
+  state: ScheduleView,
+  now: number,
+  random: Random = Math.random,
+): number | null {
+  const delay = nextPollDelay(state, now, random);
+  const pause = typeof state.phase !== "string" && state.phase.type === "pause";
+  return pause && delay !== null ? Math.min(delay, PAUSE_POLL_MS) : delay;
 }
 
 function floor(delay: number): number {

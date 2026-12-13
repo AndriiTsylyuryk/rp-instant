@@ -5,7 +5,7 @@ import { submitAnswer } from "../api/game";
 import type { PlayStateResponse } from "../api/game";
 import { GameTimer } from "../components/GameTimer";
 import { describeAnswerError } from "../lib/errorMessages";
-import { formatPoints } from "../lib/format";
+import { formatPoints, optionLetter } from "../lib/format";
 import {
   Bar,
   Card,
@@ -96,7 +96,6 @@ export function Question({ state, schedule, index, onAnswered }: Props) {
     }
   }
 
-  const letter = (i: number) => String.fromCharCode(65 + i);
 
   return (
     <Root>
@@ -134,7 +133,7 @@ export function Question({ state, schedule, index, onAnswered }: Props) {
             >
               {text}
               <small>
-                {letter(i)}
+                {optionLetter(i)}
                 {picked === i && " · your pick"}
               </small>
             </Tile>
@@ -149,7 +148,7 @@ export function Question({ state, schedule, index, onAnswered }: Props) {
               aria-pressed={picked === i}
               onClick={() => void pick(i)}
             >
-              <span>{letter(i)}</span>
+              <span>{optionLetter(i)}</span>
               <span>{text}</span>
             </Row>
           ))}

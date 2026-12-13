@@ -36,6 +36,7 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     status: "lobby",
     locale: "et",
     starts_at: "2026-01-01T12:00:00.000Z",
+    ended_at: "",
     schedule: null,
     joining_locked: false,
     lobby_minutes: 5,
@@ -79,11 +80,22 @@ describe("getGameByCode", () => {
       status: "lobby",
       locale: "et",
       startsAt: Date.parse("2026-01-01T12:00:00.000Z"),
+      endedAt: null,
       schedule: null,
       joiningLocked: false,
       lobbyMinutes: 5,
       sponsor: null,
     });
+  });
+
+  it("maps the time the game was ended, empty while it runs", async () => {
+    getFirstListItem.mockResolvedValue(
+      makeRow({ status: "ended", ended_at: "2026-01-01T12:30:00.000Z" }),
+    );
+
+    expect((await getGameByCode("ab12"))?.endedAt).toBe(
+      Date.parse("2026-01-01T12:30:00.000Z"),
+    );
   });
 
   it("returns null when no matching game exists", async () => {
