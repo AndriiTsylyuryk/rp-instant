@@ -424,9 +424,10 @@ function QuestionsStep({
 
   const emptySlots = Math.max(0, DEFAULT_QUESTIONS - questions.length);
   // How long the quiz itself runs (the countdown before it is not counted).
-  const minutes = questions.length
-    ? Math.max(1, Math.round(buildSchedule(questions.map(() => ({ kind: "quiz" as const }))).endsAt / 60_000))
-    : 0;
+  const seconds = Math.round(
+    buildSchedule(questions.map(() => ({ kind: "quiz" as const }))).endsAt / 1000,
+  );
+  const duration = seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
   const full = questions.length >= MAX_QUESTIONS;
 
   function replaceAt(index: number, question: QuestionDraft) {
@@ -529,7 +530,7 @@ function QuestionsStep({
           <PanelHead>
             <h2>
               {questions.length} {questions.length === 1 ? "question" : "questions"}
-              {minutes > 0 && <span> · about {minutes} min</span>}
+              {seconds > 0 && <span> · about {duration}</span>}
             </h2>
             {draftState && (
               <p role="status">
