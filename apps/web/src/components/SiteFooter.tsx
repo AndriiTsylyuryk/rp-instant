@@ -20,7 +20,7 @@ export function SiteFooter() {
         <FooterTop>
           <div>
             <Logo to="/" aria-label="RP Instant">
-              <img src={logo} alt="" width={118} height={28} />
+              <img src={logo} alt="" width={119} height={28} />
             </Logo>
             <p>The game-day quiz for sports fans and clubs.</p>
           </div>

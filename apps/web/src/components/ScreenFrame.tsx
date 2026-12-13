@@ -1,0 +1,37 @@
+import { useEffect, useState, type ReactNode } from "react";
+import logo from "../assets/logo.svg";
+import { Canvas, Label, Stage, Top } from "../pages/Screen.styles";
+
+const W = 1280;
+const H = 720;
+
+const fit = () => Math.min(window.innerWidth / W, window.innerHeight / H);
+
+/** The big-screen canvas: a fixed 1280×720 design scaled to any landscape display. */
+export function ScreenFrame({
+  meta,
+  children,
+}: {
+  /** Mono label in the top right corner (players, answers). */
+  meta?: ReactNode;
+  children: ReactNode;
+}) {
+  const [scale, setScale] = useState(fit);
+  useEffect(() => {
+    const onResize = () => setScale(fit());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  return (
+    <Stage>
+      <Canvas style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <Top>
+          <img src={logo} alt="RoundPicks" width={144} height={34} />
+          {meta && <Label>{meta}</Label>}
+        </Top>
+        {children}
+      </Canvas>
+    </Stage>
+  );
+}

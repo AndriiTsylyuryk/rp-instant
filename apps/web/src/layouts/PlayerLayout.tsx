@@ -30,7 +30,7 @@ export function PlayerLayout() {
       <Header>
         <HeaderRow>
           <Link to="/">
-            <img src={logo} alt="RP Instant" width={118} height={28} />
+            <img src={logo} alt="RP Instant" width={119} height={28} />
           </Link>
           {showNav && viewer.kind === "fan" && (
             <AccountMenu nickname={viewer.fan.nickname} />
