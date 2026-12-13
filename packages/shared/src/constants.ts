@@ -12,6 +12,8 @@ export const PAUSE_MS = REVEAL_MS + TOP_MS;
 export const WINNER_MS = 60_000;
 export const KEEP_POINTS_MS = 30_000;
 export const QUESTION_TIME_S = 10;
+/** The big screen asks again this often during a pause: the answer counts keep growing for seconds after the close. */
+export const PAUSE_POLL_MS = 2000;
 
 export const PREFETCH_MS = 4000;
 

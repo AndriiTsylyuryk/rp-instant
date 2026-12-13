@@ -13,7 +13,7 @@ import {
 import { getAnalytics, getGameQuestions } from "../../api/admin";
 import type { Analytics, AnalyticsGame, QuestionStat } from "../../api/admin";
 import { describeAdminError } from "../../lib/adminErrors";
-import { formatDay } from "../../lib/format";
+import { formatDay, pad2 } from "../../lib/format";
 
 const DAY = 24 * 60 * 60 * 1000;
 const PRESETS = [
@@ -89,7 +89,7 @@ function QuestionsTab({ games }: { games: AnalyticsGame[] }) {
       )}
       {questions.map((q) => (
         <div key={q.position} style={{ display: "grid", gridTemplateColumns: "2rem 1fr 200px 3rem", gap: 12, alignItems: "center", margin: "8px 0" }}>
-          <span>{String(q.position).padStart(2, "0")}</span>
+          <span>{pad2(q.position)}</span>
           <span>{q.text}</span>
           <LinearProgress variant="determinate" value={percent(q)} />
           <span>{percent(q)}%</span>

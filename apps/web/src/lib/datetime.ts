@@ -1,13 +1,13 @@
-const FIVE_MINUTES = 5 * 60 * 1000;
+import { pad2 } from "./format";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const FIVE_MINUTES = 5 * 60 * 1000;
 
 /** Epoch (ms) to a value for <input type="datetime-local"> (local time). */
 export function toLocalInput(ms: number): string {
   const d = new Date(ms);
   return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
-    `T${pad(d.getHours())}:${pad(d.getMinutes())}`
+    `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` +
+    `T${pad2(d.getHours())}:${pad2(d.getMinutes())}`
   );
 }
 

@@ -6,6 +6,10 @@ const PANEL = "#193236";
 const PANEL_BORDER = "#364b4f";
 const ROW = "#172f34";
 
+// The rows of the top 5 and of the winner's podium share the leader's colours and the rank.
+const LEADER = { backgroundColor: "#1f3b2b", borderColor: "#3d5c32", color: colors.lime };
+const RANK = { fontFamily: fonts.mono, fontWeight: 400, color: colors.mutedOnDark };
+
 export const Stage = styled("div")({
   position: "fixed",
   inset: 0,
@@ -205,6 +209,24 @@ export const Answers = styled("ol")({
     fontSize: 28,
     fontWeight: 700,
   },
+  // After the question closes each option is filled up to its share of the votes (--share).
+  "&[data-reveal] li": {
+    background: `linear-gradient(90deg, rgba(255,255,255,0.07) var(--share), transparent var(--share)), ${PANEL}`,
+    opacity: 0.4,
+  },
+  "&[data-reveal] li > span": {
+    marginLeft: "auto",
+    fontFamily: fonts.heading,
+    fontSize: 28,
+    fontWeight: 800,
+  },
+  "&[data-reveal] li[data-correct]": {
+    opacity: 1,
+    borderColor: colors.lime,
+    background: "linear-gradient(90deg, #41603a var(--share), #243d2b var(--share))",
+  },
+  "&[data-reveal] li[data-correct]::before": { backgroundColor: colors.lime, color: colors.ink },
+  "&[data-reveal] li[data-correct] > span": { color: colors.lime },
 });
 
 // ───── top 5 ─────
@@ -235,17 +257,8 @@ export const Rows = styled("ol")({
     fontSize: 32,
     fontWeight: 600,
   },
-  "& li:first-of-type": {
-    backgroundColor: "#1f3b2b",
-    borderColor: "#3d5c32",
-    color: colors.lime,
-  },
-  "& li > span:first-of-type": {
-    fontFamily: fonts.mono,
-    fontSize: 22,
-    fontWeight: 400,
-    color: colors.mutedOnDark,
-  },
+  "& li:first-of-type": LEADER,
+  "& li > span:first-of-type": { ...RANK, fontSize: 22 },
   "& li > span:last-of-type": {
     marginLeft: "auto",
     fontFamily: fonts.heading,
@@ -299,27 +312,6 @@ export const Check = styled("div")({
   fontSize: 72,
 });
 
-/** Each option is filled up to its share of the votes (--share). */
-export const RevealAnswers = styled(Answers)({
-  "& li": {
-    background: "linear-gradient(90deg, rgba(255,255,255,0.07) var(--share), transparent var(--share)), #193236",
-    opacity: 0.4,
-  },
-  "& li > span": {
-    marginLeft: "auto",
-    fontFamily: fonts.heading,
-    fontSize: 28,
-    fontWeight: 800,
-  },
-  "& li[data-correct]": {
-    opacity: 1,
-    borderColor: colors.lime,
-    background: "linear-gradient(90deg, #41603a var(--share), #243d2b var(--share))",
-  },
-  "& li[data-correct]::before": { backgroundColor: colors.lime, color: colors.ink },
-  "& li[data-correct] > span": { color: colors.lime },
-});
-
 // ───── winner ─────
 
 export const WinnerBody = styled(Body)({
@@ -340,6 +332,8 @@ export const WinnerBody = styled(Body)({
     overflowWrap: "anywhere",
     textAlign: "center",
   },
+  // Even two lines of this fit above the podium; two lines of the full size do not.
+  "& h2[data-long]": { fontSize: 72 },
   "& > p:last-of-type": { marginTop: 48, fontSize: 32, color: colors.softOnDark, letterSpacing: 0, textTransform: "none", fontFamily: fonts.body },
 });
 
@@ -364,8 +358,8 @@ export const Podium = styled("ol")({
     fontSize: 18,
     fontWeight: 500,
   },
-  "& li:first-of-type": { backgroundColor: "#1f3b2b", borderColor: "#3d5c32", color: colors.lime },
-  "& li > span:first-of-type": { fontFamily: fonts.mono, fontSize: 14, color: colors.mutedOnDark },
+  "& li:first-of-type": LEADER,
+  "& li > span:first-of-type": { ...RANK, fontSize: 14 },
   "& li > span:nth-of-type(2)": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   "& li > span:last-of-type": { fontWeight: 800, color: colors.white },
 });

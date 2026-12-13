@@ -128,6 +128,67 @@ describe("screenStepAt", () => {
   });
 });
 
+describe("screenStepAt after an early end", () => {
+  // The manager ends the game 33 s in: question 2 is open (it opens at 28 s).
+  const endedAt = STARTS_AT + 33_000;
+  const at = (elapsed: number, ended: number | null = endedAt) =>
+    screenStepAt(schedule, STARTS_AT, STARTS_AT + elapsed, ended);
+
+  it("crowns the winner from the moment the game was ended, then runs the usual timeline", () => {
+    expect(at(33_000)?.step).toEqual({ type: "winner" });
+    expect(at(33_000 + WINNER_MS - 1)?.step).toEqual({ type: "winner" });
+    expect(at(33_000 + WINNER_MS)?.step).toEqual({ type: "keep-points" });
+    expect(at(33_000 + WINNER_MS + KEEP_POINTS_MS)?.step).toEqual({ type: "ad" });
+    expect(at(33_000)?.endsAt).toBe(endedAt + WINNER_MS);
+  });
+
+  it("shows the winner, not the old schedule's answer or top 5, once it is ended", () => {
+    // Ended 25 s in (the top 5 of question 1); the screen only hears of it at 38 s,
+    // when the schedule alone would show the answer of question 2.
+    const early = STARTS_AT + 25_000;
+
+    expect(at(38_000, early)?.step).toEqual({ type: "winner" });
+    expect(at(38_000, null)?.step).toEqual({ type: "reveal", index: 1 });
+  });
+
+  it("does not see the game still running on a clock that is a little behind", () => {
+    expect(at(33_000 - 80)?.step).toEqual({ type: "winner" });
+  });
+
+  it("keeps the end of the schedule when the end was recorded after it", () => {
+    // endGame runs on the first request after the schedule ends, so ended_at trails it.
+    const late = STARTS_AT + schedule.endsAt + 400;
+
+    expect(at(schedule.endsAt, late)?.step).toEqual({ type: "winner" });
+    expect(at(schedule.endsAt, late)?.endsAt).toBe(STARTS_AT + schedule.endsAt + WINNER_MS);
+    // A screen opened an hour after the end whose first request recorded it: straight to the ad.
+    const opened = STARTS_AT + schedule.endsAt + 3600_000;
+    expect(screenStepAt(schedule, STARTS_AT, opened, opened)?.step).toEqual({ type: "ad" });
+  });
+
+  it("shows no winner for a game ended before it started", () => {
+    expect(at(0, STARTS_AT - 5_000)).toBeNull();
+    expect(at(60_000, STARTS_AT - 5_000)).toBeNull();
+    expect(at(60_000, STARTS_AT)).toBeNull();
+  });
+
+  it("changes step exactly at the end time it announces", () => {
+    for (let elapsed = 0; elapsed < 33_000 + 200_000; elapsed += 50) {
+      const now = STARTS_AT + elapsed;
+      const current = screenStepAt(schedule, STARTS_AT, now, endedAt);
+      if (current === null || current.endsAt === null) continue;
+
+      expect(current.endsAt, `at ${elapsed}`).toBeGreaterThan(now);
+      expect(screenStepAt(schedule, STARTS_AT, current.endsAt - 1, endedAt)?.step).toEqual(
+        current.step,
+      );
+      expect(screenStepAt(schedule, STARTS_AT, current.endsAt, endedAt)?.step).not.toEqual(
+        current.step,
+      );
+    }
+  });
+});
+
 describe("answerShares", () => {
   it("is all zeros when nobody answered", () => {
     expect(answerShares([0, 0, 0, 0])).toEqual([0, 0, 0, 0]);

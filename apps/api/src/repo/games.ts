@@ -13,6 +13,7 @@ type GameRow = {
   status: "draft" | "lobby" | "live" | "ended" | "cancelled";
   locale: "et" | "en";
   starts_at: string;
+  ended_at: string | null;
   schedule: Schedule | null;
   joining_locked: boolean;
   lobby_minutes: number | null;
@@ -31,6 +32,8 @@ export type Game = {
   status: GameRow["status"];
   locale: GameRow["locale"];
   startsAt: number | null;
+  /** When the game was ended (by the schedule, or early by the manager); null while it runs. */
+  endedAt: number | null;
   schedule: Schedule | null;
   joiningLocked: boolean;
   lobbyMinutes: number | null;
@@ -52,6 +55,7 @@ function toGame(row: GameRow): Game {
     status: row.status,
     locale: row.locale,
     startsAt: row.starts_at ? new Date(row.starts_at).getTime() : null,
+    endedAt: row.ended_at ? new Date(row.ended_at).getTime() : null,
     schedule: row.schedule,
     joiningLocked: row.joining_locked,
     lobbyMinutes: row.lobby_minutes || null,

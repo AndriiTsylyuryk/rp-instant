@@ -111,6 +111,7 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     status: "lobby",
     locale: "et",
     startsAt: null,
+    endedAt: null,
     schedule: null,
     joiningLocked: false,
     lobbyMinutes: 5,
@@ -518,6 +519,24 @@ describe("GET /api/screen/state", () => {
 
     expect(res.json()).toMatchObject({ phase: { type: "final" }, nextBoundaryAt: null });
     expect(res.json().top).toEqual(topOf(5));
+  });
+
+  it("tells the screen when the game was ended, so an early end crowns the winner then", async () => {
+    useTime(BASE);
+    const running = liveGame(2_000);
+    mocks.getCachedGameByScreenToken.mockResolvedValueOnce(running);
+    expect((await screenState()).json().endedAt).toBeNull();
+
+    // The manager ends the game half a minute into the schedule's length.
+    const endedAt = BASE - 30_000;
+    mocks.getCachedGameByScreenToken.mockResolvedValueOnce({
+      ...liveGame(60_000),
+      status: "ended" as const,
+      endedAt,
+    });
+    const res = await screenState();
+
+    expect(res.json()).toMatchObject({ phase: "ended", endedAt });
   });
 
   it("keeps serving the end of the game, with the schedule its timeline runs on", async () => {

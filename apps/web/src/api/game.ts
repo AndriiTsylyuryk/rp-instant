@@ -62,6 +62,8 @@ export type ScreenState = PublicState & {
   homeTeam: string;
   opponent: string;
   stadium: string;
+  /** When the game was ended, early or by the schedule; null while it runs. */
+  endedAt: number | null;
   top: LeaderboardRow[];
   questionCount: number;
 };

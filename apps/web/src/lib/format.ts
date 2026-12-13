@@ -24,3 +24,9 @@ export function ordinal(n: number | null): string {
 export function formatPoints(n: number): string {
   return n.toLocaleString("en-US").replaceAll(",", " ");
 }
+
+/** 0 -> "A". */
+export const optionLetter = (i: number): string => String.fromCharCode(65 + i);
+
+/** 3 -> "03". */
+export const pad2 = (n: number): string => String(n).padStart(2, "0");

@@ -1,7 +1,8 @@
-import type { CSSProperties } from "react";
 import { answerShares, type LeaderboardRow, type ScreenStep } from "@rp/shared";
 import type { ScreenState } from "../api/game";
+import { RankRows } from "../components/RankRows";
 import { ScreenFrame } from "../components/ScreenFrame";
+import { ScreenQuestion } from "../components/ScreenQuestion";
 import { SITE_DOMAIN } from "../lib/contact";
 import { formatPoints } from "../lib/format";
 import {
@@ -10,44 +11,30 @@ import {
   Headline,
   Label,
   Podium,
-  QuestionBody,
-  QuestionHead,
-  RevealAnswers,
   WinnerBody,
 } from "./Screen.styles";
 
-/** After a question closes: the right answer and how the players split (null until counted). */
-export function ScreenReveal({ state }: { state: ScreenState }) {
+/** Winner nicknames longer than this get a smaller font: 20 mixed-case letters wrap at the full size. */
+const LONG_NICKNAME = 12;
+
+/**
+ * After a question closes: the right answer and how the players split (null until counted).
+ * The index comes from the phase, which the clock moves on before the server's `reveal` arrives.
+ */
+export function ScreenReveal({ state, index }: { state: ScreenState; index: number }) {
   const { question, reveal } = state;
   const shares = reveal?.counts ? answerShares(reveal.counts) : null;
   const total = reveal?.counts?.reduce((sum, n) => sum + n, 0);
 
   return (
     <ScreenFrame meta={total ? `${total} answers in` : undefined}>
-      <QuestionBody>
-        <QuestionHead>
-          <div>
-            <Label>
-              Question {(reveal?.index ?? 0) + 1} of {state.questionCount}
-            </Label>
-            <Headline>{question?.text}</Headline>
-          </div>
-          <Check>✓</Check>
-        </QuestionHead>
-        <RevealAnswers>
-          {question?.options.map((option, i) => (
-            <li
-              key={i}
-              data-key={String.fromCharCode(65 + i)}
-              data-correct={reveal?.correctOption === i ? "" : undefined}
-              style={{ "--share": `${shares?.[i] ?? 0}%` } as CSSProperties}
-            >
-              {option}
-              {shares && <span>{shares[i]}%</span>}
-            </li>
-          ))}
-        </RevealAnswers>
-      </QuestionBody>
+      <ScreenQuestion
+        index={index}
+        count={state.questionCount}
+        question={question}
+        aside={<Check>✓</Check>}
+        reveal={{ correctOption: reveal?.correctOption, shares }}
+      />
     </ScreenFrame>
   );
 }
@@ -71,17 +58,11 @@ export function ScreenGameOver({
         <WinnerBody>
           <Label>Quiz winner</Label>
           <Headline>Winner</Headline>
-          <h2>{top[0].nickname}</h2>
+          <h2 data-long={top[0].nickname.length > LONG_NICKNAME || undefined}>
+            {top[0].nickname}
+          </h2>
           <p>{formatPoints(top[0].score)} points</p>
-          <Podium>
-            {top.map((row) => (
-              <li key={row.rank}>
-                <span>{String(row.rank).padStart(2, "0")}</span>
-                <span>{row.nickname}</span>
-                <span>{formatPoints(row.score)}</span>
-              </li>
-            ))}
-          </Podium>
+          <RankRows rows={top} List={Podium} />
         </WinnerBody>
       </ScreenFrame>
     );

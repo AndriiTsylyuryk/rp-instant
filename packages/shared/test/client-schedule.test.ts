@@ -4,10 +4,15 @@ import {
   LOBBY_FAR_MS,
   LOBBY_LAST_MS,
   PAUSE_MS,
+  PAUSE_POLL_MS,
   PREFETCH_MS,
   QUESTION_TIME_S,
 } from "../src/constants.js";
-import { nextPollDelay, type ScheduleView } from "../src/client-schedule.js";
+import {
+  nextPollDelay,
+  screenPollDelay,
+  type ScheduleView,
+} from "../src/client-schedule.js";
 
 const STARTS_AT = 1_000_000;
 const CLOSE_AT = STARTS_AT + QUESTION_TIME_S * 1000;
@@ -121,6 +126,46 @@ describe("nextPollDelay", () => {
         STARTS_AT + 60_000,
         randomZero,
       ),
+    ).toBeNull();
+  });
+});
+
+describe("screenPollDelay", () => {
+  const pause = (overrides: Partial<ScheduleView> = {}) =>
+    state({
+      phase: { type: "pause", index: 0 },
+      nextBoundaryAt: PAUSE_ENDS_AT,
+      reveal: { counts: [20, 50, 20, 10] },
+      ...overrides,
+    });
+  const threeSecondsIn = CLOSE_AT + 3_000;
+
+  it("asks again every 2 s while a pause lasts, so the answer counts settle on the screen", () => {
+    // nextPollDelay alone waits for the end of the pause.
+    expect(nextPollDelay(pause(), threeSecondsIn, randomZero)).toBe(
+      PAUSE_ENDS_AT - threeSecondsIn,
+    );
+    expect(screenPollDelay(pause(), threeSecondsIn, randomZero)).toBe(PAUSE_POLL_MS);
+  });
+
+  it("still retries fast while the counts are pending", () => {
+    expect(
+      screenPollDelay(pause({ reveal: { counts: null } }), threeSecondsIn, randomZero),
+    ).toBe(COUNTS_RETRY_MS);
+  });
+
+  it("polls at the end of the pause when that is sooner than 2 s", () => {
+    expect(screenPollDelay(pause(), PAUSE_ENDS_AT - 1_000, randomZero)).toBe(1_000);
+  });
+
+  it("leaves the other phases to nextPollDelay", () => {
+    const question = state();
+    const at = STARTS_AT + 6_000;
+    expect(screenPollDelay(question, at, randomZero)).toBe(
+      nextPollDelay(question, at, randomZero),
+    );
+    expect(
+      screenPollDelay(state({ phase: { type: "final" }, nextBoundaryAt: null }), at, randomZero),
     ).toBeNull();
   });
 });

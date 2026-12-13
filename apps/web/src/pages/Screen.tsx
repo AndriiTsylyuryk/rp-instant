@@ -2,19 +2,19 @@ import { useParams } from "react-router-dom";
 import { fetchScreenState } from "../api/game";
 import type { ScreenState } from "../api/game";
 import { GameTimer } from "../components/GameTimer";
+import { RankRows } from "../components/RankRows";
 import { ScreenFrame } from "../components/ScreenFrame";
+import { ScreenQuestion } from "../components/ScreenQuestion";
 import { useGameState } from "../hooks/useGameState";
-import { screenWake, useScreenStep } from "../hooks/useScreenStep";
-import { formatPoints } from "../lib/format";
+import { screenStepOf, screenWake } from "../lib/screenTimeline";
 import {
   COUNTDOWN_MS,
   QUESTION_TIME_S,
-  nextPollDelay,
+  screenPollDelay,
 } from "@rp/shared";
 import { ScreenGameOver, ScreenReveal } from "./ScreenSteps";
 
 import {
-  Answers,
   Headline,
   Intro,
   Join,
@@ -23,8 +23,6 @@ import {
   LobbyInfo,
   Pin,
   QrCard,
-  QuestionBody,
-  QuestionHead,
   Rows,
   Stadium,
   StartsIn,
@@ -39,19 +37,19 @@ const screenRandom = () => Math.random() * 0.12;
 
 function screenDelay(state: ScreenState): number | null {
   if (state.phase === "ended") return null;
-  return nextPollDelay(state, state.serverNow, screenRandom);
+  return screenPollDelay(state, state.serverNow, screenRandom);
 }
 
 export default function Screen() {
   // The screen opens with an unguessable token, not the join code.
   const { token = "" } = useParams();
-  const { state, error, schedule, pollNow } = useGameState(
+  const { state, error, schedule } = useGameState(
     (opts) => fetchScreenState(token, opts),
     [token],
     screenDelay,
     screenWake,
   );
-  const step = useScreenStep(state, schedule, pollNow);
+  const step = state ? screenStepOf(state, schedule) : null;
 
   if (error && !state)
     return (
@@ -136,15 +134,12 @@ export default function Screen() {
     case "question":
       return (
         <ScreenFrame>
-          <QuestionBody>
-            <QuestionHead>
-              <div>
-                <Label>
-                  Question {phase.index + 1} of {state.questionCount}
-                </Label>
-                <Headline>{state.question?.text}</Headline>
-              </div>
-              {state.nextBoundaryAt !== null && (
+          <ScreenQuestion
+            index={phase.index}
+            count={state.questionCount}
+            question={state.question}
+            aside={
+              state.nextBoundaryAt !== null && (
                 <GameTimer
                   key={`q:${phase.index}`}
                   targetAt={state.nextBoundaryAt}
@@ -155,21 +150,14 @@ export default function Screen() {
                   color={LIME}
                   urgency
                 />
-              )}
-            </QuestionHead>
-            <Answers>
-              {state.question?.options.map((option, i) => (
-                <li key={i} data-key={String.fromCharCode(65 + i)}>
-                  {option}
-                </li>
-              ))}
-            </Answers>
-          </QuestionBody>
+              )
+            }
+          />
         </ScreenFrame>
       );
     case "pause":
       // The first 10 s of a pause show the right answer, the rest the top 5.
-      if (step?.type === "reveal") return <ScreenReveal state={state} />;
+      if (step?.type === "reveal") return <ScreenReveal state={state} index={phase.index} />;
       return (
         <ScreenFrame meta={`${state.players} playing`}>
           <TopBody>
@@ -177,15 +165,7 @@ export default function Screen() {
               After question {phase.index + 1} of {state.questionCount}
             </Label>
             <Headline>Current top 5</Headline>
-            <Rows>
-              {state.top.map((row) => (
-                <li key={row.rank}>
-                  <span>{String(row.rank).padStart(2, "0")}</span>
-                  <span>{row.nickname}</span>
-                  <span>{formatPoints(row.score)}</span>
-                </li>
-              ))}
-            </Rows>
+            <RankRows rows={state.top} List={Rows} />
           </TopBody>
         </ScreenFrame>
       );

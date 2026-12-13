@@ -72,12 +72,7 @@ export function useGameState<S extends PublicState>(
   delay: (state: S) => number | null = pollDelay,
   /** A server time to re-render at besides the phase boundary (the big screen's steps). */
   wakeAt?: (state: S, schedule: Schedule | null) => number | null,
-): {
-  state: S | null;
-  error: unknown;
-  schedule: Schedule | null;
-  pollNow: () => void;
-} {
+): { state: S | null; error: unknown; schedule: Schedule | null } {
   const [clock] = useState(() => new ServerClock());
   const [now, setNow] = useState(0);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
@@ -126,23 +121,17 @@ export function useGameState<S extends PublicState>(
     [raw, schedule, known, now],
   );
 
-  const boundary = state?.nextBoundaryAt ?? null;
-  useEffect(() => {
-    if (boundary === null) return;
-    const delay = Math.max(0, boundary - estimate());
-    const timer = setTimeout(() => setNow(estimate()), delay + 1);
-    return () => clearTimeout(timer);
-  }, [boundary, now, estimate]);
-
+  // The next moment to redraw at: the phase changes, or the big screen's step does.
   const wake = state && wakeAt ? wakeAt(state, schedule) : null;
+  const redrawAt = Math.min(state?.nextBoundaryAt ?? Infinity, wake ?? Infinity);
   useEffect(() => {
-    if (wake === null) return;
+    if (redrawAt === Infinity) return;
     const timer = setTimeout(
       () => setNow(estimate()),
-      Math.max(0, wake - estimate()) + 1,
+      Math.max(0, redrawAt - estimate()) + 1,
     );
     return () => clearTimeout(timer);
-  }, [wake, now, estimate]);
+  }, [redrawAt, now, estimate]);
 
   const countdownAt =
     state &&
@@ -172,5 +161,5 @@ export function useGameState<S extends PublicState>(
     return () => clearTimeout(timer);
   }, [missing, pollNow]);
 
-  return { state, error, schedule, pollNow };
+  return { state, error, schedule };
 }

@@ -14,16 +14,26 @@ export type ScreenStep =
  * time. Null while the lobby or a question is on. The steps have no phase of their own,
  * so the server never announces them: the screen works them out from the schedule, the
  * same way it works out the phase.
+ *
+ * `endedAt` is when the game was ended, if it was: the manager can end it early, and then
+ * the winner starts at that moment, not at the end of the schedule.
  */
 export function screenStepAt(
   schedule: Schedule,
   startsAt: number,
   now: number,
+  endedAt: number | null = null,
 ): { step: ScreenStep; endsAt: number | null } | null {
-  const elapsed = now - startsAt;
+  // Ended in the lobby: nothing was played, so there is no winner.
+  if (endedAt !== null && endedAt <= startsAt) return null;
+
+  const endsAt =
+    endedAt === null ? schedule.endsAt : Math.min(schedule.endsAt, endedAt - startsAt);
+  // The server reports an end only once it has happened, so a client clock that is a
+  // little behind must not see the game still running.
+  const elapsed = Math.max(now, endedAt ?? now) - startsAt;
   if (elapsed < 0) return null;
 
-  const { endsAt } = schedule;
   if (elapsed >= endsAt) {
     const winnerEndsAt = endsAt + WINNER_MS;
     const askEndsAt = winnerEndsAt + KEEP_POINTS_MS;
