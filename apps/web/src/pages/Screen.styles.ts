@@ -281,3 +281,111 @@ export const Intro = styled(Body)({
   "& p:not(:first-of-type)": { fontSize: 40, fontWeight: 500, lineHeight: 1.25, color: "#ccd9d9" },
   "& p:last-of-type": { marginTop: -20 }, // the two lines read as one paragraph
 });
+
+// ───── right answer ─────
+
+const TEAL = "#5fe3c0";
+
+/** Replaces the timer ring once the question is closed. */
+export const Check = styled("div")({
+  display: "grid",
+  placeItems: "center",
+  flexShrink: 0,
+  width: 140,
+  height: 140,
+  border: `4px solid ${TEAL}`,
+  borderRadius: "50%",
+  color: TEAL,
+  fontSize: 72,
+});
+
+/** Each option is filled up to its share of the votes (--share). */
+export const RevealAnswers = styled(Answers)({
+  "& li": {
+    background: "linear-gradient(90deg, rgba(255,255,255,0.07) var(--share), transparent var(--share)), #193236",
+    opacity: 0.4,
+  },
+  "& li > span": {
+    marginLeft: "auto",
+    fontFamily: fonts.heading,
+    fontSize: 28,
+    fontWeight: 800,
+  },
+  "& li[data-correct]": {
+    opacity: 1,
+    borderColor: colors.lime,
+    background: "linear-gradient(90deg, #41603a var(--share), #243d2b var(--share))",
+  },
+  "& li[data-correct]::before": { backgroundColor: colors.lime, color: colors.ink },
+  "& li[data-correct] > span": { color: colors.lime },
+});
+
+// ───── winner ─────
+
+export const WinnerBody = styled(Body)({
+  top: 150,
+  height: 526,
+  alignItems: "center",
+  "& > p:first-of-type": { marginTop: 24 },
+  "& h1": { marginTop: 56, fontSize: 58, textTransform: "uppercase" },
+  "& h2": {
+    marginTop: 30,
+    maxWidth: "100%",
+    fontFamily: fonts.heading,
+    fontSize: 116,
+    fontWeight: 800,
+    lineHeight: 1,
+    letterSpacing: "-0.06em",
+    color: colors.lime,
+    overflowWrap: "anywhere",
+    textAlign: "center",
+  },
+  "& > p:last-of-type": { marginTop: 48, fontSize: 32, color: colors.softOnDark, letterSpacing: 0, textTransform: "none", fontFamily: fonts.body },
+});
+
+export const Podium = styled("ol")({
+  position: "absolute",
+  bottom: 0,
+  width: "100%",
+  display: "flex",
+  gap: 12,
+  listStyle: "none",
+  "& li": {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    flex: 1,
+    minWidth: 0,
+    height: 64,
+    padding: "0 12px",
+    border: "1px solid transparent",
+    borderRadius: 10,
+    backgroundColor: ROW,
+    fontSize: 18,
+    fontWeight: 500,
+  },
+  "& li:first-of-type": { backgroundColor: "#1f3b2b", borderColor: "#3d5c32", color: colors.lime },
+  "& li > span:first-of-type": { fontFamily: fonts.mono, fontSize: 14, color: colors.mutedOnDark },
+  "& li > span:nth-of-type(2)": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  "& li > span:last-of-type": { fontWeight: 800, color: colors.white },
+});
+
+// ───── sign-up call and ad ─────
+
+export const Closing = styled(Body)({
+  top: 170,
+  bottom: 48,
+  justifyContent: "space-between",
+  "& h1": { fontSize: 80, lineHeight: 0.98 },
+  "& h1 + p": { maxWidth: 800, marginTop: 20, fontSize: 30, lineHeight: 1.3, color: "#ccd9d9" },
+  "& hr": { height: 1, margin: "0 0 28px", border: 0, backgroundColor: PANEL_BORDER },
+  "& small": { fontSize: 18, color: colors.softOnDark },
+  "& strong": {
+    display: "block",
+    marginTop: 14,
+    fontFamily: fonts.heading,
+    fontSize: 60,
+    fontWeight: 800,
+    letterSpacing: "-0.04em",
+  },
+});

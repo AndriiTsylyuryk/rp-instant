@@ -37,14 +37,10 @@ function derive<S extends PublicState>(
   known: Known,
   now: number,
 ): S {
-  if (
-    now === 0 ||
-    typeof raw.phase === "string" ||
-    schedule === null ||
-    raw.game.startsAt === null
-  ) {
-    return raw;
-  }
+  if (now === 0) return raw;
+  // After the game the phase never changes, but the big screen still runs a timeline off the clock.
+  if (typeof raw.phase === "string") return { ...raw, serverNow: now };
+  if (schedule === null || raw.game.startsAt === null) return raw;
 
   const { phase, nextBoundaryAt } = localPhaseAt(
     raw.game.startsAt,
@@ -74,7 +70,14 @@ export function useGameState<S extends PublicState>(
   fetchState: (opts: { schedule: boolean }) => Promise<S>,
   deps: unknown[],
   delay: (state: S) => number | null = pollDelay,
-): { state: S | null; error: unknown; schedule: Schedule | null } {
+  /** A server time to re-render at besides the phase boundary (the big screen's steps). */
+  wakeAt?: (state: S, schedule: Schedule | null) => number | null,
+): {
+  state: S | null;
+  error: unknown;
+  schedule: Schedule | null;
+  pollNow: () => void;
+} {
   const [clock] = useState(() => new ServerClock());
   const [now, setNow] = useState(0);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
@@ -131,6 +134,16 @@ export function useGameState<S extends PublicState>(
     return () => clearTimeout(timer);
   }, [boundary, now, estimate]);
 
+  const wake = state && wakeAt ? wakeAt(state, schedule) : null;
+  useEffect(() => {
+    if (wake === null) return;
+    const timer = setTimeout(
+      () => setNow(estimate()),
+      Math.max(0, wake - estimate()) + 1,
+    );
+    return () => clearTimeout(timer);
+  }, [wake, now, estimate]);
+
   const countdownAt =
     state &&
       typeof state.phase !== "string" &&
@@ -159,5 +172,5 @@ export function useGameState<S extends PublicState>(
     return () => clearTimeout(timer);
   }, [missing, pollNow]);
 
-  return { state, error, schedule };
+  return { state, error, schedule, pollNow };
 }

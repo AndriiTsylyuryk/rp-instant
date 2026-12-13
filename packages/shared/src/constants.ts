@@ -3,7 +3,14 @@ export const COUNTDOWN_MS = 3 * 60_000;
 export const ANSWER_GRACE_MS = 250;
 export const BASE_POINTS = 1000;
 export const PROMO_POINTS = 0;
-export const PAUSE_MS = 8000;
+/** After a question closes the big screen shows the right answer with the shares... */
+export const REVEAL_MS = 10_000;
+/** ...and then the top 5. The phones stay on their answer screen for the whole pause. */
+export const TOP_MS = 8000;
+export const PAUSE_MS = REVEAL_MS + TOP_MS;
+/** After the last pause the big screen shows the winner, then asks to sign up, then the ad until it is closed. */
+export const WINNER_MS = 60_000;
+export const KEEP_POINTS_MS = 30_000;
 export const QUESTION_TIME_S = 10;
 
 export const PREFETCH_MS = 4000;

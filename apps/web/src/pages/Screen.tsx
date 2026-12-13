@@ -4,12 +4,14 @@ import type { ScreenState } from "../api/game";
 import { GameTimer } from "../components/GameTimer";
 import { ScreenFrame } from "../components/ScreenFrame";
 import { useGameState } from "../hooks/useGameState";
+import { screenWake, useScreenStep } from "../hooks/useScreenStep";
 import { formatPoints } from "../lib/format";
 import {
   COUNTDOWN_MS,
   QUESTION_TIME_S,
   nextPollDelay,
 } from "@rp/shared";
+import { ScreenGameOver, ScreenReveal } from "./ScreenSteps";
 
 import {
   Answers,
@@ -43,11 +45,13 @@ function screenDelay(state: ScreenState): number | null {
 export default function Screen() {
   // The screen opens with an unguessable token, not the join code.
   const { token = "" } = useParams();
-  const { state, error } = useGameState(
+  const { state, error, schedule, pollNow } = useGameState(
     (opts) => fetchScreenState(token, opts),
     [token],
     screenDelay,
+    screenWake,
   );
+  const step = useScreenStep(state, schedule, pollNow);
 
   if (error && !state)
     return (
@@ -66,12 +70,7 @@ export default function Screen() {
   const joinUrl = `${window.location.origin}/join?code=${state.joinCode}`;
 
   if (typeof phase === "string") {
-    return (
-      <ScreenFrame>
-        <h1>Winner</h1>
-        {/* TODO BE: public GET /game/results?code= with final_top */}
-      </ScreenFrame>
-    );
+    return <ScreenGameOver step={step} top={state.top} />;
   }
 
   switch (phase.type) {
@@ -169,6 +168,8 @@ export default function Screen() {
         </ScreenFrame>
       );
     case "pause":
+      // The first 10 s of a pause show the right answer, the rest the top 5.
+      if (step?.type === "reveal") return <ScreenReveal state={state} />;
       return (
         <ScreenFrame meta={`${state.players} playing`}>
           <TopBody>
@@ -189,11 +190,6 @@ export default function Screen() {
         </ScreenFrame>
       );
     case "final":
-      return (
-        <ScreenFrame>
-          <h1>Winner</h1>
-          {/* TODO: look above, public endpont needed for results */}
-        </ScreenFrame>
-      );
+      return <ScreenGameOver step={step} top={state.top} />;
   }
 }
