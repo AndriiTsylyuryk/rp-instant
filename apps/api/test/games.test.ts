@@ -68,6 +68,7 @@ describe("getGameByCode", () => {
     expect(mocks.collection).toHaveBeenCalledWith("games");
     expect(getFirstListItem).toHaveBeenCalledWith("FILTER", {
       sort: "-created",
+      expand: "club",
     });
     expect(game).toEqual({
       id: "game_1",
@@ -131,6 +132,7 @@ describe("getGameByScreenToken", () => {
       "screen_token = {:t} && status != 'draft'",
       { t: "T".repeat(24) },
     );
+    expect(getFirstListItem).toHaveBeenCalledWith("FILTER", { expand: "club" });
     expect(game?.id).toBe("game_1");
   });
 
@@ -152,6 +154,7 @@ describe("getGameById", () => {
     expect(mocks.filter).toHaveBeenCalledWith("id = {:id}", { id: "game_1" });
     expect(getFirstListItem).toHaveBeenCalledWith("FILTER", {
       sort: "-created",
+      expand: "club",
     });
     expect(game?.id).toBe("game_1");
   });
@@ -170,6 +173,14 @@ describe("toGame mapping (via getGameByCode)", () => {
     getFirstListItem.mockResolvedValue(makeRow(overrides));
     return getGameByCode("ab12");
   }
+
+  it("takes the venue from the club, empty when the club has none", async () => {
+    const withVenue = await mapRow({ expand: { club: { stadium: "A. Le Coq Arena" } } });
+    expect(withVenue?.stadium).toBe("A. Le Coq Arena");
+
+    const without = await mapRow({ expand: { club: { stadium: null } } });
+    expect(without?.stadium).toBe("");
+  });
 
   it("maps an empty startsAt to null", async () => {
     const game = await mapRow({ starts_at: "" });

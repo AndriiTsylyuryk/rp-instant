@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { GameDetails, SPORTS } from "@rp/shared";
+import { ClubDetails, SPORTS } from "@rp/shared";
 import { getClub, SPORT_LABELS, updateClub } from "../../api/admin";
 import { describeAdminError } from "../../lib/adminErrors";
 
-const Fields = GameDetails.pick({ stadium: true }).extend({
+const Fields = ClubDetails.extend({
   sport: z.enum(SPORTS).or(z.literal("")),
 });
 
-/** Settings tab: club values that fill in new games. */
+/** Settings tab: the club's sport and its venue, where all of its games are played. */
 export default function AdminSettings() {
   const {
     register,
@@ -78,7 +78,7 @@ export default function AdminSettings() {
           </select>
         </label>
         <label>
-          Default stadium
+          Venue
           <input {...register("stadium")} maxLength={80} />
         </label>
         {shown && <p role="alert">{shown}</p>}

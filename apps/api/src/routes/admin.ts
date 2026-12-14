@@ -167,7 +167,6 @@ export async function adminRoutes(app: FastifyInstance) {
       title: body.title,
       homeTeam: body.homeTeam,
       opponent: body.opponent,
-      stadium: body.stadium ?? club.stadium,
       startsAt: body.startsAt,
     });
     return { game };

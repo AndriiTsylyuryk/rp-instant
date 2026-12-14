@@ -46,7 +46,6 @@ export type AdminGame = {
   title: string;
   homeTeam: string;
   opponent: string;
-  stadium: string;
   status: GameStatus;
   code: string;
   startsAt: number | null;
@@ -58,7 +57,7 @@ export type AdminGame = {
 
 export type AdminGameSummary = Pick<
   AdminGame,
-  "id" | "title" | "homeTeam" | "opponent" | "stadium" | "status" | "code" | "startsAt"
+  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt"
 >;
 
 export type Page<T> = {
@@ -92,7 +91,6 @@ export type GameFields = {
   title: string;
   homeTeam: string;
   opponent: string;
-  stadium?: string;
   startsAt: number | null;
 };
 

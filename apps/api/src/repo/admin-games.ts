@@ -13,7 +13,6 @@ type AdminGameRow = {
   title: string;
   home_team: string | null;
   opponent: string | null;
-  stadium: string | null;
   join_code: string | null;
   status: GameStatus;
   starts_at: string;
@@ -29,7 +28,6 @@ export type AdminGame = {
   title: string;
   homeTeam: string;
   opponent: string;
-  stadium: string;
   status: GameStatus;
   code: string;
   startsAt: number | null;
@@ -41,14 +39,7 @@ export type AdminGame = {
 
 export type AdminGameSummary = Pick<
   AdminGame,
-  | "id"
-  | "title"
-  | "homeTeam"
-  | "opponent"
-  | "stadium"
-  | "status"
-  | "code"
-  | "startsAt"
+  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt"
 >;
 
 export type AdminQuestion = {
@@ -74,7 +65,6 @@ function toAdminGame(row: AdminGameRow): AdminGame {
     title: row.title,
     homeTeam: row.home_team ?? "",
     opponent: row.opponent ?? "",
-    stadium: row.stadium ?? "",
     status: row.status,
     code: row.join_code ?? "",
     startsAt: row.starts_at ? new Date(row.starts_at).getTime() : null,
@@ -98,8 +88,7 @@ export async function listClubGames(
     pb.collection("games").getList<AdminGameRow>(page, perPage, {
       filter: pb.filter("club = {:clubId}", { clubId }),
       sort: "-created",
-      fields:
-        "id,title,home_team,opponent,stadium,status,join_code,starts_at",
+      fields: "id,title,home_team,opponent,status,join_code,starts_at",
     }),
   );
 
@@ -111,7 +100,6 @@ export async function listClubGames(
         title: game.title,
         homeTeam: game.homeTeam,
         opponent: game.opponent,
-        stadium: game.stadium,
         status: game.status,
         code: game.code,
         startsAt: game.startsAt,
@@ -148,7 +136,6 @@ export async function createDraftGame(input: {
   title: string;
   homeTeam: string;
   opponent: string;
-  stadium: string;
   startsAt: number | null;
 }): Promise<AdminGame> {
   const row = await withPb(() =>
@@ -158,7 +145,6 @@ export async function createDraftGame(input: {
       title: input.title,
       home_team: input.homeTeam,
       opponent: input.opponent,
-      stadium: input.stadium,
       starts_at: toPbDate(input.startsAt),
       status: "draft",
       // required in PB (1..30); the real value is set on publish
@@ -174,7 +160,6 @@ export async function updateGameFields(
     title?: string;
     homeTeam?: string;
     opponent?: string;
-    stadium?: string;
     startsAt?: number | null;
   },
 ): Promise<AdminGame> {
@@ -182,7 +167,6 @@ export async function updateGameFields(
   if (patch.title !== undefined) data.title = patch.title;
   if (patch.homeTeam !== undefined) data.home_team = patch.homeTeam;
   if (patch.opponent !== undefined) data.opponent = patch.opponent;
-  if (patch.stadium !== undefined) data.stadium = patch.stadium;
   if (patch.startsAt !== undefined) {
     data.starts_at = toPbDate(patch.startsAt);
   }

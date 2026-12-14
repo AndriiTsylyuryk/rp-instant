@@ -114,7 +114,6 @@ function makeGame(overrides: Record<string, unknown> = {}) {
     title: "Derby",
     homeTeam: "Flora",
     opponent: "Levadia",
-    stadium: "A. Le Coq Arena",
     status: "draft",
     code: "",
     startsAt: NOW + 3_600_000,
@@ -229,7 +228,7 @@ describe("games", () => {
     expect(mocks.listClubGames).toHaveBeenCalledWith("club_1", 2, 10);
   });
 
-  it("creates a draft with the club's stadium and locale by default", async () => {
+  it("creates a draft with the club's locale by default", async () => {
     mocks.getClub.mockResolvedValue({ id: "club_1", name: "Flora", stadium: "Lilleküla", locale: "et" });
     mocks.createDraftGame.mockResolvedValue(makeGame());
 
@@ -247,7 +246,28 @@ describe("games", () => {
       title: "Derby",
       homeTeam: "Flora",
       opponent: "Levadia",
-      stadium: "Lilleküla",
+      startsAt: NOW + 3_600_000,
+    });
+  });
+
+  it("does not take a venue for the game: it is the club's", async () => {
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Flora", stadium: "Lilleküla", locale: "et" });
+    mocks.createDraftGame.mockResolvedValue(makeGame());
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/games",
+      headers: WRITE,
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", stadium: "Elsewhere", startsAt: NOW + 3_600_000 },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.createDraftGame).toHaveBeenCalledWith({
+      clubId: "club_1",
+      locale: "et",
+      title: "Derby",
+      homeTeam: "Flora",
+      opponent: "Levadia",
       startsAt: NOW + 3_600_000,
     });
   });
@@ -318,6 +338,18 @@ describe("games", () => {
 
     expect(res.statusCode).toBe(200);
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+  });
+
+  it("does not take a venue: a patch with only one has nothing to update", async () => {
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { stadium: "Elsewhere" },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(mocks.updateGameFields).not.toHaveBeenCalled();
   });
 
   it("locks editing once the countdown has begun", async () => {

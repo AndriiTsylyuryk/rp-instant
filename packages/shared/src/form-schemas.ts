@@ -16,5 +16,9 @@ export const GameDetails = z.object({
   title: text(3, 80, "The title needs at least 3 characters."),
   homeTeam: text(1, 60, "Enter the home team."),
   opponent: text(1, 60, "Enter the opponent."),
+});
+
+/** Club settings. The venue belongs to the club: a game has none of its own. */
+export const ClubDetails = z.object({
   stadium: text(0, 80).optional(),
 });

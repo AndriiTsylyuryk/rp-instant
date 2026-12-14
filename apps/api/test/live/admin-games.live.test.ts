@@ -39,7 +39,6 @@ describeLive("games without a start time against a live PocketBase", () => {
         title: `Manual start ${run}`,
         homeTeam: "Home",
         opponent: "Away",
-        stadium: "",
         startsAt,
       }),
     );

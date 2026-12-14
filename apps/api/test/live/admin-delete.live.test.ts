@@ -232,7 +232,6 @@ describeLive("deleting and editing games over HTTP against a live PocketBase", (
       title: `Foreign ${run}`,
       homeTeam: "H",
       opponent: "A",
-      stadium: "",
       startsAt: null,
     });
     gameIds.push(foreign.id);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ClubDetails,
   GameDetails,
   MAX_GAME_QUESTIONS,
   Nickname,
@@ -69,15 +70,22 @@ describe("Nickname", () => {
 describe("GameDetails", () => {
   const details = { title: "Derby night", homeTeam: "Flora", opponent: "Levadia" };
 
-  it("makes the stadium optional", () => {
-    expect(GameDetails.safeParse(details).success).toBe(true);
-    expect(GameDetails.safeParse({ ...details, stadium: "A. Le Coq Arena" }).success).toBe(true);
-  });
-
   it("requires a title of at least 3 characters and both teams", () => {
     expect(GameDetails.safeParse({ ...details, title: "ab" }).success).toBe(false);
     expect(GameDetails.safeParse({ ...details, homeTeam: " " }).success).toBe(false);
     expect(GameDetails.safeParse({ ...details, opponent: "" }).success).toBe(false);
+  });
+
+  it("has no venue: it is set once for the club", () => {
+    expect(GameDetails.parse({ ...details, stadium: "A. Le Coq Arena" })).toEqual(details);
+  });
+});
+
+describe("ClubDetails", () => {
+  it("makes the stadium optional and caps it at 80 characters", () => {
+    expect(ClubDetails.safeParse({}).success).toBe(true);
+    expect(ClubDetails.safeParse({ stadium: "A. Le Coq Arena" }).success).toBe(true);
+    expect(ClubDetails.safeParse({ stadium: "a".repeat(81) }).success).toBe(false);
   });
 });
 
