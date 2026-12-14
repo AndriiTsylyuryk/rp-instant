@@ -9,6 +9,8 @@ const base = {
   fontSize: "0.9375rem",
   lineHeight: "20px",
   whiteSpace: "nowrap",
+  // the arrow is a glyph in the size of the label, 10px after it (MUI draws an end icon at 20px)
+  "& .MuiButton-endIcon": { marginLeft: "10px", marginRight: 0, "& > *:nth-of-type(1)": { fontSize: "inherit" } },
 } as const;
 
 /** Primary button on a dark background. */
