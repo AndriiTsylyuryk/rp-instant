@@ -114,8 +114,7 @@ export default function GameDetail() {
         <StatusBadge status={shown} />
       </div>
       <p className="muted">
-        {game.homeTeam} vs {game.opponent}
-        {game.stadium ? ` · ${game.stadium}` : ""} ·{" "}
+        {game.homeTeam} vs {game.opponent} ·{" "}
         {game.startsAt === null
           ? "Starts manually"
           : `Countdown starts ${formatDateTime(game.startsAt - COUNTDOWN_MS)}`}

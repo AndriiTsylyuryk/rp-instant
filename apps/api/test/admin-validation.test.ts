@@ -70,9 +70,8 @@ describe("GameFieldsBody", () => {
     startsAt: Date.now() + 60_000,
   };
 
-  it("accepts a game without a stadium", () => {
-    const parsed = GameFieldsBody.parse(base);
-    expect(parsed.stadium).toBeUndefined();
+  it("has no venue: one sent with the game is dropped", () => {
+    expect(GameFieldsBody.parse({ ...base, stadium: "Elsewhere" })).not.toHaveProperty("stadium");
   });
 
   it("requires title, teams and a start time", () => {

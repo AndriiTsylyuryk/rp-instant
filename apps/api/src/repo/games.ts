@@ -8,7 +8,8 @@ type GameRow = {
   title: string;
   home_team: string | null;
   opponent: string | null;
-  stadium: string | null;
+  // The venue is the club's (a game has none of its own), read with the game via `expand: "club"`.
+  expand?: { club?: { stadium: string | null } };
   join_code: string;
   status: "draft" | "lobby" | "live" | "ended" | "cancelled";
   locale: "et" | "en";
@@ -50,7 +51,7 @@ function toGame(row: GameRow): Game {
     title: row.title,
     homeTeam: row.home_team ?? "",
     opponent: row.opponent ?? "",
-    stadium: row.stadium ?? "",
+    stadium: row.expand?.club?.stadium ?? "",
     code: row.join_code,
     status: row.status,
     locale: row.locale,
@@ -78,7 +79,7 @@ export async function getGameByCode(code: string): Promise<Game | null> {
         .collection("games")
         .getFirstListItem<GameRow>(
           pb.filter("join_code = {:code}", { code: code.toUpperCase() }),
-          { sort: "-created" },
+          { sort: "-created", expand: "club" },
         );
       return toGame(row);
     });
@@ -99,6 +100,7 @@ export async function getGameByScreenToken(
         .collection("games")
         .getFirstListItem<GameRow>(
           pb.filter("screen_token = {:t} && status != 'draft'", { t: token }),
+          { expand: "club" },
         );
       return toGame(row);
     });
@@ -117,6 +119,7 @@ export async function getGameById(id: string): Promise<Game | null> {
         .collection("games")
         .getFirstListItem<GameRow>(pb.filter("id = {:id}", { id: id }), {
           sort: "-created",
+          expand: "club",
         });
       return toGame(row);
     });

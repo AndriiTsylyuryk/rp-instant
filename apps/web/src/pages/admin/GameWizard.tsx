@@ -123,7 +123,7 @@ function Steps({ current, onBack }: { current: Step; onBack?: () => void }) {
 
 /**
  * Two-step game creation wizard.
- *   1. Game: title, teams, stadium and how it starts (at a set time or by hand).
+ *   1. Game: title, teams and how it starts (at a set time or by hand).
  *      After step 1 the game is saved as a draft (you can close the tab and
  *      come back from the games list).
  *   2. Questions: add on the left (own, AI, from the bank), an editable list on the right.
@@ -249,12 +249,11 @@ function DetailsStep({
     formState: { errors, isSubmitting },
   } = useForm<DetailsInput, unknown, DetailsValues>({
     resolver: zodResolver(DetailsFields),
-    // Home team and stadium come from the club, but can be changed.
+    // The home team comes from the club, but can be changed.
     defaultValues: {
       title: game?.title ?? "",
       homeTeam: game?.homeTeam ?? club.name,
       opponent: game?.opponent ?? "",
-      stadium: game?.stadium ?? club.stadium,
       start: game && game.startsAt === null ? "manual" : "time",
       date: initial.slice(0, 10),
       time: initial.slice(11),
@@ -270,7 +269,6 @@ function DetailsStep({
     try {
       const fields = {
         ...rest,
-        stadium: rest.stadium ?? "",
         startsAt:
           start === "manual"
             ? null
@@ -288,11 +286,10 @@ function DetailsStep({
     errors.title?.message ??
     errors.homeTeam?.message ??
     errors.opponent?.message ??
-    errors.stadium?.message ??
     errors.date?.message;
 
   /** RHF props for an MUI text field: ref and the error state. */
-  function field(name: "title" | "homeTeam" | "opponent" | "stadium" | "date" | "time") {
+  function field(name: "title" | "homeTeam" | "opponent" | "date" | "time") {
     const { ref, ...props } = register(name);
     return { ...props, inputRef: ref, error: !!errors[name], fullWidth: true };
   }
@@ -344,10 +341,6 @@ function DetailsStep({
             <TextField type="time" {...field("time")} />
           </Caption>
         )}
-        <Caption>
-          Venue
-          <TextField {...field("stadium")} slotProps={{ htmlInput: { maxLength: 80 } }} />
-        </Caption>
         <Hint>
           {manual
             ? "You press start on game night. The 3-minute countdown starts when you do."

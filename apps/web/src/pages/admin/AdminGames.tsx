@@ -23,8 +23,7 @@ const COLUMNS: GridColDef<AdminGameSummary>[] = [
     headerName: "Match",
     flex: 1,
     minWidth: 200,
-    valueGetter: (_, game) =>
-      `${game.homeTeam} vs ${game.opponent}${game.stadium ? ` · ${game.stadium}` : ""}`,
+    valueGetter: (_, game) => `${game.homeTeam} vs ${game.opponent}`,
   },
   {
     field: "startsAt",
