@@ -7,12 +7,11 @@ export const Header = styled("header")({
   borderBottom: `1px solid ${colors.border}`,
 });
 
-/** Logo and club, then the tabs; the avatar is pushed right. On a phone the tabs wrap onto a second row. */
+/** Logo and club, then the tabs; the avatar is pushed right. Same column as the page below. On a phone the tabs wrap onto a second row. */
 export const HeaderRow = styled(Container)(({ theme }) => ({
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
-  maxWidth: "none !important", // the header is full width, only the page below is a column
   columnGap: 14,
   rowGap: 8,
   paddingTop: 12,
@@ -20,7 +19,7 @@ export const HeaderRow = styled(Container)(({ theme }) => ({
   [theme.breakpoints.up("md")]: {
     flexWrap: "nowrap",
     columnGap: 28,
-    minHeight: 64,
+    minHeight: 63, // plus the 1px border of the header: 64
     paddingTop: 0,
     paddingBottom: 0,
   },

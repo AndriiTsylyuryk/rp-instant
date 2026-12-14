@@ -1,4 +1,4 @@
-import { Button, IconButton } from "@mui/material";
+import { Button, IconButton, Snackbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { colors, fonts } from "../../theme/theme";
 
@@ -67,6 +67,7 @@ export const Caption = styled("label")({
   gap: 8,
   fontFamily: fonts.mono,
   fontSize: "0.6875rem",
+  lineHeight: 1,
   fontWeight: 500,
   letterSpacing: "0.16em",
   textTransform: "uppercase",
@@ -88,6 +89,7 @@ export const Segments = styled("div")({
   gap: 8,
   fontFamily: fonts.mono,
   fontSize: "0.6875rem",
+  lineHeight: 1,
   fontWeight: 500,
   letterSpacing: "0.16em",
   textTransform: "uppercase",
@@ -251,12 +253,12 @@ export const Row = styled("li")(({ theme }) => ({
   },
 }));
 
-/** Tag, bank button, Edit and remove of a row: under the text on a phone, in line on a desktop. */
+/** Tag or bank button, pencil and remove of a row: under the text on a phone, in line on a desktop. */
 export const RowTools = styled("div")(({ theme }) => ({
   gridColumn: 2,
   display: "flex",
   alignItems: "center",
-  gap: 14,
+  gap: 8, // the buttons below have padding: the marks look 14px apart
   [theme.breakpoints.up("md")]: { gridColumn: "auto" },
 }));
 
@@ -286,46 +288,50 @@ export const PanelNote = styled("p")({
   "&::before": { content: '"◆ "' },
 });
 
-/** The pill of a row: "+ Save to bank" is a button, "✓ In bank" only tells. */
+/** "+ Save to bank": teal text; the padding is the touch target, the margin takes it back. */
 export const BankButton = styled(Button)({
-  width: 128,
-  minWidth: 0,
-  height: 30,
-  minHeight: 0,
-  padding: 0,
-  borderRadius: 999,
-  borderColor: colors.teal,
-  color: colors.teal,
-  fontSize: "0.8125rem",
-  fontWeight: 600,
-  letterSpacing: "normal",
-});
-
-export const InBank = styled("span")({
-  display: "grid",
-  placeItems: "center",
-  width: 128,
-  height: 30,
-  borderRadius: 999,
-  backgroundColor: colors.teal,
-  color: colors.white,
-  fontSize: "0.8125rem",
-  fontWeight: 600,
-});
-
-export const EditButton = styled(Button)({
   minWidth: 0,
   minHeight: 0,
+  margin: "0 -6px",
   padding: "4px 6px",
+  borderRadius: 999,
   color: colors.teal,
   fontSize: "0.8125rem",
   fontWeight: 600,
   letterSpacing: "normal",
+  lineHeight: 1.2,
+});
+
+/** The pencil: a 28px target around a 16px icon. */
+export const EditButton = styled(IconButton)({
+  width: 28,
+  height: 28,
+  padding: 0,
+  marginRight: -8,
+  color: colors.teal,
 });
 
 export const RemoveButton = styled(IconButton)({
   width: 28,
   height: 28,
+  marginRight: -8, // the target reaches into the row's padding: the ✕ sits where the design has it
   color: colors.faint,
   fontSize: "0.875rem",
 });
+
+/** "Saved to the question bank": a dark pill just under the header, gone after a few seconds. */
+export const Toast = styled(Snackbar)(({ theme }) => ({
+  [theme.breakpoints.up("md")]: { top: 79 },
+  "& .MuiSnackbarContent-root": {
+    minWidth: 0,
+    padding: "12px 18px 12px 16px",
+    borderRadius: 10,
+    backgroundColor: colors.ink,
+    boxShadow: "0 8px 24px rgba(8, 34, 39, 0.22)",
+    color: colors.white,
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    lineHeight: 1.2,
+  },
+  "& .MuiSnackbarContent-message": { padding: 0 },
+}));

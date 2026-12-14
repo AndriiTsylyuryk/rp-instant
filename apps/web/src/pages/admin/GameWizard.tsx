@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Alert, Button, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Pencil } from "lucide-react";
 import {
   buildSchedule,
   COUNTDOWN_MS,
@@ -55,7 +57,6 @@ import {
   Eyebrow,
   Heading,
   Hint,
-  InBank,
   Panel,
   PanelHead,
   PanelNote,
@@ -69,6 +70,7 @@ import {
   Tag,
   ToolCard,
   Tools,
+  Toast,
   Workspace,
 } from "./GameWizard.styles";
 
@@ -343,7 +345,7 @@ function DetailsStep({
         )}
         <Hint>
           {manual
-            ? "You press start on game night. The 3-minute countdown starts when you do."
+            ? "You press start on game night. The 3-minute countdown begins within 35 seconds of your press."
             : `The 3-minute countdown starts on the big screen at ${time || "the time you pick"}.`}
         </Hint>
 
@@ -367,7 +369,6 @@ function DetailsStep({
 
 type ModalState =
   | { kind: "edit"; index: number | null }
-  | { kind: "bank-save"; index: number }
   | { kind: "bank-pick" }
   | { kind: "ai" }
   | null;
@@ -381,13 +382,16 @@ function QuestionsStep({
 }: {
   game: AdminGame;
   questions: QuestionDraft[];
-  setQuestions: (questions: QuestionDraft[]) => void;
+  setQuestions: Dispatch<SetStateAction<QuestionDraft[]>>;
   onBack: () => void;
   onSaved: () => void;
 }) {
   const [modal, setModal] = useState<ModalState>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The question being saved to the bank, and the "Saved" snackbar.
+  const [banking, setBanking] = useState<QuestionDraft | null>(null);
+  const [saved, setSaved] = useState(false);
   const [draftState, setDraftState] = useState<"saving" | "saved" | "error" | null>(
     null,
   );
@@ -440,11 +444,33 @@ function QuestionsStep({
     }
   }
 
+  // shortcut: every question goes to the "club" topic; add a topic picker if managers need to sort the bank.
+  async function saveToBank(question: QuestionDraft) {
+    setBanking(question);
+    setError(null);
+    try {
+      const item = await createBankItem({
+        topic: "club",
+        text: question.text,
+        options: question.options,
+        correctOption: question.correctOption,
+        origin: question.origin === "ai" ? "ai" : "saved_from_game",
+      });
+      // The game's question is now the one in the bank: it gets the Bank tag and the
+      // bank picker will not offer it again. Matched by identity: the list may have changed.
+      setQuestions((all) => all.map((q) => (q === question ? { ...q, bankId: item.id } : q)));
+      setSaved(true);
+    } catch (err) {
+      setError(describeAdminError(err));
+    } finally {
+      setBanking(null);
+    }
+  }
+
   const editing =
     modal?.kind === "edit" && modal.index !== null
       ? questions[modal.index]
       : undefined;
-  const savingToBank = modal?.kind === "bank-save" ? questions[modal.index] : null;
 
   return (
     <>
@@ -539,26 +565,23 @@ function QuestionsStep({
                 <span>{pad2(i + 1)}</span>
                 <p>{q.text}</p>
                 <RowTools>
-                  {(q.bankId || q.origin) && <Tag>{q.bankId ? "Bank" : q.origin === "ai" ? "AI" : "Mine"}</Tag>}
                   {q.bankId ? (
-                    <InBank>✓ In bank</InBank>
+                    <Tag>Bank</Tag>
                   ) : (
                     <BankButton
                       size="small"
-                      variant="outlined"
+                      disabled={!!banking}
                       aria-label={`Save question ${i + 1} to the bank`}
-                      onClick={() => setModal({ kind: "bank-save", index: i })}
+                      onClick={() => void saveToBank(q)}
                     >
                       + Save to bank
                     </BankButton>
                   )}
                   <EditButton
-                    size="small"
-                    variant="text"
                     aria-label={`Edit question ${i + 1}`}
                     onClick={() => setModal({ kind: "edit", index: i })}
                   >
-                    Edit
+                    <Pencil size={16} />
                   </EditButton>
                   <RemoveButton
                     aria-label={`Remove question ${i + 1}`}
@@ -604,28 +627,6 @@ function QuestionsStep({
         />
       )}
 
-      {modal?.kind === "bank-save" && savingToBank && (
-        <QuestionModal
-          title="Add to the question bank"
-          initial={savingToBank}
-          topic="club"
-          onClose={() => setModal(null)}
-          onSave={async (question, topic) => {
-            const item = await createBankItem({
-              topic,
-              text: question.text,
-              options: question.options,
-              correctOption: question.correctOption,
-              origin: savingToBank.origin === "ai" ? "ai" : "saved_from_game",
-            });
-            // The game's question is now the one in the bank (with the edits made in the
-            // dialog): it shows "In bank", and the bank picker will not offer it again.
-            replaceAt(modal.index, { ...question, bankId: item.id });
-            setModal(null);
-          }}
-        />
-      )}
-
       {modal?.kind === "ai" && (
         <AiDraftModal
           room={MAX_QUESTIONS - questions.length}
@@ -659,6 +660,14 @@ function QuestionsStep({
           }}
         />
       )}
+
+      <Toast
+        open={saved}
+        autoHideDuration={3000}
+        onClose={() => setSaved(false)}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        message="Saved to the question bank"
+      />
     </>
   );
 }
