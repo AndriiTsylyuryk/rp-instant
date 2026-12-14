@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.svg";
 import { AccountMenu } from "../components/AccountMenu";
 import { useAuth } from "../auth/useAuth";
+import { homePath } from "../lib/homePath";
 import {
   Header,
   HeaderRow,
@@ -29,7 +30,7 @@ export function PlayerLayout() {
     <>
       <Header>
         <HeaderRow>
-          <Link to="/">
+          <Link to={homePath(viewer)}>
             <img src={logo} alt="RP Instant" width={119} height={28} />
           </Link>
           {showNav && viewer.kind === "fan" && (
