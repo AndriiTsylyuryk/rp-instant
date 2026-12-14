@@ -1,4 +1,4 @@
-import { MAILTO, SITE_DOMAIN } from "../lib/contact";
+import { MAILTO } from "../lib/contact";
 import logo from "../assets/logo.svg";
 import {
   Footer,
@@ -19,14 +19,14 @@ export function SiteFooter() {
       <Inner>
         <FooterTop>
           <div>
-            <Logo to="/" aria-label="RP Instant">
+            <Logo to="/" aria-label="RoundPicks">
               <img src={logo} alt="" width={119} height={28} />
             </Logo>
             <p>The game-day quiz for sports fans and clubs.</p>
           </div>
           <FooterColumns>
-            <nav aria-label="RP Instant">
-              <h3>RP Instant</h3>
+            <nav aria-label="RoundPicks">
+              <h3>RoundPicks</h3>
               <TextLink to="/fans">For fans</TextLink>
               <TextLink to="/clubs">For clubs</TextLink>
               <PlainLink href="/#mission">About us</PlainLink>
@@ -39,11 +39,8 @@ export function SiteFooter() {
             </nav>
           </FooterColumns>
         </FooterTop>
-        <FooterBottom>
-          <span>© 2026 RoundPicks. Made in Estonia, available globally.</span>
-          <small>{SITE_DOMAIN}</small>
-        </FooterBottom>
-        <Wordmark aria-hidden>RP Instant</Wordmark>
+        <FooterBottom>© 2026 RoundPicks. Made in Estonia, available globally.</FooterBottom>
+        <Wordmark aria-hidden>RoundPicks</Wordmark>
       </Inner>
     </Footer>
   );

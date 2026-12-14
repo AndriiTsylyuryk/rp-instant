@@ -2,24 +2,40 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import logo from "../assets/logo.svg";
 import { homePath } from "../lib/homePath";
-import { LimeButton } from "./LandingButton.styles";
-import { Logo, Nav } from "../pages/Landing.styles";
+import {
+  Logo,
+  Nav,
+  NavActions,
+  NavBar,
+  NavJoin,
+  NavLinks,
+  PlainLink,
+  SignIn,
+  TextLink,
+} from "../pages/Landing.styles";
 
-/** Header of the public marketing pages (landing, for fans). */
+/** Header of the public marketing pages (landing, for fans, for clubs). */
 export function SiteNav() {
   const { viewer } = useAuth();
+  const signedIn = viewer?.kind === "fan" || viewer?.kind === "manager";
   return (
-    <Nav>
-      <Logo to={homePath(viewer)} aria-label="RP Instant">
-        <img src={logo} alt="" width={119} height={28} />
-      </Logo>
-      <LimeButton
-        component={Link}
-        to="/join"
-        sx={{ minHeight: 40, padding: "10px 16px" }}
-      >
-        Join a game
-      </LimeButton>
-    </Nav>
+    <NavBar>
+      <Nav>
+        <Logo to={homePath(viewer)} aria-label="RoundPicks">
+          <img src={logo} alt="" width={119} height={28} />
+        </Logo>
+        <NavLinks aria-label="Pages">
+          <TextLink to="/fans">For fans</TextLink>
+          <TextLink to="/clubs">For clubs</TextLink>
+          <PlainLink href="/#mission">About us</PlainLink>
+        </NavLinks>
+        <NavActions>
+          {!signedIn && <SignIn to="/login">Sign in</SignIn>}
+          <NavJoin component={Link} to="/join">
+            Join a game
+          </NavJoin>
+        </NavActions>
+      </Nav>
+    </NavBar>
   );
 }
