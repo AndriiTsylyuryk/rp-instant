@@ -8,6 +8,7 @@ import type { AdminGameSummary } from "../../api/admin";
 import { StatusBadge } from "../../components/StatusBadge";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatDateTime } from "../../lib/datetime";
+import { formatDay } from "../../lib/format";
 
 const PAGE_SIZE = 10;
 
@@ -29,8 +30,10 @@ const COLUMNS: GridColDef<AdminGameSummary>[] = [
     field: "startsAt",
     headerName: "Countdown starts",
     width: 170,
-    valueFormatter: (value: number | null) =>
-      value === null ? "Manual" : formatDateTime(value - COUNTDOWN_MS),
+    valueGetter: (_, game) =>
+      game.startsAt === null
+        ? `Manual · ${formatDay(game.date)}`
+        : formatDateTime(game.startsAt - COUNTDOWN_MS),
   },
   {
     field: "status",

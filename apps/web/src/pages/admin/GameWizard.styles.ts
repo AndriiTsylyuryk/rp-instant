@@ -56,7 +56,6 @@ export const Card = styled("form")(({ theme }) => ({
     padding: 32,
     "& > *": { gridColumn: "1 / -1" },
     "& > [data-half]": { gridColumn: "auto" },
-    "& > [data-col2]": { gridColumn: 2 },
   },
 }));
 

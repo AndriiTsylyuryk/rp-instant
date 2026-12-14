@@ -117,6 +117,7 @@ function makeGame(overrides: Record<string, unknown> = {}) {
     status: "draft",
     code: "",
     startsAt: NOW + 3_600_000,
+    date: NOW + 3_600_000,
     lobbyMinutes: null,
     screenToken: "S".repeat(24),
     finalTop: null,
@@ -236,7 +237,7 @@ describe("games", () => {
       method: "POST",
       url: "/api/admin/games",
       headers: WRITE,
-      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: NOW + 3_600_000 },
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: NOW + 3_600_000, manual: false },
     });
 
     expect(res.statusCode).toBe(200);
@@ -247,6 +248,7 @@ describe("games", () => {
       homeTeam: "Flora",
       opponent: "Levadia",
       startsAt: NOW + 3_600_000,
+      manual: false,
     });
   });
 
@@ -258,7 +260,14 @@ describe("games", () => {
       method: "POST",
       url: "/api/admin/games",
       headers: WRITE,
-      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", stadium: "Elsewhere", startsAt: NOW + 3_600_000 },
+      payload: {
+        title: "Derby",
+        homeTeam: "Flora",
+        opponent: "Levadia",
+        stadium: "Elsewhere",
+        startsAt: NOW + 3_600_000,
+        manual: false,
+      },
     });
 
     expect(res.statusCode).toBe(200);
@@ -269,10 +278,11 @@ describe("games", () => {
       homeTeam: "Flora",
       opponent: "Levadia",
       startsAt: NOW + 3_600_000,
+      manual: false,
     });
   });
 
-  it("creates a game that starts by hand (no start time)", async () => {
+  it("creates a game the manager starts by hand, with its planned day", async () => {
     mocks.getClub.mockResolvedValue({ id: "club_1", name: "Flora", stadium: "Lilleküla", locale: "et" });
     mocks.createDraftGame.mockResolvedValue(makeGame({ startsAt: null }));
 
@@ -280,11 +290,25 @@ describe("games", () => {
       method: "POST",
       url: "/api/admin/games",
       headers: WRITE,
-      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: null },
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: NOW + 86_400_000, manual: true },
     });
 
     expect(res.statusCode).toBe(200);
-    expect(mocks.createDraftGame).toHaveBeenCalledWith(expect.objectContaining({ startsAt: null }));
+    expect(mocks.createDraftGame).toHaveBeenCalledWith(
+      expect.objectContaining({ startsAt: NOW + 86_400_000, manual: true }),
+    );
+  });
+
+  it("needs a date even when the manager starts the game by hand", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/games",
+      headers: WRITE,
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: null, manual: true },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(mocks.createDraftGame).not.toHaveBeenCalled();
   });
 
   it("validates the first step", async () => {
@@ -292,7 +316,7 @@ describe("games", () => {
       method: "POST",
       url: "/api/admin/games",
       headers: WRITE,
-      payload: { title: "x", homeTeam: "Flora", opponent: "Levadia", startsAt: NOW },
+      payload: { title: "x", homeTeam: "Flora", opponent: "Levadia", startsAt: NOW, manual: false },
     });
 
     expect(res.statusCode).toBe(400);
@@ -304,7 +328,7 @@ describe("games", () => {
       method: "POST",
       url: "/api/admin/games",
       headers: WRITE,
-      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: 9e15 },
+      payload: { title: "Derby", homeTeam: "Flora", opponent: "Levadia", startsAt: 9e15, manual: false },
     });
 
     expect(res.statusCode).toBe(400);
@@ -366,6 +390,49 @@ describe("games", () => {
 
     expect(res.statusCode).toBe(409);
     expect(res.json()).toEqual({ error: "game_locked" });
+    expect(mocks.updateGameFields).not.toHaveBeenCalled();
+  });
+
+  it("lets the planned day of a game started by hand be in the past", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234", startsAt: null }));
+    mocks.updateGameFields.mockResolvedValue(makeGame({ status: "lobby", startsAt: null }));
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { startsAt: NOW - 1000 },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.updateGameFields).toHaveBeenCalledWith(GAME_ID, { startsAt: NOW - 1000 });
+  });
+
+  it("lets a lobby game switch to a start by hand with a day in the past", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+    mocks.updateGameFields.mockResolvedValue(makeGame({ status: "lobby", startsAt: null }));
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { startsAt: NOW - 1000, manual: true },
+    });
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("does not switch how a game starts without a date", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234", startsAt: null }));
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/games/${GAME_ID}`,
+      headers: WRITE,
+      payload: { manual: false },
+    });
+
+    expect(res.statusCode).toBe(400);
     expect(mocks.updateGameFields).not.toHaveBeenCalled();
   });
 

@@ -219,14 +219,22 @@ export default function GameWizard() {
 
 /* ───────── step 1: details ───────── */
 
+/**
+ * A game started by hand has no start time, only a day. Noon is saved as its time so that the
+ * day is the same in every time zone (the API never reads it as a time to start at).
+ */
+const MANUAL_TIME = "12:00";
+
 const DetailsFields = GameDetails.extend({
   start: z.enum(["time", "manual"]),
   date: z.string(),
   time: z.string(),
-}).refine((v) => v.start === "manual" || (v.date !== "" && v.time !== ""), {
-  message: "Pick a start date and time.",
-  path: ["date"],
-});
+})
+  .refine((v) => v.date !== "", { message: "Pick a date.", path: ["date"] })
+  .refine((v) => v.start === "manual" || v.time !== "", {
+    message: "Pick a start time.",
+    path: ["time"],
+  });
 type DetailsInput = z.input<typeof DetailsFields>;
 type DetailsValues = z.output<typeof DetailsFields>;
 
@@ -240,9 +248,13 @@ function DetailsStep({
   onSaved: (game: AdminGame) => void;
 }) {
   // The form holds when the countdown starts; the game itself starts COUNTDOWN_MS later.
-  // A saved draft without a start time was set up to start by hand.
+  // A game started by hand has only its planned day.
   const initial = toLocalInput(
-    game?.startsAt != null ? game.startsAt - COUNTDOWN_MS : defaultStart(),
+    !game
+      ? defaultStart()
+      : game.startsAt !== null
+        ? game.startsAt - COUNTDOWN_MS
+        : game.date,
   );
   const {
     register,
@@ -269,12 +281,13 @@ function DetailsStep({
   const onSubmit = handleSubmit(async ({ start, date, time, ...rest }) => {
     setServerError(null);
     try {
+      const manual = start === "manual";
       const fields = {
         ...rest,
-        startsAt:
-          start === "manual"
-            ? null
-            : fromLocalInput(`${date}T${time}`) + COUNTDOWN_MS,
+        manual,
+        startsAt: manual
+          ? fromLocalInput(`${date}T${MANUAL_TIME}`)
+          : fromLocalInput(`${date}T${time}`) + COUNTDOWN_MS,
       };
       onSaved(
         game ? await updateGame(game.id, fields) : await createGame(fields),
@@ -288,7 +301,8 @@ function DetailsStep({
     errors.title?.message ??
     errors.homeTeam?.message ??
     errors.opponent?.message ??
-    errors.date?.message;
+    errors.date?.message ??
+    errors.time?.message;
 
   /** RHF props for an MUI text field: ref and the error state. */
   function field(name: "title" | "homeTeam" | "opponent" | "date" | "time") {
@@ -313,13 +327,11 @@ function DetailsStep({
           Opponent
           <TextField {...field("opponent")} slotProps={{ htmlInput: { maxLength: 60 } }} />
         </Caption>
-        {!manual && (
-          <Caption data-half>
-            Date
-            <TextField type="date" {...field("date")} />
-          </Caption>
-        )}
-        <Segments data-half data-col2={manual || undefined}>
+        <Caption data-half>
+          Date
+          <TextField type="date" {...field("date")} />
+        </Caption>
+        <Segments data-half>
           <span id="start-mode">Start</span>
           <Controller
             control={control}

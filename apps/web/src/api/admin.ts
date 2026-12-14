@@ -48,7 +48,10 @@ export type AdminGame = {
   opponent: string;
   status: GameStatus;
   code: string;
+  /** When the game starts; null while the manager has yet to start it by hand. */
   startsAt: number | null;
+  /** The day the game is planned for (noon, for a manual game). For display and order only. */
+  date: number;
   lobbyMinutes: number | null;
   screenToken: string;
   finalTop: LeaderboardRow[] | null;
@@ -57,7 +60,7 @@ export type AdminGame = {
 
 export type AdminGameSummary = Pick<
   AdminGame,
-  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt"
+  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt" | "date"
 >;
 
 export type Page<T> = {
@@ -91,7 +94,9 @@ export type GameFields = {
   title: string;
   homeTeam: string;
   opponent: string;
-  startsAt: number | null;
+  startsAt: number;
+  /** The manager starts it by hand: `startsAt` is then only the planned day. */
+  manual: boolean;
 };
 
 /* ───────── club ───────── */

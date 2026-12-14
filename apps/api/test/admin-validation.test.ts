@@ -68,6 +68,7 @@ describe("GameFieldsBody", () => {
     homeTeam: "Flora",
     opponent: "Levadia",
     startsAt: Date.now() + 60_000,
+    manual: false,
   };
 
   it("has no venue: one sent with the game is dropped", () => {
@@ -80,9 +81,21 @@ describe("GameFieldsBody", () => {
     expect(GameFieldsBody.safeParse({ ...base, startsAt: "tomorrow" }).success).toBe(false);
   });
 
+  it("always has a date, and says whether the manager starts the game by hand", () => {
+    expect(GameFieldsBody.safeParse({ ...base, manual: true }).success).toBe(true);
+    expect(GameFieldsBody.safeParse({ ...base, startsAt: null }).success).toBe(false);
+    expect(GameFieldsBody.safeParse({ ...base, manual: undefined }).success).toBe(false);
+  });
+
   it("patch needs at least one field", () => {
     expect(GameFieldsPatch.safeParse({}).success).toBe(false);
     expect(GameFieldsPatch.safeParse({ title: "New title" }).success).toBe(true);
+  });
+
+  it("patch that changes how the game starts brings the date with it", () => {
+    expect(GameFieldsPatch.safeParse({ manual: true }).success).toBe(false);
+    expect(GameFieldsPatch.safeParse({ manual: true, startsAt: base.startsAt }).success).toBe(true);
+    expect(GameFieldsPatch.safeParse({ startsAt: base.startsAt }).success).toBe(true);
   });
 });
 

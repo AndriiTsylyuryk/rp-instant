@@ -6,6 +6,7 @@ import type { AdminGame, AdminQuestion, GameStats } from "../../api/admin";
 import { StatusBadge } from "../../components/StatusBadge";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatDateTime } from "../../lib/datetime";
+import { formatDay } from "../../lib/format";
 
 const POLL_MS = 5000;
 const TOP_SHOWN = 5;
@@ -116,7 +117,7 @@ export default function GameDetail() {
       <p className="muted">
         {game.homeTeam} vs {game.opponent} ·{" "}
         {game.startsAt === null
-          ? "Starts manually"
+          ? `Starts manually · ${formatDay(game.date)}`
           : `Countdown starts ${formatDateTime(game.startsAt - COUNTDOWN_MS)}`}
       </p>
 

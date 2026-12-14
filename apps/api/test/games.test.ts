@@ -36,6 +36,7 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     status: "lobby",
     locale: "et",
     starts_at: "2026-01-01T12:00:00.000Z",
+    manual_start: false,
     ended_at: "",
     schedule: null,
     joining_locked: false,
@@ -182,6 +183,12 @@ describe("toGame mapping (via getGameByCode)", () => {
     expect(without?.stadium).toBe("");
   });
 
+  it("gives a game the manager starts by hand no start time, whatever starts_at holds", async () => {
+    const game = await mapRow({ manual_start: true, starts_at: "2026-01-01T12:00:00.000Z" });
+
+    expect(game?.startsAt).toBeNull();
+  });
+
   it("maps an empty startsAt to null", async () => {
     const game = await mapRow({ starts_at: "" });
 
@@ -241,17 +248,19 @@ describe("openLobby", () => {
     expect(update).toHaveBeenCalledWith("game_1", {
       status: "lobby",
       starts_at: "2026-02-03T04:05:06.000Z",
+      manual_start: false,
       schedule,
     });
   });
 });
 
 describe("moveStartsAt", () => {
-  it("updates only starts_at", async () => {
+  it("sets the real start and clears the flag of a game started by hand", async () => {
     await moveStartsAt("game_1", "2026-02-03T04:05:06.000Z");
 
     expect(update).toHaveBeenCalledWith("game_1", {
       starts_at: "2026-02-03T04:05:06.000Z",
+      manual_start: false,
     });
   });
 });

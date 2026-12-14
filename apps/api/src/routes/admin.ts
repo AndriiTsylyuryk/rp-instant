@@ -168,6 +168,7 @@ export async function adminRoutes(app: FastifyInstance) {
       homeTeam: body.homeTeam,
       opponent: body.opponent,
       startsAt: body.startsAt,
+      manual: body.manual,
     });
     return { game };
   });
@@ -190,8 +191,11 @@ export async function adminRoutes(app: FastifyInstance) {
       const game = await loadGame(req);
       assertEditable(game);
 
+      // A manual game's date is only a plan (noon of its day), so it may well be in the past.
+      const manual = patch.manual ?? game.startsAt === null;
       if (
         game.status === "lobby" &&
+        !manual &&
         typeof patch.startsAt === "number" &&
         patch.startsAt <= Date.now()
       ) {
