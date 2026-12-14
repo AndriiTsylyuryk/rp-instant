@@ -81,13 +81,17 @@ describeLive("deleting and editing games over HTTP against a live PocketBase", (
     correctOption: 0,
   });
 
-  /** Creates a game through the API; `publish` also saves 2 questions and opens the lobby. */
+  /**
+   * Creates a game through the API; `publish` also saves 2 questions and opens the lobby.
+   * A null `startsAt` is a game the manager starts by hand (planned for today).
+   */
   async function newGame(startsAt: number | null, publish = true) {
     const created = await asManager("POST", "/admin/games", {
       title: `Delete test ${run}`,
       homeTeam: "Home",
       opponent: "Away",
-      startsAt,
+      startsAt: startsAt ?? Date.now(),
+      manual: startsAt === null,
     });
     expect(created.statusCode).toBe(200);
     const id = created.json().game.id as string;
@@ -232,7 +236,8 @@ describeLive("deleting and editing games over HTTP against a live PocketBase", (
       title: `Foreign ${run}`,
       homeTeam: "H",
       opponent: "A",
-      startsAt: null,
+      startsAt: Date.now(),
+      manual: true,
     });
     gameIds.push(foreign.id);
 

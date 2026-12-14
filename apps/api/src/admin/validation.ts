@@ -36,11 +36,14 @@ export const GameFieldsBody = GameDetails.extend({
     .number()
     .int()
     .positive()
-    .refine((ms) => ms < Date.now() + MAX_START_AHEAD_MS, "start_too_far")
-    // null: the manager starts the game by hand (start-now) instead of at a set time.
-    .nullable(),
+    .refine((ms) => ms < Date.now() + MAX_START_AHEAD_MS, "start_too_far"),
+  // true: the manager starts the game by hand (start-now), and `startsAt` is only the planned day.
+  manual: z.boolean(),
 });
-export const GameFieldsPatch = GameFieldsBody.partial().refine(nonEmpty);
+export const GameFieldsPatch = GameFieldsBody.partial()
+  .refine(nonEmpty)
+  // Changing how the game starts takes the date with it, or the game would keep an old one.
+  .refine((patch) => patch.manual === undefined || patch.startsAt !== undefined);
 
 export const BankItemBody = QuestionFields.extend({
   topic: z.enum(BANK_TOPICS),

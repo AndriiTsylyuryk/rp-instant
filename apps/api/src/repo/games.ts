@@ -14,6 +14,7 @@ type GameRow = {
   status: "draft" | "lobby" | "live" | "ended" | "cancelled";
   locale: "et" | "en";
   starts_at: string;
+  manual_start: boolean;
   ended_at: string | null;
   schedule: Schedule | null;
   joining_locked: boolean;
@@ -55,7 +56,12 @@ function toGame(row: GameRow): Game {
     code: row.join_code,
     status: row.status,
     locale: row.locale,
-    startsAt: row.starts_at ? new Date(row.starts_at).getTime() : null,
+    // A game the manager starts by hand has no start time until start-now: its starts_at is only
+    // the planned day (for the games list), and must never be read as a time to start at.
+    startsAt:
+      row.manual_start || !row.starts_at
+        ? null
+        : new Date(row.starts_at).getTime(),
     endedAt: row.ended_at ? new Date(row.ended_at).getTime() : null,
     schedule: row.schedule,
     joiningLocked: row.joining_locked,
@@ -140,15 +146,18 @@ export function openLobby(
     await pb.collection("games").update(id, {
       status: "lobby",
       starts_at: new Date(startsAt).toISOString(),
+      manual_start: false,
       schedule,
     });
   });
 }
 
+/** Sets the real start; a game started by hand stops being one. */
 export function moveStartsAt(id: string, startsAt: string): Promise<void> {
   return withPb(async () => {
     await pb.collection("games").update(id, {
       starts_at: new Date(startsAt).toISOString(),
+      manual_start: false,
     });
   });
 }

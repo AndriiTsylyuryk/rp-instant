@@ -1,5 +1,6 @@
 import type { LeaderboardRow, Schedule } from "@rp/shared";
 import { ClientResponseError } from "pocketbase";
+import { orderGames } from "../admin/game-order.js";
 import type { QuestionInput } from "../admin/validation.js";
 import { logger } from "../logger.js";
 import { pb, withPb } from "./pb.js";
@@ -16,6 +17,7 @@ type AdminGameRow = {
   join_code: string | null;
   status: GameStatus;
   starts_at: string;
+  manual_start: boolean;
   lobby_minutes: number | null;
   screen_token: string | null;
   final_top: LeaderboardRow[] | null;
@@ -30,7 +32,10 @@ export type AdminGame = {
   opponent: string;
   status: GameStatus;
   code: string;
+  /** When the game starts; null while the manager has yet to start it by hand. */
   startsAt: number | null;
+  /** The day the game is planned for (noon, for a manual game). For display and order only. */
+  date: number;
   lobbyMinutes: number | null;
   screenToken: string;
   finalTop: LeaderboardRow[] | null;
@@ -39,7 +44,7 @@ export type AdminGame = {
 
 export type AdminGameSummary = Pick<
   AdminGame,
-  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt"
+  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt" | "date"
 >;
 
 export type AdminQuestion = {
@@ -59,6 +64,7 @@ export type Page<T> = {
 };
 
 function toAdminGame(row: AdminGameRow): AdminGame {
+  const date = row.starts_at ? new Date(row.starts_at).getTime() : 0;
   return {
     id: row.id,
     clubId: row.club,
@@ -67,7 +73,9 @@ function toAdminGame(row: AdminGameRow): AdminGame {
     opponent: row.opponent ?? "",
     status: row.status,
     code: row.join_code ?? "",
-    startsAt: row.starts_at ? new Date(row.starts_at).getTime() : null,
+    // A manual game's starts_at is only its planned day, never a start time (see repo/games.ts).
+    startsAt: row.manual_start || !date ? null : date,
+    date,
     lobbyMinutes: row.lobby_minutes || null,
     screenToken: row.screen_token ?? "",
     finalTop: row.status === "ended" ? (row.final_top ?? []) : null,
@@ -84,30 +92,35 @@ export async function listClubGames(
   page: number,
   perPage: number,
 ): Promise<Page<AdminGameSummary>> {
-  const res = await withPb(() =>
-    pb.collection("games").getList<AdminGameRow>(page, perPage, {
+  // shortcut: reads every game of the club on each call (1000 per PocketBase request, one
+  // request for most clubs) and orders them here, because PocketBase cannot sort "unfinished
+  // first, nearest date first" in one query. Fine for tens of games a season; upgrade to two
+  // paged queries (unfinished by starts_at ascending, finished descending) when a club has
+  // thousands.
+  const rows = await withPb(() =>
+    pb.collection("games").getFullList<AdminGameRow>({
       filter: pb.filter("club = {:clubId}", { clubId }),
       sort: "-created",
-      fields: "id,title,home_team,opponent,status,join_code,starts_at",
+      fields:
+        "id,title,home_team,opponent,status,join_code,starts_at,manual_start",
     }),
   );
+  const games = orderGames(rows.map(toAdminGame));
 
   return {
-    items: res.items.map((row) => {
-      const game = toAdminGame(row);
-      return {
-        id: game.id,
-        title: game.title,
-        homeTeam: game.homeTeam,
-        opponent: game.opponent,
-        status: game.status,
-        code: game.code,
-        startsAt: game.startsAt,
-      };
-    }),
-    page: res.page,
-    totalPages: res.totalPages,
-    totalItems: res.totalItems,
+    items: games.slice((page - 1) * perPage, page * perPage).map((game) => ({
+      id: game.id,
+      title: game.title,
+      homeTeam: game.homeTeam,
+      opponent: game.opponent,
+      status: game.status,
+      code: game.code,
+      startsAt: game.startsAt,
+      date: game.date,
+    })),
+    page,
+    totalPages: Math.ceil(games.length / perPage),
+    totalItems: games.length,
   };
 }
 
@@ -126,8 +139,22 @@ export async function getClubGame(
   }
 }
 
-function toPbDate(ms: number | null): string {
-  return ms === null ? "" : new Date(ms).toISOString();
+let manualStartReady = false;
+
+/**
+ * Without games.manual_start (its migration not applied yet) PocketBase drops the flag silently,
+ * and a game meant to be started by hand would be saved as one that starts at its planned day.
+ * Fail loudly instead; checked once, the first time a flag is written.
+ */
+async function assertManualStartColumn(): Promise<void> {
+  if (manualStartReady) return;
+  const games = await withPb(() => pb.collections.getOne("games"));
+  if (!games.fields.some((field) => field.name === "manual_start")) {
+    throw new Error(
+      "games.manual_start is missing: restart PocketBase to apply its migrations",
+    );
+  }
+  manualStartReady = true;
 }
 
 export async function createDraftGame(input: {
@@ -136,8 +163,11 @@ export async function createDraftGame(input: {
   title: string;
   homeTeam: string;
   opponent: string;
-  startsAt: number | null;
+  startsAt: number;
+  /** The manager starts it by hand: `startsAt` is then only the planned day. */
+  manual: boolean;
 }): Promise<AdminGame> {
+  await assertManualStartColumn();
   const row = await withPb(() =>
     pb.collection("games").create<AdminGameRow>({
       club: input.clubId,
@@ -145,7 +175,8 @@ export async function createDraftGame(input: {
       title: input.title,
       home_team: input.homeTeam,
       opponent: input.opponent,
-      starts_at: toPbDate(input.startsAt),
+      starts_at: new Date(input.startsAt).toISOString(),
+      manual_start: input.manual,
       status: "draft",
       // required in PB (1..30); the real value is set on publish
       lobby_minutes: 1,
@@ -160,7 +191,8 @@ export async function updateGameFields(
     title?: string;
     homeTeam?: string;
     opponent?: string;
-    startsAt?: number | null;
+    startsAt?: number;
+    manual?: boolean;
   },
 ): Promise<AdminGame> {
   const data: Record<string, unknown> = {};
@@ -168,7 +200,11 @@ export async function updateGameFields(
   if (patch.homeTeam !== undefined) data.home_team = patch.homeTeam;
   if (patch.opponent !== undefined) data.opponent = patch.opponent;
   if (patch.startsAt !== undefined) {
-    data.starts_at = toPbDate(patch.startsAt);
+    data.starts_at = new Date(patch.startsAt).toISOString();
+  }
+  if (patch.manual !== undefined) {
+    await assertManualStartColumn();
+    data.manual_start = patch.manual;
   }
 
   const row = await withPb(() =>
