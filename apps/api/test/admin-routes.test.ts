@@ -221,12 +221,13 @@ describe("access control", () => {
 
 describe("games", () => {
   it("lists only the club's games", async () => {
-    mocks.listClubGames.mockResolvedValue({ items: [], page: 2, totalPages: 3, totalItems: 25 });
+    mocks.listClubGames.mockResolvedValue({ upcoming: [], previous: [], previousTotal: 0 });
 
-    const res = await app.inject({ method: "GET", url: "/api/admin/games?page=2", headers: AUTH });
+    const res = await app.inject({ method: "GET", url: "/api/admin/games", headers: AUTH });
 
     expect(res.statusCode).toBe(200);
-    expect(mocks.listClubGames).toHaveBeenCalledWith("club_1", 2, 10);
+    expect(res.json()).toEqual({ upcoming: [], previous: [], previousTotal: 0 });
+    expect(mocks.listClubGames).toHaveBeenCalledWith("club_1");
   });
 
   it("creates a draft with the club's locale by default", async () => {

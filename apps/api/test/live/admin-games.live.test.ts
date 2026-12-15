@@ -95,7 +95,7 @@ describeLive("games started by hand against a live PocketBase", () => {
     expect((await client.collection("games").getOne(game.id)).manual_start).toBe(false);
   });
 
-  it("lists the games still to be played, nearest first, then the finished ones, newest first", async () => {
+  it("lists the games still to be played, nearest first, and the latest finished ones, newest first", async () => {
     const { listClubGames } = await import("../../src/repo/admin-games.js");
     const club = await client
       .collection("clubs")
@@ -114,15 +114,70 @@ describeLive("games started by hand against a live PocketBase", () => {
     await make("by hand 5 Mar", march + 4 * DAY_MS, true);
     await make("ended 20 Feb", march - 9 * DAY_MS, false, "ended");
     await make("timed 2 Mar", march + DAY_MS, false);
+    await make("cancelled 25 Feb", march - 4 * DAY_MS, false, "cancelled");
+    await make("ended 30 Dec", march - 61 * DAY_MS, false, "ended");
+    await make("ended 31 Dec", march - 60 * DAY_MS, false, "ended");
+    await make("ended 1 Jan", march - 59 * DAY_MS, false, "ended");
 
-    const first = await listClubGames(club.id, 1, 3);
-    expect(first.items.map((g) => g.title)).toEqual(["timed 2 Mar", "by hand 5 Mar", "draft 9 Mar"]);
-    expect(first.totalItems).toBe(5);
-    expect(first.totalPages).toBe(2);
-    const second = await listClubGames(club.id, 2, 3);
-    expect(second.items.map((g) => g.title)).toEqual(["ended 20 Feb", "ended 1 Feb"]);
+    const { upcoming, previous, previousTotal } = await listClubGames(club.id);
+
+    expect(upcoming.map((g) => g.title)).toEqual(["timed 2 Mar", "by hand 5 Mar", "draft 9 Mar"]);
+    // A cancelled game is finished too; only the latest five are read, the total counts them all.
+    expect(previous.map((g) => g.title)).toEqual([
+      "cancelled 25 Feb",
+      "ended 20 Feb",
+      "ended 1 Feb",
+      "ended 1 Jan",
+      "ended 31 Dec",
+    ]);
+    expect(previousTotal).toBe(6);
     // A game started by hand shows its planned day, and has no start time.
-    expect(first.items[1]).toMatchObject({ startsAt: null, date: march + 4 * DAY_MS });
+    expect(upcoming[1]).toMatchObject({ startsAt: null, date: march + 4 * DAY_MS });
+  });
+
+  it("lists nothing for a club with no games", async () => {
+    const { listClubGames } = await import("../../src/repo/admin-games.js");
+    const club = await client
+      .collection("clubs")
+      .create({ name: `Empty ${run}`, slug: `empty-${run}` });
+    created.push(["clubs", club.id]);
+
+    expect(await listClubGames(club.id)).toEqual({ upcoming: [], previous: [], previousTotal: 0 });
+  });
+
+  it("lists the quiz size from the saved schedule, the big screen token and the players of an ended game", async () => {
+    const { listClubGames } = await import("../../src/repo/admin-games.js");
+    const { buildSchedule } = await import("@rp/shared");
+    const club = await client
+      .collection("clubs")
+      .create({ name: `Summary ${run}`, slug: `summary-${run}` });
+    created.push(["clubs", club.id]);
+
+    const schedule = buildSchedule([{ kind: "quiz" }, { kind: "quiz" }]);
+    const published = await draft(DAY, false, club.id);
+    created.push(["games", published.id]);
+    await client.collection("games").update(published.id, { status: "lobby", schedule });
+    const unpublished = await draft(DAY + 1, false, club.id);
+    created.push(["games", unpublished.id]);
+    const ended = await draft(DAY - 7 * 24 * 60 * 60 * 1000, false, club.id);
+    created.push(["games", ended.id]);
+    await client.collection("games").update(ended.id, { status: "ended" });
+    await client.collection("game_stats").create({ game: ended.id, club: club.id, played: 12 });
+
+    const { upcoming, previous } = await listClubGames(club.id);
+    const byId = new Map([...upcoming, ...previous].map((game) => [game.id, game]));
+
+    expect(byId.get(published.id)).toMatchObject({
+      questionCount: 2,
+      durationMs: schedule.endsAt,
+      played: null,
+    });
+    // A draft has no schedule yet; an ended game's players come from game_stats.
+    expect(byId.get(unpublished.id)).toMatchObject({ questionCount: null, durationMs: null, played: null });
+    expect(byId.get(ended.id)).toMatchObject({ played: 12 });
+    const token = (await client.collection("games").getOne(published.id)).screen_token;
+    expect(token).toHaveLength(24);
+    expect(byId.get(published.id)?.screenToken).toBe(token);
   });
 
   it("deletes a game with its questions, quiz and players (no orphans)", async () => {

@@ -60,8 +60,23 @@ export type AdminGame = {
 
 export type AdminGameSummary = Pick<
   AdminGame,
-  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt" | "date"
->;
+  | "id"
+  | "title"
+  | "homeTeam"
+  | "opponent"
+  | "status"
+  | "code"
+  | "startsAt"
+  | "date"
+  | "screenToken"
+> & {
+  /** Null for a draft: its schedule is built when it is published. */
+  questionCount: number | null;
+  /** How long the quiz itself runs; null for a draft. */
+  durationMs: number | null;
+  /** Players of an ended game; null for the rest and for games that ended before game_stats. */
+  played: number | null;
+};
 
 export type Page<T> = {
   items: T[];
@@ -116,10 +131,17 @@ export async function updateClub(patch: {
 
 /* ───────── games ───────── */
 
-export async function listGames(page: number): Promise<Page<AdminGameSummary>> {
-  const { data } = await http.get<Page<AdminGameSummary>>("/admin/games", {
-    params: { page },
-  });
+export type GamesOverview = {
+  /** Every game still to be played, the nearest day first. */
+  upcoming: AdminGameSummary[];
+  /** The latest finished games, the newest first. */
+  previous: AdminGameSummary[];
+  /** All the finished games; `previous` holds only the latest few. */
+  previousTotal: number;
+};
+
+export async function listGames(): Promise<GamesOverview> {
+  const { data } = await http.get<GamesOverview>("/admin/games");
   return data;
 }
 

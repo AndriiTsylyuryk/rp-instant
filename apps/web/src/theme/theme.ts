@@ -24,6 +24,8 @@ export const colors = {
   teal: "#188079",
   tealDark: "#08525a",
   tealTint: "#eefaf6",
+  /** Admin: the "starts automatically" pill, a step darker than the tint. */
+  tealSoft: "#daf1e9",
   red: "#d4483c",
   redTint: "#feedeb",
   redBorder: "#f5b9b0",

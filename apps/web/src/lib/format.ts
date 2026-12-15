@@ -7,6 +7,25 @@ export function formatDay(ms: number | null): string {
       });
 }
 
+/**
+ * A day as the parts of a date block: "Sat", "05", "Dec". The cabinet is in English, so
+ * the words are English whatever the browser's language is.
+ */
+export function dayParts(ms: number): { weekday: string; day: string; month: string } {
+  const date = new Date(ms);
+  return {
+    weekday: date.toLocaleDateString("en-US", { weekday: "short" }),
+    day: pad2(date.getDate()),
+    month: date.toLocaleDateString("en-US", { month: "short" }),
+  };
+}
+
+/** How long a quiz runs: 185000 -> "3 min", 40000 -> "40 s". */
+export function formatDuration(ms: number): string {
+  const seconds = Math.round(ms / 1000);
+  return seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
+}
+
 const SUFFIX: Record<string, string> = {
   one: "st",
   two: "nd",

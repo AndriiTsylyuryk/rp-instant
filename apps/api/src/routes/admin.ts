@@ -16,7 +16,6 @@ import {
   GameFieldsPatch,
   IdParam,
   MIN_GAME_QUESTIONS,
-  PageQuery,
   QuestionsBody,
 } from "../admin/validation.js";
 import { csrfGuard, requireRole } from "../auth/guards.js";
@@ -51,7 +50,6 @@ import {
   updateBankItem,
 } from "../repo/question-bank.js";
 
-const GAMES_PER_PAGE = 10;
 const MIN_LEAD_MS = 5_000;
 const MAX_PIN_ATTEMPTS = 8;
 /**
@@ -150,10 +148,7 @@ export async function adminRoutes(app: FastifyInstance) {
     },
   );
 
-  app.get("/admin/games", read, async (req) => {
-    const { page } = PageQuery.parse(req.query);
-    return listClubGames(clubIdOf(req), page, GAMES_PER_PAGE);
-  });
+  app.get("/admin/games", read, async (req) => listClubGames(clubIdOf(req)));
 
   app.post("/admin/games", write, async (req) => {
     const body = GameFieldsBody.parse(req.body);

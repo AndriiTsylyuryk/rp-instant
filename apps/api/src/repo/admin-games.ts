@@ -1,6 +1,5 @@
 import type { LeaderboardRow, Schedule } from "@rp/shared";
 import { ClientResponseError } from "pocketbase";
-import { orderGames } from "../admin/game-order.js";
 import type { QuestionInput } from "../admin/validation.js";
 import { logger } from "../logger.js";
 import { pb, withPb } from "./pb.js";
@@ -20,6 +19,7 @@ type AdminGameRow = {
   manual_start: boolean;
   lobby_minutes: number | null;
   screen_token: string | null;
+  schedule: Schedule | null;
   final_top: LeaderboardRow[] | null;
   ended_at: string | null;
 };
@@ -44,8 +44,23 @@ export type AdminGame = {
 
 export type AdminGameSummary = Pick<
   AdminGame,
-  "id" | "title" | "homeTeam" | "opponent" | "status" | "code" | "startsAt" | "date"
->;
+  | "id"
+  | "title"
+  | "homeTeam"
+  | "opponent"
+  | "status"
+  | "code"
+  | "startsAt"
+  | "date"
+  | "screenToken"
+> & {
+  /** From the schedule saved at publish, so null for a draft. */
+  questionCount: number | null;
+  /** How long the quiz itself runs (the countdown before it is not counted); null for a draft. */
+  durationMs: number | null;
+  /** Players of an ended game; null for the rest, and for games that ended before `game_stats`. */
+  played: number | null;
+};
 
 export type AdminQuestion = {
   id: string;
@@ -61,6 +76,18 @@ export type Page<T> = {
   page: number;
   totalPages: number;
   totalItems: number;
+};
+
+/** The finished games the Games screen lists; the rest are in Analytics. */
+const PREVIOUS_SHOWN = 5;
+
+export type GamesOverview = {
+  /** Every game still to be played, the nearest day first. */
+  upcoming: AdminGameSummary[];
+  /** The latest finished games, the newest first. */
+  previous: AdminGameSummary[];
+  /** All the finished games; `previous` holds only the latest few. */
+  previousTotal: number;
 };
 
 function toAdminGame(row: AdminGameRow): AdminGame {
@@ -87,40 +114,79 @@ function isNotFound(err: unknown): boolean {
   return err instanceof ClientResponseError && err.status === 404;
 }
 
-export async function listClubGames(
-  clubId: string,
-  page: number,
-  perPage: number,
-): Promise<Page<AdminGameSummary>> {
-  // shortcut: reads every game of the club on each call (1000 per PocketBase request, one
-  // request for most clubs) and orders them here, because PocketBase cannot sort "unfinished
-  // first, nearest date first" in one query. Fine for tens of games a season; upgrade to two
-  // paged queries (unfinished by starts_at ascending, finished descending) when a club has
-  // thousands.
-  const rows = await withPb(() =>
-    pb.collection("games").getFullList<AdminGameRow>({
-      filter: pb.filter("club = {:clubId}", { clubId }),
-      sort: "-created",
-      fields:
-        "id,title,home_team,opponent,status,join_code,starts_at,manual_start",
-    }),
-  );
-  const games = orderGames(rows.map(toAdminGame));
+function toSummary(row: AdminGameRow, played: number | null): AdminGameSummary {
+  const { id, title, homeTeam, opponent, status, code, startsAt, date, screenToken } =
+    toAdminGame(row);
+  return {
+    id,
+    title,
+    homeTeam,
+    opponent,
+    status,
+    code,
+    startsAt,
+    date,
+    screenToken,
+    questionCount: row.schedule?.questionCount ?? null,
+    durationMs: row.schedule?.endsAt ?? null,
+    played,
+  };
+}
+
+/**
+ * The Games screen: every game still to be played (drafts and games waiting for a manual start
+ * sit among them by their planned day), then the latest finished ones. PocketBase filters and
+ * sorts, so only the games that are shown are read. shortcut: all the unfinished games are
+ * read, because the screen lists them all; fine while a club has tens of them, page them when
+ * one has thousands.
+ */
+export async function listClubGames(clubId: string): Promise<GamesOverview> {
+  const fields =
+    "id,title,home_team,opponent,status,join_code,starts_at,manual_start,screen_token,schedule";
+  const [upcoming, previous] = await Promise.all([
+    withPb(() =>
+      pb.collection("games").getFullList<AdminGameRow>({
+        filter: pb.filter("club = {:clubId} && status != 'ended' && status != 'cancelled'", {
+          clubId,
+        }),
+        sort: "starts_at,-created",
+        fields,
+      }),
+    ),
+    withPb(() =>
+      pb.collection("games").getList<AdminGameRow>(1, PREVIOUS_SHOWN, {
+        filter: pb.filter("club = {:clubId} && (status = 'ended' || status = 'cancelled')", {
+          clubId,
+        }),
+        sort: "-starts_at,-created",
+        fields,
+      }),
+    ),
+  ]);
+
+  // Players are known only for a finished game, so only the listed ones are looked up.
+  const params: Record<string, unknown> = {};
+  const anyGame = previous.items
+    .map((row, i) => {
+      params[`g${i}`] = row.id;
+      return `game = {:g${i}}`;
+    })
+    .join(" || ");
+  const stats =
+    previous.items.length === 0
+      ? []
+      : await withPb(() =>
+          pb.collection("game_stats").getFullList<{ game: string; played: number | null }>({
+            filter: pb.filter(anyGame, params),
+            fields: "game,played",
+          }),
+        );
+  const played = new Map(stats.map((row) => [row.game, row.played ?? 0]));
 
   return {
-    items: games.slice((page - 1) * perPage, page * perPage).map((game) => ({
-      id: game.id,
-      title: game.title,
-      homeTeam: game.homeTeam,
-      opponent: game.opponent,
-      status: game.status,
-      code: game.code,
-      startsAt: game.startsAt,
-      date: game.date,
-    })),
-    page,
-    totalPages: Math.ceil(games.length / perPage),
-    totalItems: games.length,
+    upcoming: upcoming.map((row) => toSummary(row, null)),
+    previous: previous.items.map((row) => toSummary(row, played.get(row.id) ?? null)),
+    previousTotal: previous.totalItems,
   };
 }
 
