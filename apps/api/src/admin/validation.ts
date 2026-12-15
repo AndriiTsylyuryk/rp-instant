@@ -64,10 +64,6 @@ export const BankQuery = z.object({
     .optional(),
 });
 
-export const PageQuery = z.object({
-  page: z.coerce.number().int().min(1).max(1000).default(1),
-});
-
 export const IdParam = z.object({ id: PbId });
 
 export const ClubPatch = z

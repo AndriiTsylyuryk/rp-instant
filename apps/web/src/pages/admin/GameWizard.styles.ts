@@ -1,4 +1,4 @@
-import { Button, IconButton, Snackbar } from "@mui/material";
+import { Button, IconButton } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { colors, fonts } from "../../theme/theme";
 
@@ -129,10 +129,27 @@ export const Hint = styled("p")({
 
 export const Actions = styled("div")({
   display: "flex",
+  flexWrap: "wrap",
   justifyContent: "flex-end",
   gap: 10,
   paddingTop: 8,
 });
+
+/**
+ * "Delete game": plain red text at the left of the footer, under the buttons on a phone. The
+ * padding makes the target taller, the negative margin keeps the text in line with the fields.
+ */
+export const DeleteButton = styled(Button)(({ theme }) => ({
+  order: 1,
+  flexBasis: "calc(100% + 16px)", // the full row, negative margins included
+  justifyContent: "flex-start",
+  minHeight: 0,
+  margin: "0 -8px",
+  padding: "8px",
+  fontSize: "0.9375rem",
+  letterSpacing: "-0.005em",
+  [theme.breakpoints.up("sm")]: { order: 0, flexBasis: "auto", marginRight: "auto" },
+}));
 
 // ───── step 2: questions ─────
 
@@ -318,19 +335,3 @@ export const RemoveButton = styled(IconButton)({
   fontSize: "0.875rem",
 });
 
-/** "Saved to the question bank": a dark pill just under the header, gone after a few seconds. */
-export const Toast = styled(Snackbar)(({ theme }) => ({
-  [theme.breakpoints.up("md")]: { top: 79 },
-  "& .MuiSnackbarContent-root": {
-    minWidth: 0,
-    padding: "12px 18px 12px 16px",
-    borderRadius: 10,
-    backgroundColor: colors.ink,
-    boxShadow: "0 8px 24px rgba(8, 34, 39, 0.22)",
-    color: colors.white,
-    fontSize: "0.875rem",
-    fontWeight: 500,
-    lineHeight: 1.2,
-  },
-  "& .MuiSnackbarContent-message": { padding: 0 },
-}));

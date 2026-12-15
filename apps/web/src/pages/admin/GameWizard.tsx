@@ -23,6 +23,7 @@ import {
   createBankItem,
   createGame,
   DEFAULT_QUESTIONS,
+  deleteGame,
   getClub,
   getGame,
   MAX_QUESTIONS,
@@ -39,6 +40,7 @@ import type {
 import { AiDraftModal } from "../../components/AiDraftModal";
 import { BankPickerModal } from "../../components/BankPickerModal";
 import { QuestionModal } from "../../components/QuestionModal";
+import { Toast } from "../../components/Toast.styles";
 import { describeAdminError } from "../../lib/adminErrors";
 import {
   defaultStart,
@@ -46,13 +48,14 @@ import {
   toLocalInput,
 } from "../../lib/datetime";
 import sparkle from "../../assets/sparkle.svg";
-import { pad2 } from "../../lib/format";
+import { formatDuration, pad2 } from "../../lib/format";
 import {
   Actions,
   AiGradient,
   BankButton,
   Caption,
   Card,
+  DeleteButton,
   EditButton,
   Eyebrow,
   Heading,
@@ -70,7 +73,6 @@ import {
   Tag,
   ToolCard,
   Tools,
-  Toast,
   Workspace,
 } from "./GameWizard.styles";
 
@@ -201,6 +203,7 @@ export default function GameWizard() {
               setGame(saved);
             }
           }}
+          onDeleted={() => navigate("/admin/games", { replace: true })}
         />
       )}
 
@@ -242,10 +245,12 @@ function DetailsStep({
   club,
   game,
   onSaved,
+  onDeleted,
 }: {
   club: Club;
   game: AdminGame | null;
   onSaved: (game: AdminGame) => void;
+  onDeleted: () => void;
 }) {
   // The form holds when the countdown starts; the game itself starts COUNTDOWN_MS later.
   // A game started by hand has only its planned day.
@@ -274,6 +279,27 @@ function DetailsStep({
     },
   });
   const [serverError, setServerError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function remove() {
+    if (
+      !game ||
+      !window.confirm(
+        "Delete this game? It is removed with its questions and the PIN stops working. This cannot be undone.",
+      )
+    ) {
+      return;
+    }
+    setServerError(null);
+    setDeleting(true);
+    try {
+      await deleteGame(game.id);
+      onDeleted();
+    } catch (err) {
+      setServerError(describeAdminError(err));
+      setDeleting(false);
+    }
+  }
 
   const manual = useWatch({ control, name: "start" }) === "manual";
   const time = useWatch({ control, name: "time" });
@@ -365,10 +391,22 @@ function DetailsStep({
           <Alert severity="error">{fieldError ?? serverError}</Alert>
         )}
         <Actions>
+          {game && (
+            <DeleteButton
+              type="button"
+              variant="text"
+              color="error"
+              size="small"
+              disabled={deleting || isSubmitting}
+              onClick={() => void remove()}
+            >
+              Delete game
+            </DeleteButton>
+          )}
           <Button variant="outlined" component={Link} to="/admin/games">
             Cancel
           </Button>
-          <Button type="submit" variant="contained" loading={isSubmitting}>
+          <Button type="submit" variant="contained" loading={isSubmitting} disabled={deleting}>
             Next: questions →
           </Button>
         </Actions>
@@ -433,10 +471,7 @@ function QuestionsStep({
 
   const emptySlots = Math.max(0, DEFAULT_QUESTIONS - questions.length);
   // How long the quiz itself runs (the countdown before it is not counted).
-  const seconds = Math.round(
-    buildSchedule(questions.map(() => ({ kind: "quiz" as const }))).endsAt / 1000,
-  );
-  const duration = seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
+  const quizMs = buildSchedule(questions.map(() => ({ kind: "quiz" as const }))).endsAt;
   const full = questions.length >= MAX_QUESTIONS;
 
   function replaceAt(index: number, question: QuestionDraft) {
@@ -561,7 +596,7 @@ function QuestionsStep({
           <PanelHead>
             <h2>
               {questions.length} {questions.length === 1 ? "question" : "questions"}
-              {seconds > 0 && <span> · about {duration}</span>}
+              {quizMs > 0 && <span> · about {formatDuration(quizMs)}</span>}
             </h2>
             {draftState && (
               <p role="status">
