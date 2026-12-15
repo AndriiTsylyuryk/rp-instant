@@ -1,39 +1,24 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { DataGrid } from "@mui/x-data-grid";
-import type { GridColDef } from "@mui/x-data-grid";
+import { useParams } from "react-router-dom";
+import { Alert } from "@mui/material";
 import { getFan } from "../../api/admin";
-import type { FanDetail as Detail, FanGameRow } from "../../api/admin";
+import type { FanDetail as Detail } from "../../api/admin";
 import { describeAdminError } from "../../lib/adminErrors";
-import { formatDay, ordinal } from "../../lib/format";
-
-const COLUMNS: GridColDef<FanGameRow>[] = [
-  {
-    field: "opponent",
-    headerName: "Game",
-    flex: 1,
-    valueFormatter: (value: string) => `vs ${value}`,
-  },
-  {
-    field: "playedAt",
-    headerName: "Date",
-    width: 120,
-    valueFormatter: (value: number | null) => formatDay(value),
-  },
-  {
-    field: "right",
-    headerName: "Right",
-    width: 100,
-    valueGetter: (_, row) => `${row.right} / ${row.questions}`,
-  },
-  { field: "points", headerName: "Points", type: "number", width: 110 },
-  {
-    field: "finish",
-    headerName: "Finish",
-    width: 100,
-    valueFormatter: (value: number | null) => ordinal(value),
-  },
-];
+import { dayLabel, formatPoints, ordinal } from "../../lib/format";
+import {
+  BackLink,
+  Card,
+  CardTitle,
+  Eyebrow,
+  FanPage,
+  Heading,
+  Label,
+  Note,
+  Stat,
+  Stats,
+  Table,
+  Title,
+} from "./FanDetail.styles";
 
 export default function FanDetail() {
   const { id = "" } = useParams();
@@ -50,48 +35,75 @@ export default function FanDetail() {
     };
   }, [id]);
 
-  if (!data) {
-    return error ? <p role="alert">{error}</p> : <p>Loading…</p>;
-  }
-
-  const { fan, games } = data;
-
   return (
-    <div>
-      <p>
-        <Link to="/admin/fans">← All fans</Link>
-      </p>
-      <h1>{fan.nickname}</h1>
-      <p className="muted">
-        Joined {formatDay(fan.joinedAt)} · {fan.games} games
-      </p>
+    <FanPage>
+      <BackLink to="/admin/fans">← All fans</BackLink>
 
-      <div className="stats">
-        <div className="stat">
-          <span className="muted">Rank</span>
-          <strong>{ordinal(fan.rank)}</strong>
-        </div>
-        <div className="stat">
-          <span className="muted">Points</span>
-          <strong>{fan.points}</strong>
-        </div>
-        <div className="stat">
-          <span className="muted">Right answers</span>
-          <strong>
-            {fan.right} / {fan.questions}
-          </strong>
-        </div>
-      </div>
+      {!data && (error ? <Alert severity="error">{error}</Alert> : <Note role="status">Loading fan…</Note>)}
 
-      <h2>Games played</h2>
-      <DataGrid
-        rows={games}
-        columns={COLUMNS}
-        getRowId={(row) => row.gameId}
-        hideFooter
-        disableColumnMenu
-        disableRowSelectionOnClick
-      />
-    </div>
+      {data && (
+        <>
+          <Heading>
+            <Eyebrow>
+              Joined {dayLabel(data.fan.joinedAt)} · {data.fan.games}{" "}
+              {data.fan.games === 1 ? "game" : "games"}
+            </Eyebrow>
+            <Title>{data.fan.nickname}</Title>
+          </Heading>
+
+          <Stats>
+            <Stat>
+              <dt>Overall rank</dt>
+              <dd>{ordinal(data.fan.rank)}</dd>
+            </Stat>
+            <Stat>
+              <dt>Overall points</dt>
+              <dd>{formatPoints(data.fan.points)}</dd>
+            </Stat>
+            <Stat>
+              <dt>Right answers</dt>
+              <dd>
+                {data.fan.right} / {data.fan.questions}
+              </dd>
+            </Stat>
+          </Stats>
+
+          <Card>
+            <CardTitle>Games played</CardTitle>
+            <Table>
+              <thead>
+                <tr>
+                  <th scope="col">Game</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Right</th>
+                  <th scope="col">Points</th>
+                  <th scope="col">Finish</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.games.map((game) => (
+                  <tr key={game.gameId}>
+                    <td>vs {game.opponent}</td>
+                    <td>
+                      <Label>Date</Label>
+                      {dayLabel(game.playedAt, true)}
+                    </td>
+                    <td>
+                      <Label>Right</Label>
+                      {game.right} / {game.questions}
+                    </td>
+                    <td>{formatPoints(game.points)}</td>
+                    <td>
+                      <Label>Finish</Label>
+                      {game.finish === null ? "—" : ordinal(game.finish)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </Card>
+        </>
+      )}
+    </FanPage>
   );
 }
