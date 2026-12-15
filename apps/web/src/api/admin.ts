@@ -353,6 +353,7 @@ export type AnalyticsGame = {
   signedUp: number;
   rightTotal: number;
   questionCount: number;
+  attendance: number | null;
 };
 
 export type Analytics = {
