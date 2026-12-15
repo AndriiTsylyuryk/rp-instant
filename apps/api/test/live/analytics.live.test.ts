@@ -100,6 +100,7 @@ describeLive("analytics against a live PocketBase", () => {
       [games[1], 1, 1, 1],
     ]);
     expect(res.games[0].opponent).toBe("Opponent 1");
+    expect(res.games[0].attendance).toBeNull(); // nobody typed the arena's head count in
   });
 
   it("limits the games to the date range", async () => {

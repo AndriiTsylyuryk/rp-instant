@@ -14,7 +14,7 @@ import { AiDraftModal } from "../../components/AiDraftModal";
 import { QuestionModal } from "../../components/QuestionModal";
 import { Toast } from "../../components/Toast.styles";
 import { describeAdminError } from "../../lib/adminErrors";
-import { dayParts } from "../../lib/format";
+import { dayLabel } from "../../lib/format";
 import {
   Actions,
   AiButton,
@@ -47,13 +47,6 @@ type ModalState = { kind: "new" } | { kind: "edit"; item: BankItem } | null;
 
 const FILTERS: (Topic | "")[] = ["", ...TOPICS];
 const SEARCH_DELAY_MS = 300;
-
-/** "21 Nov"; a dash for a question no game has used yet. */
-function lastUsed(ms: number | null): string {
-  if (ms === null) return "—";
-  const { day, month } = dayParts(ms);
-  return `${day} ${month}`;
-}
 
 /** Question bank tab: topic filter, search, create, edit, remove. One page of 10 at a time. */
 export default function AdminBank() {
@@ -245,7 +238,7 @@ export default function AdminBank() {
                     </td>
                     <td>
                       <Label>Last used</Label>
-                      {lastUsed(item.lastUsedAt)}
+                      {dayLabel(item.lastUsedAt)}
                     </td>
                     <td>
                       <Actions>

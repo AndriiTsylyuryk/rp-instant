@@ -23,7 +23,7 @@ type StatsRow = {
   right_total: number;
   question_count: number;
   questions: QuestionStat[] | null;
-  expand?: { game?: { opponent?: string; starts_at?: string } };
+  expand?: { game?: { opponent?: string; starts_at?: string; attendance?: number } };
 };
 
 const count = (collection: string, filter: string) =>
@@ -130,6 +130,8 @@ export type AnalyticsGame = {
   signedUp: number;
   rightTotal: number;
   questionCount: number;
+  /** What the manager typed in after the game; null until then (or while the column is missing). */
+  attendance: number | null;
 };
 
 export async function getAnalytics(
@@ -154,7 +156,7 @@ export async function getAnalytics(
         sort: "game.starts_at",
         expand: "game",
         fields:
-          "game,played,signed_up,right_total,question_count,expand.game.opponent,expand.game.starts_at",
+          "game,played,signed_up,right_total,question_count,expand.game.opponent,expand.game.starts_at,expand.game.attendance",
       }),
     ),
     count("fan_club_stats", pb.filter("club = {:clubId} && games >= 2", { clubId })),
@@ -172,6 +174,7 @@ export async function getAnalytics(
         signedUp: row.signed_up ?? 0,
         rightTotal: row.right_total ?? 0,
         questionCount: row.question_count ?? 0,
+        attendance: row.expand?.game?.attendance || null,
       }),
     ),
     truncated: res.totalItems > MAX_ANALYTICS_GAMES,

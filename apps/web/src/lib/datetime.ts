@@ -25,11 +25,7 @@ export function formatDateTime(ms: number | null): string {
   return ms === null ? "" : new Date(ms).toLocaleString();
 }
 
-/** The time of day only, on a 24-hour clock whatever the browser's language is: "20:45". */
+/** The time of day only, as the browser's language writes it: "20:45", or "08:45 PM". */
 export function formatTime(ms: number): string {
-  return new Date(ms).toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
+  return new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 }

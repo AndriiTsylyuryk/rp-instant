@@ -28,6 +28,12 @@ export const colors = {
   tealSoft: "#daf1e9",
   /** Admin: the outline of a chosen filter or page. */
   tealBorder: "#bfeedd",
+  /** Admin: the totals row of a table, a shade off the white card. */
+  surfaceSoft: "#fbfbfa",
+  /** Admin: the latest game's bar in the players chart; the others are `tealBorder`. */
+  tealBar: "#1f9293",
+  /** Small text on an `ink` card. */
+  mutedOnInk: "#c5d2d3",
   red: "#d4483c",
   redTint: "#feedeb",
   redBorder: "#f5b9b0",
