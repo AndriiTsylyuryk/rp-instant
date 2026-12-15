@@ -7,17 +7,25 @@ export function formatDay(ms: number | null): string {
       });
 }
 
-/**
- * A day as the parts of a date block: "Sat", "05", "Dec". The cabinet is in English, so
- * the words are English whatever the browser's language is.
- */
+/** A day as the parts of a date block: "Sat", "05", "Dec", the words in the browser's language. */
 export function dayParts(ms: number): { weekday: string; day: string; month: string } {
   const date = new Date(ms);
   return {
-    weekday: date.toLocaleDateString("en-US", { weekday: "short" }),
+    weekday: date.toLocaleDateString(undefined, { weekday: "short" }),
     day: pad2(date.getDate()),
-    month: date.toLocaleDateString("en-US", { month: "short" }),
+    month: date.toLocaleDateString(undefined, { month: "short" }),
   };
+}
+
+/** "12 Sep", or with the weekday, in the browser's language; "—" when there is no date. */
+export function dayLabel(ms: number | null, weekday = false): string {
+  return ms === null
+    ? "—"
+    : new Date(ms).toLocaleDateString(undefined, {
+        weekday: weekday ? "short" : undefined,
+        day: "2-digit",
+        month: "short",
+      });
 }
 
 /** "SK RoundPicks vs Flora"; the game's own title when a team is missing. */

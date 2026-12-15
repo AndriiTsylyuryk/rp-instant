@@ -7,7 +7,7 @@ import { endGame, getGame, setAttendance, startGameNow } from "../../api/admin";
 import type { AdminGame, AdminQuestion, GameStats } from "../../api/admin";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatTime } from "../../lib/datetime";
-import { dayParts, formatPoints, gameName, pad2 } from "../../lib/format";
+import { dayLabel, formatPoints, gameName, pad2 } from "../../lib/format";
 import Engagement from "./Engagement";
 import {
   Board,
@@ -186,11 +186,10 @@ export default function GameDetail() {
     game.status === "ended" || game.status === "cancelled"
       ? null
       : stageOf(game, live, now);
-  const { weekday, day, month } = dayParts(game.date);
   const today = new Date(game.date).toDateString() === new Date(now).toDateString();
   const screenUrl = `${window.location.origin}/screen/${game.screenToken}`;
   const ended = game.status === "ended";
-  const date = `${weekday} ${day} ${month}`;
+  const date = dayLabel(game.date, true);
   // An ended game is "Quiz finished." under its date and name; the others are named by the game.
   const eyebrow = ended ? `${date} · ${gameName(game)}` : today ? "Tonight" : date;
 

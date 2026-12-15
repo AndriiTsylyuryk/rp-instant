@@ -15,7 +15,7 @@ import { useAuth } from "../../auth/useAuth";
 import { Toast } from "../../components/Toast.styles";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatTime } from "../../lib/datetime";
-import { dayParts, formatDuration, gameName, pad2 } from "../../lib/format";
+import { dayLabel, dayParts, formatDuration, gameName, pad2 } from "../../lib/format";
 import {
   ActionButton,
   Actions,
@@ -273,16 +273,13 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
 
 function PreviousItem({ game }: { game: AdminGameSummary }) {
   const name = gameName(game);
-  const { weekday, day, month } = dayParts(game.date);
   const ended = game.status === "ended";
   const link = ended ? "Results" : "Open";
 
   return (
     <PastItem>
       <h3>{name}</h3>
-      <PastDate>
-        {weekday} {day} {month}
-      </PastDate>
+      <PastDate>{dayLabel(game.date, true)}</PastDate>
       <PastPlayed>
         {!ended ? "Cancelled" : game.played !== null && `${game.played} played`}
       </PastPlayed>
