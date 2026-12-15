@@ -262,6 +262,14 @@ export default function GameDetail() {
                 <dd>{stats.newSignups}</dd>
               </Figure>
               <Figure>
+                <dt>Returning fans</dt>
+                <dd>{stats.returningFans}</dd>
+              </Figure>
+              <Figure>
+                <dt>Anonymous</dt>
+                <dd>{stats.anonymous}</dd>
+              </Figure>
+              <Figure>
                 <dt>Avg right</dt>
                 <dd>
                   {stats.played > 0 ? (stats.correctAnswers / stats.played).toFixed(1) : "–"} /{" "}

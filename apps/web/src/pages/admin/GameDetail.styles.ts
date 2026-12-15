@@ -138,14 +138,14 @@ export const TextAction = styled(Button)({
 
 const RING = "0 0 0 1px rgba(8, 34, 39, 0.06)";
 
-/** Two columns on a phone with the last figure across both, three in a row from a tablet. */
+/** Two columns with the odd last figure across both; all five in a row only where a label fits (lg). */
 export const Figures = styled("dl")(({ theme }) => ({
   display: "grid",
   gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
   gap: 16,
   "& > :last-child": { gridColumn: "1 / -1" },
-  [theme.breakpoints.up("sm")]: {
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+  [theme.breakpoints.up("lg")]: {
+    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
     "& > :last-child": { gridColumn: "auto" },
   },
 }));
