@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Fastify, { type FastifyInstance } from "fastify";
 import cookie from "@fastify/cookie";
+import { buildSchedule } from "@rp/shared";
 
 const mocks = vi.hoisted(() => ({
   getAuthSession: vi.fn(),
@@ -27,7 +28,9 @@ const mocks = vi.hoisted(() => ({
   archiveBankItem: vi.fn(),
   invalidateGameById: vi.fn(),
   endGame: vi.fn(),
+  reconcileStatus: vi.fn(),
   getGameStats: vi.fn(),
+  setAttendance: vi.fn(),
   listClubFans: vi.fn(),
   getFanDetail: vi.fn(),
   getAnalytics: vi.fn(),
@@ -48,6 +51,7 @@ vi.mock("../src/repo/admin-games.js", () => ({
   getGameQuestionsAdmin: mocks.getGameQuestionsAdmin,
   replaceGameQuestions: mocks.replaceGameQuestions,
   markBankUsed: mocks.markBankUsed,
+  setAttendance: mocks.setAttendance,
 }));
 vi.mock("../src/repo/fan-stats.js", () => ({
   listClubFans: mocks.listClubFans,
@@ -84,7 +88,10 @@ vi.mock("../src/game-cache.js", () => ({
 vi.mock("../src/questions-cache.js", () => ({
   invalidateQuestions: mocks.invalidateQuestions,
 }));
-vi.mock("../src/transitions.js", () => ({ endGame: mocks.endGame }));
+vi.mock("../src/transitions.js", () => ({
+  endGame: mocks.endGame,
+  reconcileStatus: mocks.reconcileStatus,
+}));
 
 import { registerErrorHandler } from "../src/errors.js";
 import { adminRoutes } from "../src/routes/admin.js";
@@ -773,6 +780,81 @@ describe("start and end", () => {
     const live = await app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
     expect(live.json().stats).toBeNull();
     expect(mocks.getGameStats).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a game nobody watched at its end", () => {
+  const open = () =>
+    app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
+
+  it("is finished through the engine when the manager opens it, so its page stops asking", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "live", code: "ABC234" }));
+    const engineGame = {
+      id: GAME_ID,
+      status: "live",
+      startsAt: NOW - 24 * 60 * 60_000,
+      schedule: buildSchedule([{ kind: "quiz" }]),
+    };
+    mocks.getGameById.mockResolvedValue(engineGame);
+
+    const res = await open();
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.reconcileStatus).toHaveBeenCalledWith(engineGame, { type: "final" });
+  });
+
+  it("is left alone when it is a draft or already finished", async () => {
+    for (const status of ["draft", "ended", "cancelled"]) {
+      mocks.getClubGame.mockResolvedValue(makeGame({ status }));
+      expect((await open()).statusCode).toBe(200);
+    }
+
+    expect(mocks.getGameById).not.toHaveBeenCalled();
+    expect(mocks.reconcileStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe("attendance", () => {
+  const put = (payload: unknown, headers = WRITE) =>
+    app.inject({
+      method: "PUT",
+      url: `/api/admin/games/${GAME_ID}/attendance`,
+      headers,
+      payload: payload as Record<string, unknown>,
+    });
+
+  it("saves how many people were in the arena", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "ended" }));
+
+    const res = await put({ attendance: 687 });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.setAttendance).toHaveBeenCalledWith(GAME_ID, 687);
+  });
+
+  it("rejects a number that is not a whole count of people", async () => {
+    for (const attendance of [0, -3, 12.5, 1_000_001, "687", null]) {
+      expect((await put({ attendance })).statusCode).toBe(400);
+    }
+    expect((await put({})).statusCode).toBe(400);
+    expect(mocks.setAttendance).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a game of another club", async () => {
+    mocks.getClubGame.mockResolvedValue(null);
+
+    const res = await put({ attendance: 687 });
+
+    expect(res.statusCode).toBe(404);
+    expect(mocks.getClubGame).toHaveBeenCalledWith(GAME_ID, "club_1");
+    expect(mocks.setAttendance).not.toHaveBeenCalled();
+  });
+
+  it("requires an allowed Origin", async () => {
+    const res = await put({ attendance: 687 }, AUTH);
+
+    expect(res.statusCode).toBe(403);
+    expect(mocks.setAttendance).not.toHaveBeenCalled();
   });
 });
 

@@ -180,6 +180,19 @@ describeLive("games started by hand against a live PocketBase", () => {
     expect(byId.get(published.id)?.screenToken).toBe(token);
   });
 
+  it("saves how many people were in the arena, and a manager can change it", async () => {
+    const { getClubGame, setAttendance } = await import("../../src/repo/admin-games.js");
+
+    const game = await draft(DAY, false);
+    created.push(["games", game.id]);
+    expect(game.attendance).toBeNull();
+
+    await setAttendance(game.id, 687);
+    expect((await getClubGame(game.id, clubId))?.attendance).toBe(687);
+    await setAttendance(game.id, 700);
+    expect((await getClubGame(game.id, clubId))?.attendance).toBe(700);
+  });
+
   it("deletes a game with its questions, quiz and players (no orphans)", async () => {
     const { deleteGame, replaceGameQuestions, getClubGame } = await import(
       "../../src/repo/admin-games.js"
