@@ -56,6 +56,8 @@ export type AdminGame = {
   screenToken: string;
   finalTop: LeaderboardRow[] | null;
   endedAt: number | null;
+  /** People in the arena, typed in by the manager after the game; null until then. */
+  attendance: number | null;
 };
 
 export type AdminGameSummary = Pick<
@@ -220,6 +222,10 @@ export async function startGameNow(id: string): Promise<void> {
 
 export async function endGame(id: string): Promise<void> {
   await http.post(`/admin/games/${id}/end`);
+}
+
+export async function setAttendance(id: string, attendance: number): Promise<void> {
+  await http.put(`/admin/games/${id}/attendance`, { attendance });
 }
 
 /* ───────── question bank ───────── */

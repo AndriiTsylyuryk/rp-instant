@@ -14,10 +14,6 @@ input:not([class]), select:not([class]), textarea:not([class]) { border: 1px sol
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .table { width: 100%; border-collapse: collapse; margin: 12px 0; }
 .table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.8em; background: var(--code-bg); }
-.badge-live { background: #c8e6c9; }
-.badge-lobby { background: #fff3cd; }
-.badge-ended { background: #e0e0e0; }
 .toolbar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
 .pager { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
 .muted { opacity: 0.7; font-size: 0.9em; }

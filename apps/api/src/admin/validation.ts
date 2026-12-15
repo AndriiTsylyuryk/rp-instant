@@ -45,6 +45,11 @@ export const GameFieldsPatch = GameFieldsBody.partial()
   // Changing how the game starts takes the date with it, or the game would keep an old one.
   .refine((patch) => patch.manual === undefined || patch.startsAt !== undefined);
 
+/** People in the arena; the cap only stops a typo. */
+export const AttendanceBody = z.object({
+  attendance: z.number().int().min(1).max(5000),
+});
+
 export const BankItemBody = QuestionFields.extend({
   topic: z.enum(BANK_TOPICS),
   origin: z.enum(BANK_ORIGINS).default("manual"),

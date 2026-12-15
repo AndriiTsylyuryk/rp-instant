@@ -6,6 +6,7 @@ import { withGameLock } from "../admin/game-lock.js";
 import { generateJoinCode } from "../admin/join-code.js";
 import {
   AiBody,
+  AttendanceBody,
   BankItemBody,
   BankItemPatch,
   BankQuery,
@@ -23,7 +24,8 @@ import { rateLimit } from "../auth/rate-limit.js";
 import { AppError } from "../errors.js";
 import { invalidateGameById } from "../game-cache.js";
 import { invalidateQuestions } from "../questions-cache.js";
-import { endGame } from "../transitions.js";
+import { computeState } from "../state.js";
+import { endGame, reconcileStatus } from "../transitions.js";
 import {
   createDraftGame,
   deleteGame,
@@ -32,6 +34,7 @@ import {
   listClubGames,
   markBankUsed,
   replaceGameQuestions,
+  setAttendance,
   tryPublishGame,
   updateGameFields,
   updateGameSchedule,
@@ -170,6 +173,13 @@ export async function adminRoutes(app: FastifyInstance) {
 
   app.get("/admin/games/:id", read, async (req) => {
     const game = await loadGame(req);
+    // The status flips to "ended" only when a player or the big screen asks for the state, so a game
+    // nobody watched at its end would stay live here for good, and its page would poll for good.
+    // Ask the same way: the page sees the result on its next poll.
+    if (game.status === "lobby" || game.status === "live") {
+      const engineGame = await getGameById(game.id);
+      if (engineGame) reconcileStatus(engineGame, computeState(engineGame, Date.now()).phase);
+    }
     return {
       game,
       questions: await getGameQuestionsAdmin(game.id),
@@ -332,6 +342,14 @@ export async function adminRoutes(app: FastifyInstance) {
       throw new AppError(404, "not_found");
     }
     await endGame(engineGame);
+    return { ok: true };
+  });
+
+  // Engagement = players / attendance. Changing it touches nothing the game runs on, so no lock.
+  app.put("/admin/games/:id/attendance", write, async (req) => {
+    const { attendance } = AttendanceBody.parse(req.body);
+    const game = await loadGame(req);
+    await setAttendance(game.id, attendance);
     return { ok: true };
   });
 

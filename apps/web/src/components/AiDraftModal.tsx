@@ -11,11 +11,19 @@ const MAX_AVOID = 30;
 type Props = {
   room: number;
   existing: string[];
+  /** The confirm button reads "{addLabel} (3)". */
+  addLabel?: string;
   onAdd: (questions: QuestionDraft[]) => void;
   onClose: () => void;
 };
 
-export function AiDraftModal({ room, existing, onAdd, onClose }: Props) {
+export function AiDraftModal({
+  room,
+  existing,
+  addLabel = "Add to game",
+  onAdd,
+  onClose,
+}: Props) {
   const maxCount = Math.max(1, Math.min(MAX_COUNT, room));
   const [count, setCount] = useState(Math.min(5, maxCount));
   const [drafts, setDrafts] = useState<QuestionDraft[] | null>(null);
@@ -119,7 +127,7 @@ export function AiDraftModal({ room, existing, onAdd, onClose }: Props) {
           disabled={drafts.length === 0}
           onClick={() => onAdd(drafts.slice(0, room))}
         >
-          Add to game ({shown})
+          {addLabel} ({shown})
         </button>
       </div>
 

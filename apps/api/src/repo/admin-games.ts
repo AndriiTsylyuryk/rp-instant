@@ -22,6 +22,7 @@ type AdminGameRow = {
   schedule: Schedule | null;
   final_top: LeaderboardRow[] | null;
   ended_at: string | null;
+  attendance: number | null;
 };
 
 export type AdminGame = {
@@ -40,6 +41,8 @@ export type AdminGame = {
   screenToken: string;
   finalTop: LeaderboardRow[] | null;
   endedAt: number | null;
+  /** People in the arena, typed in by the manager after the game; null until then. */
+  attendance: number | null;
 };
 
 export type AdminGameSummary = Pick<
@@ -107,6 +110,7 @@ function toAdminGame(row: AdminGameRow): AdminGame {
     screenToken: row.screen_token ?? "",
     finalTop: row.status === "ended" ? (row.final_top ?? []) : null,
     endedAt: row.ended_at ? new Date(row.ended_at).getTime() : null,
+    attendance: row.attendance || null,
   };
 }
 
@@ -277,6 +281,16 @@ export async function updateGameFields(
     pb.collection("games").update<AdminGameRow>(id, data),
   );
   return toAdminGame(row);
+}
+
+export async function setAttendance(id: string, attendance: number): Promise<void> {
+  const row = await withPb(() =>
+    pb.collection("games").update<{ attendance?: number }>(id, { attendance }),
+  );
+  // PocketBase drops a field it does not know without a word: its migration has not run yet.
+  if (row.attendance !== attendance) {
+    throw new Error("games.attendance is missing: restart PocketBase to apply its migrations");
+  }
 }
 
 export async function updateGameSchedule(

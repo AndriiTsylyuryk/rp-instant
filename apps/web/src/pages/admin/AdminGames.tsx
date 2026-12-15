@@ -15,7 +15,7 @@ import { useAuth } from "../../auth/useAuth";
 import { Toast } from "../../components/Toast.styles";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatTime } from "../../lib/datetime";
-import { dayParts, formatDuration, pad2 } from "../../lib/format";
+import { dayParts, formatDuration, gameName, pad2 } from "../../lib/format";
 import {
   ActionButton,
   Actions,
@@ -25,6 +25,7 @@ import {
   CreateButton,
   DateBlock,
   Game,
+  GameLink,
   Head,
   HeadLink,
   Item,
@@ -34,6 +35,7 @@ import {
   Page,
   PastDate,
   PastItem,
+  PastLink,
   PastPlayed,
   Pill,
   Scheduled,
@@ -64,10 +66,6 @@ const STEPS = [
     text: "Press “Start the countdown” to open the game with a 3-minute countdown. Scheduled games start on their own.",
   },
 ];
-
-/** "SK RoundPicks vs Flora"; the game's own title when a team is missing. */
-const gameName = (game: AdminGameSummary) =>
-  game.homeTeam && game.opponent ? `${game.homeTeam} vs ${game.opponent}` : game.title;
 
 function readStepsHidden(): boolean {
   try {
@@ -145,6 +143,8 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
   const variant = next ? "contained" : "outlined";
   const pin = `${game.code.slice(0, 3)} ${game.code.slice(3)}`;
   const screenPath = `/screen/${game.screenToken}`;
+  // A click on the card opens this: a draft goes on in the wizard, the rest open the game page.
+  const href = draft ? `/admin/games/${game.id}/edit?step=2` : `/admin/games/${game.id}`;
 
   let mode: { icon: string; title: string; note?: string };
   if (running) {
@@ -167,7 +167,7 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
     actions = (
       <ActionButton
         component={Link}
-        to={`/admin/games/${game.id}/edit?step=2`}
+        to={href}
         variant={variant}
         aria-label={`Continue setup of ${name}`}
       >
@@ -178,7 +178,7 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
     actions = (
       <ActionButton
         component={Link}
-        to={`/admin/games/${game.id}`}
+        to={href}
         variant={variant}
         aria-label={`Open ${name}`}
       >
@@ -229,7 +229,9 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
         <span>{month}</span>
       </DateBlock>
       <Game>
-        <h3>{name}</h3>
+        <h3>
+          <GameLink to={href}>{name}</GameLink>
+        </h3>
         <p>{meta}</p>
       </Game>
       <Mode>
@@ -284,9 +286,9 @@ function PreviousItem({ game }: { game: AdminGameSummary }) {
       <PastPlayed>
         {!ended ? "Cancelled" : game.played !== null && `${game.played} played`}
       </PastPlayed>
-      <TextLink to={`/admin/games/${game.id}`} aria-label={`${link}: ${name}`}>
+      <PastLink to={`/admin/games/${game.id}`} aria-label={`${link}: ${name}`}>
         {link}
-      </TextLink>
+      </PastLink>
     </PastItem>
   );
 }
