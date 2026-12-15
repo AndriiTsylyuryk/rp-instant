@@ -20,6 +20,10 @@ export function dayParts(ms: number): { weekday: string; day: string; month: str
   };
 }
 
+/** "SK RoundPicks vs Flora"; the game's own title when a team is missing. */
+export const gameName = (game: { homeTeam: string; opponent: string; title: string }): string =>
+  game.homeTeam && game.opponent ? `${game.homeTeam} vs ${game.opponent}` : game.title;
+
 /** How long a quiz runs: 185000 -> "3 min", 40000 -> "40 s". */
 export function formatDuration(ms: number): string {
   const seconds = Math.round(ms / 1000);

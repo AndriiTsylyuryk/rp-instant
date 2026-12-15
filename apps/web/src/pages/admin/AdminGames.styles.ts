@@ -149,6 +149,16 @@ const link = {
   "&:focus-visible": focusRing,
 };
 
+/**
+ * A link that covers its whole card or row, so a click anywhere opens it; the buttons and links
+ * inside the card sit above it (`z-index`). The focus ring is drawn around the card.
+ */
+const stretched = (radius: number) => ({
+  "&::after": { content: '""', position: "absolute" as const, inset: 0, borderRadius: radius },
+  "&:focus-visible": { outline: "none" },
+  "&:focus-visible::after": focusRing,
+});
+
 export const TextLink = styled(Link)({
   ...link,
   padding: "6px 0",
@@ -167,7 +177,15 @@ export const HeadLink = styled(TextLink)({
    On a phone everything stacks; the cells are placed by order and `gridColumn`, so an item
    without the share row (a draft) has no empty row. */
 
+/** The game's name: the link behind the whole card. */
+export const GameLink = styled(Link)({
+  color: "inherit",
+  "&:hover": { textDecoration: "underline" },
+  ...stretched(12),
+});
+
 export const Item = styled("li")(({ theme }) => ({
+  position: "relative",
   display: "grid",
   gridTemplateColumns: "56px minmax(0, 1fr)",
   alignItems: "center",
@@ -176,6 +194,7 @@ export const Item = styled("li")(({ theme }) => ({
   border: "1px solid transparent",
   borderRadius: 12,
   backgroundColor: colors.surface,
+  "&:hover": { borderColor: colors.borderStrong },
   "&[data-next]": { backgroundColor: colors.tealTint, borderColor: colors.teal },
   [theme.breakpoints.up("lg")]: {
     gridTemplateColumns: "56px minmax(0, 1fr) 240px 300px",
@@ -261,6 +280,8 @@ export const Mode = styled("div")(({ theme }) => ({
 }));
 
 export const Actions = styled("div")(({ theme }) => ({
+  position: "relative",
+  zIndex: 1,
   gridColumn: "1 / -1",
   display: "flex",
   flexWrap: "wrap",
@@ -313,6 +334,8 @@ export const TextButton = styled("button")({
 });
 
 export const Share = styled("div")(({ theme }) => ({
+  position: "relative",
+  zIndex: 1,
   gridColumn: "1 / -1",
   display: "flex",
   flexWrap: "wrap",
@@ -357,6 +380,7 @@ export const Chip = styled("button")({
 /* A finished game: name and link on a phone, one row with the date and players from a tablet. */
 
 export const PastItem = styled("li")(({ theme }) => ({
+  position: "relative",
   display: "grid",
   gridTemplateColumns: "auto minmax(0, 1fr) auto",
   gridTemplateAreas: '"name name link" "date played played"',
@@ -365,6 +389,7 @@ export const PastItem = styled("li")(({ theme }) => ({
   padding: "12px 16px",
   borderRadius: 10,
   backgroundColor: colors.surface,
+  "&:hover": { backgroundColor: colors.line },
   "& h3": {
     gridArea: "name",
     fontSize: "0.9375rem",
@@ -382,6 +407,9 @@ export const PastItem = styled("li")(({ theme }) => ({
     paddingBottom: 0,
   },
 }));
+
+/** "Results": the link behind the whole row. */
+export const PastLink = styled(TextLink)(stretched(10));
 
 export const PastDate = styled("span")({
   gridArea: "date",
