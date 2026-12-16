@@ -5,6 +5,7 @@ import clubsShot from "../assets/landing-clubs.png";
 import fansShot from "../assets/landing-fans.png";
 import { InkButton, LimeButton } from "../components/LandingButton.styles";
 import { PinEntry } from "../components/PinEntry";
+import { PrincipleCard } from "../components/PrincipleCard";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteNav } from "../components/SiteNav";
 import { shouldResumeGame } from "../lib/resumeGame";
@@ -25,7 +26,6 @@ import {
   Mission,
   MissionHead,
   Page,
-  Principle,
   Principles,
   Stat,
   Stats,
@@ -184,16 +184,8 @@ export default function Landing() {
             </Mission>
           </MissionHead>
           <Principles>
-            {PRINCIPLES.map(({ title, text, Icon }) => (
-              <Principle key={title}>
-                <span>
-                  <Icon size={24} />
-                </span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
-              </Principle>
+            {PRINCIPLES.map((principle) => (
+              <PrincipleCard key={principle.title} {...principle} />
             ))}
           </Principles>
         </Inner>

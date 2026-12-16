@@ -1,6 +1,6 @@
-import { styled } from "@mui/material/styles";
+import { alpha, styled } from "@mui/material/styles";
 import { colors, fonts } from "../theme/theme";
-import { Eyebrow, HeroContent } from "./Landing.styles";
+import { Eyebrow, Hero, HeroContent, HomeTitle, Lead, Principles } from "./Landing.styles";
 
 export const FansHeroContent = styled(HeroContent)(({ theme }) => ({
   paddingBottom: 56,
@@ -9,36 +9,125 @@ export const FansHeroContent = styled(HeroContent)(({ theme }) => ({
 
 export const DarkEyebrow = styled(Eyebrow)({ color: colors.lime });
 
+/** The hero of the fans page: its glow sits behind the PIN field, and the crowd closes it. */
+export const FansHero = styled(Hero)(({ theme }) => ({
+  "&::before": {
+    top: 408,
+    left: "calc(50% - 280px)",
+    width: 560,
+    height: 480,
+    backgroundColor: alpha(colors.teal, 0.45),
+    filter: "blur(100px)",
+  },
+  [theme.breakpoints.up("md")]: {
+    "&::before": { top: 260, left: "calc(50% - 550px)", width: 1100, height: 560 },
+  },
+}));
+
+/** The crowd picture follows, so the content has no space of its own below. */
+export const CrowdHeroContent = styled(HeroContent)(({ theme }) => ({
+  paddingBottom: 0,
+  [theme.breakpoints.up("md")]: { paddingBottom: 0 },
+}));
+
+export const FansTitle = styled(HomeTitle)(({ theme }) => ({
+  lineHeight: 0.96,
+  [theme.breakpoints.up("md")]: { fontSize: "clamp(3.5rem, 6.67vw, 6rem)" },
+}));
+
+export const FansLead = styled(Lead)(({ theme }) => ({
+  lineHeight: 1.55,
+  [theme.breakpoints.up("md")]: { maxWidth: 660 },
+}));
+
+// The crowd is one black-backed picture, laid over the hero with "screen" so only the silhouettes show.
+// Both fades are masks on the picture itself: a mask on a wrapper would cut it off from the hero it blends with.
+const FADE_TOP = "linear-gradient(to bottom, transparent 9.63%, #000 43.63%)";
+const FADE_SIDES = "linear-gradient(to right, transparent, #000 16%, #000 84%, transparent)";
+
+/** The crowd of the hero: cut as 350x290 on a phone (the picture 640 wide, shifted left 79 and down 32), 1200x440 on a desktop. */
+export const Crowd = styled("div")(({ theme }) => ({
+  position: "relative",
+  overflow: "hidden",
+  aspectRatio: "350 / 290",
+  marginTop: 40,
+  "& img": {
+    position: "absolute",
+    left: "-22.57%",
+    top: "11.03%",
+    width: "182.86%",
+    height: "94.48%",
+    maxWidth: "none",
+    mixBlendMode: "screen",
+    maskImage: `${FADE_TOP}, ${FADE_SIDES}`,
+    maskRepeat: "no-repeat",
+    maskComposite: "intersect",
+    // the masks are the size of the frame, not of the picture: 350/640 x 290/274, moved to where the frame is
+    maskSize: "54.69% 105.84%",
+    maskPosition: "27.24% 200%",
+  },
+  [theme.breakpoints.up("md")]: {
+    aspectRatio: "1200 / 440",
+    marginTop: 64,
+    "& img": {
+      inset: 0,
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      objectPosition: "50% 60.8%", // 45px of the 74px the picture overflows are cut at the top
+      maskSize: "100% 100%",
+      maskPosition: "0 0",
+    },
+  },
+}));
+
 export const Steps = styled("ol")(({ theme }) => ({
   display: "grid",
   gap: 16,
   listStyle: "none",
-  [theme.breakpoints.up("md")]: { gridTemplateColumns: "repeat(3, 1fr)" },
+  [theme.breakpoints.up("md")]: { gridTemplateColumns: "repeat(3, 1fr)", gap: 24 },
 }));
 
-export const Step = styled("li")({
+/** A step card: the number tile beside the text on a phone, above it on a desktop. */
+export const Step = styled("li")(({ theme }) => ({
   display: "flex",
-  flexDirection: "column",
-  gap: 12,
-  padding: 28,
+  alignItems: "flex-start",
+  gap: 16,
+  padding: 20,
   borderRadius: 20,
+  border: `1px solid ${alpha(colors.ink, 0.08)}`,
   backgroundColor: colors.white,
   "& > span": {
+    display: "grid",
+    placeItems: "center",
+    flex: "none",
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: colors.lime,
     fontFamily: fonts.mono,
-    fontSize: "0.8125rem",
+    fontSize: "0.9375rem",
     fontWeight: 500,
-    letterSpacing: "0.14em",
-    color: colors.teal,
+    letterSpacing: "0.1em",
+    color: colors.ink,
   },
+  "& > div": { display: "flex", flexDirection: "column", gap: 6 },
   "& h3": {
     fontFamily: fonts.heading,
-    fontSize: "1.625rem",
-    fontWeight: 800,
-    lineHeight: 1.1,
-    letterSpacing: "-0.02em",
+    fontSize: "1.25rem",
+    fontWeight: 600,
+    lineHeight: 1.15,
   },
-  "& p": { fontSize: "1rem", lineHeight: 1.55, color: colors.inkSoft },
-});
+  "& p": { fontSize: "1rem", lineHeight: 1.5, color: colors.inkSoft },
+  [theme.breakpoints.up("md")]: {
+    flexDirection: "column",
+    gap: 20,
+    padding: 28,
+    "& > span": { width: 48, height: 48 },
+    "& > div": { gap: 8 },
+    "& h3": { fontSize: "1.5rem" },
+  },
+}));
 
 /** Full-width dark band: the fan account pitch. */
 export const Account = styled("section")(({ theme }) => ({
@@ -50,9 +139,8 @@ export const Account = styled("section")(({ theme }) => ({
   "& h2": {
     fontFamily: fonts.heading,
     fontSize: "2.25rem",
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: 1,
-    letterSpacing: "-0.035em",
   },
   "& > div > p:not(:first-of-type)": { fontSize: "1rem", lineHeight: 1.55, color: colors.softOnDark, maxWidth: 560 },
   [theme.breakpoints.up("md")]: { marginTop: 120, "& h2": { fontSize: "3.5rem" } },
@@ -69,6 +157,7 @@ export const Checks = styled("ul")({
     alignItems: "flex-start",
     gap: 12,
     fontSize: "1rem",
+    fontWeight: 500,
     lineHeight: 1.45,
   },
   "& li::before": {
@@ -93,6 +182,48 @@ export const SignInRow = styled("div")({
   gap: 16,
   "& span": { fontSize: "0.9375rem", color: colors.faintOnDark },
 });
+
+/** The fan account band: the pitch on the left, a phone on the right that sits on the band's bottom edge on a phone. */
+export const FanAccount = styled(Account)(({ theme }) => ({
+  position: "relative",
+  overflow: "hidden",
+  isolation: "isolate",
+  paddingBottom: 0,
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    zIndex: -1,
+    top: 539,
+    left: "calc(50% - 260px)",
+    width: 520,
+    height: 460,
+    borderRadius: "50%",
+    backgroundColor: alpha(colors.teal, 0.5),
+    filter: "blur(90px)",
+  },
+  "& > div": { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", justifyItems: "start" },
+  "& > div > figure": { justifySelf: "stretch", marginTop: 16 },
+  [theme.breakpoints.up("md")]: {
+    marginTop: 140,
+    paddingTop: 140,
+    "&::before": { top: 120, left: "calc(50% - 20px)", width: 700, height: 500 },
+    "& h2": { fontSize: "clamp(2.5rem, 4.45vw, 4rem)" },
+    "& > div": { gridTemplateColumns: "minmax(0, 1fr) 321px", alignItems: "start" },
+    "& > div > p:not(:first-of-type)": { maxWidth: "none", fontSize: "1.125rem" },
+    "& > div > div": { paddingBottom: 140 }, // the pitch ends 140px above the band's edge, the phone does not
+    "& > div > figure": { gridColumn: 2, gridRow: "1 / span 5", marginTop: 0 },
+  },
+}));
+
+/** The phone of the account band, centred in its frame and already cut at the bottom (560px tall on a desktop, 440px on a phone). */
+export const PhoneShot = styled("figure")({
+  "& img": { display: "block", width: "100%", maxWidth: 280.8, height: "auto", margin: "0 auto" },
+});
+
+/** Four benefit cards in a row: the "good to know" facts. */
+export const FourPrinciples = styled(Principles)(({ theme }) => ({
+  [theme.breakpoints.up("md")]: { gridTemplateColumns: "repeat(4, 1fr)" },
+}));
 
 export const GoodToKnow = styled("ul")(({ theme }) => ({
   display: "grid",
@@ -120,9 +251,8 @@ export const GoodToKnow = styled("ul")(({ theme }) => ({
   "& h3": {
     fontFamily: fonts.heading,
     fontSize: "1.625rem",
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: 1.1,
-    letterSpacing: "-0.02em",
   },
   "& p": { fontSize: "1rem", lineHeight: 1.5, color: colors.inkSoft },
 }));
@@ -155,7 +285,7 @@ export const EmailCard = styled("div")({
   "& > a:first-of-type": {
     fontFamily: fonts.heading,
     fontSize: "1.375rem",
-    fontWeight: 800,
+    fontWeight: 700,
     overflowWrap: "anywhere",
     color: colors.white,
   },

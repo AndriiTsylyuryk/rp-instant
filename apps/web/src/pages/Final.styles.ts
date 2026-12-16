@@ -23,9 +23,8 @@ export const WinnerName = styled("p")({
   margin: "10px 0 8px",
   fontFamily: fonts.heading,
   fontSize: "2.125rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1,
-  letterSpacing: "-0.045em",
   color: colors.white,
 });
 
@@ -34,9 +33,8 @@ export const Place = styled("p")({
   textAlign: "center",
   fontFamily: fonts.heading,
   fontSize: "2.75rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1,
-  letterSpacing: "-0.04em",
 });
 
 export const Actions = styled("div")({

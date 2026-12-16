@@ -34,17 +34,15 @@ export const Tonight = styled(Card)({
 export const Place = styled("strong")({
   fontFamily: fonts.heading,
   fontSize: "2.5rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1,
-  letterSpacing: "-0.04em",
 });
 
 export const Points = styled("strong")({
   fontFamily: fonts.heading,
   fontSize: "1.625rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1,
-  letterSpacing: "-0.03em",
   color: "#0e7d88",
 });
 
@@ -66,6 +64,6 @@ export const HistoryBox = styled(TableContainer)({
   "& td:last-child strong": {
     fontFamily: fonts.heading,
     fontSize: "1rem",
-    fontWeight: 800,
+    fontWeight: 700,
   },
 });

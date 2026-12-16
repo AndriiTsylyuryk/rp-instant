@@ -12,8 +12,8 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
     "@fontsource/dm-mono": "^5.3.1",
     "@hookform/resolvers": "^7.0.10",
     "@mui/material": "^9.6.0",

@@ -68,10 +68,9 @@ export const Clock = styled("div")({
 /** "3:00", "20:45" or "Live": the big teal figure. */
 export const Digits = styled("p")(({ theme }) => ({
   fontFamily: fonts.heading,
-  fontWeight: 800,
+  fontWeight: 700,
   fontSize: "4.5rem",
   lineHeight: 0.9,
-  letterSpacing: "-0.02em",
   color: colors.teal,
   whiteSpace: "nowrap",
   [theme.breakpoints.up("sm")]: { fontSize: "6rem" },
@@ -168,9 +167,8 @@ export const Figure = styled("div")(({ theme }) => ({
     paddingTop: 12,
     fontFamily: fonts.heading,
     fontSize: "2rem",
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: "40px",
-    letterSpacing: "-0.02em",
     color: colors.ink,
     [theme.breakpoints.up("sm")]: { fontSize: "2.5rem" },
   },
@@ -207,9 +205,8 @@ export const Winner = styled("div")(({ theme }) => ({
   "& strong": {
     fontFamily: fonts.heading,
     fontSize: "2rem",
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: "40px",
-    letterSpacing: "-0.02em",
     color: colors.ink,
     overflowWrap: "anywhere",
   },

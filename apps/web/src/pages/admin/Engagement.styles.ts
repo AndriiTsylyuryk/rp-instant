@@ -51,9 +51,8 @@ export const Score = styled("p")({
   columnGap: 12,
   fontFamily: fonts.heading,
   fontSize: "3rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1,
-  letterSpacing: "-0.02em",
   color: colors.ink,
   "& span": {
     fontFamily: fonts.body,

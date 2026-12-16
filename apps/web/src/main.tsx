@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { CssBaseline, GlobalStyles, ThemeProvider } from "@mui/material";
 import "@fontsource-variable/geist";
-import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/google-sans-flex";
 import "@fontsource/dm-mono/400.css";
 import "@fontsource/dm-mono/500.css";
 import "./styles/scaffold.css";

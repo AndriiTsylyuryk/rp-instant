@@ -44,7 +44,7 @@ export const colors = {
 
 export const fonts = {
   body: "'Geist Variable', system-ui, sans-serif",
-  heading: "'Bricolage Grotesque Variable', system-ui, sans-serif",
+  heading: "'Google Sans Flex Variable', system-ui, sans-serif",
   mono: "'DM Mono', ui-monospace, monospace",
 };
 
@@ -54,7 +54,7 @@ const CONTAINER_MAX_WIDTH = 1212;
 // Mobile first: base styles are for phones, wider screens only add `up(...)`.
 const { breakpoints } = createTheme();
 
-const heading = { fontFamily: fonts.heading, fontWeight: 800 };
+const heading = { fontFamily: fonts.heading, fontWeight: 700 };
 
 /** The status banner of the fan screens. */
 const alert = (
@@ -91,14 +91,12 @@ export const theme = createTheme({
       ...heading,
       fontSize: "1.75rem",
       lineHeight: 1.05,
-      letterSpacing: "-0.04em",
-      [breakpoints.up("md")]: { fontSize: "2.25rem", letterSpacing: "-0.02em" },
+      [breakpoints.up("md")]: { fontSize: "2.25rem" },
     },
     h2: {
       ...heading,
       fontSize: "1.25rem",
       lineHeight: 1.2,
-      letterSpacing: "-0.02em",
       [breakpoints.up("md")]: { fontSize: "1.5rem" },
     },
     overline: {

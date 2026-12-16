@@ -123,8 +123,10 @@ export default function ForClubs() {
           <Steps as="ul">
             {WHY.map(([title, text]) => (
               <Step key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </Step>
             ))}
           </Steps>
@@ -144,8 +146,10 @@ export default function ForClubs() {
             {STEPS.map(([title, text], i) => (
               <Step key={title}>
                 <span aria-hidden>{pad2(i + 1)}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </Step>
             ))}
           </Steps>
