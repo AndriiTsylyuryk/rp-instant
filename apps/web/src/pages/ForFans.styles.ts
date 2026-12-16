@@ -2,11 +2,6 @@ import { alpha, styled } from "@mui/material/styles";
 import { colors, fonts } from "../theme/theme";
 import { Eyebrow, Hero, HeroContent, HomeTitle, Lead, Principles } from "./Landing.styles";
 
-export const FansHeroContent = styled(HeroContent)(({ theme }) => ({
-  paddingBottom: 56,
-  [theme.breakpoints.up("md")]: { paddingBottom: 96 },
-}));
-
 export const DarkEyebrow = styled(Eyebrow)({ color: colors.lime });
 
 /** The hero of the fans page: its glow sits behind the PIN field, and the crowd closes it. */
@@ -220,73 +215,8 @@ export const PhoneShot = styled("figure")({
   "& img": { display: "block", width: "100%", maxWidth: 280.8, height: "auto", margin: "0 auto" },
 });
 
-/** Four benefit cards in a row: the "good to know" facts. */
+/** Four benefit cards in a row (two on a small desktop). */
 export const FourPrinciples = styled(Principles)(({ theme }) => ({
-  [theme.breakpoints.up("md")]: { gridTemplateColumns: "repeat(4, 1fr)" },
+  [theme.breakpoints.up("md")]: { gridTemplateColumns: "repeat(2, 1fr)" },
+  [theme.breakpoints.up("lg")]: { gridTemplateColumns: "repeat(4, 1fr)" },
 }));
-
-export const GoodToKnow = styled("ul")(({ theme }) => ({
-  display: "grid",
-  listStyle: "none",
-  [theme.breakpoints.up("md")]: { gridTemplateColumns: "1fr 1fr", columnGap: 32 },
-  "& li": {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 12,
-    padding: "28px 0",
-    borderTop: `2px solid ${colors.ink}`,
-  },
-  "& li::before": {
-    content: '"✓"',
-    display: "grid",
-    placeItems: "center",
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    backgroundColor: colors.lime,
-    fontWeight: 700,
-    color: colors.ink,
-  },
-  "& h3": {
-    fontFamily: fonts.heading,
-    fontSize: "1.625rem",
-    fontWeight: 700,
-    lineHeight: 1.1,
-  },
-  "& p": { fontSize: "1rem", lineHeight: 1.5, color: colors.inkSoft },
-}));
-
-/** Contact band of the clubs page. */
-export const Contact = styled(Account)({
-  "& > div": { gap: 20 },
-  "& + footer": { marginTop: 0 }, // dark band flows straight into the dark footer
-});
-
-export const EmailCard = styled("div")({
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
-  gap: 16,
-  width: "100%",
-  maxWidth: 560,
-  padding: 28,
-  borderRadius: 20,
-  backgroundColor: "rgba(255, 255, 255, 0.06)",
-  border: "1px solid rgba(255, 255, 255, 0.14)",
-  "& > p:first-of-type": {
-    fontFamily: fonts.mono,
-    fontSize: "0.75rem",
-    fontWeight: 500,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: colors.mint,
-  },
-  "& > a:first-of-type": {
-    fontFamily: fonts.heading,
-    fontSize: "1.375rem",
-    fontWeight: 700,
-    overflowWrap: "anywhere",
-    color: colors.white,
-  },
-});

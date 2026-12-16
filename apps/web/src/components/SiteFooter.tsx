@@ -29,7 +29,7 @@ export function SiteFooter() {
               <h3>RoundPicks</h3>
               <TextLink to="/fans">For fans</TextLink>
               <TextLink to="/clubs">For clubs</TextLink>
-              <PlainLink href="/#mission">About us</PlainLink>
+              <TextLink to="/about">About us</TextLink>
               <TextLink to="/join">Join a game</TextLink>
             </nav>
             <nav aria-label="For clubs">

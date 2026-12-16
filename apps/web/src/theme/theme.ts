@@ -32,6 +32,8 @@ export const colors = {
   surfaceSoft: "#fbfbfa",
   /** Admin: the latest game's bar in the players chart; the others are `tealBorder`. */
   tealBar: "#1f9293",
+  /** Clubs page: the players line of the hero chart. */
+  tealBright: "#34b2a6",
   /** Small text on an `ink` card. */
   mutedOnInk: "#c5d2d3",
   red: "#d4483c",

@@ -31,11 +31,3 @@ export const InkButton = styled(Button)({
   color: colors.white,
   "&:hover": { backgroundColor: colors.ink, filter: "brightness(1.2)" },
 }) as typeof Button;
-
-/** Secondary button on a dark background. */
-export const OutlineButton = styled(Button)({
-  ...base,
-  border: "1px solid rgba(255, 255, 255, 0.28)",
-  color: colors.white,
-  "&:hover": { borderColor: colors.white, backgroundColor: "transparent" },
-}) as typeof Button;
