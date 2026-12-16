@@ -23,6 +23,7 @@ const FanDetail = lazy(() => import("./pages/admin/FanDetail"));
 const AdminBank = lazy(() => import("./pages/admin/AdminBank"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
+const AdminPasswordReset = lazy(() => import("./pages/admin/AdminPasswordReset"));
 const Me = lazy(() => import("./pages/Me"));
 const MyGames = lazy(() => import("./pages/MyGames"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -81,6 +82,7 @@ export default function App() {
         </Route>
 
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/reset-password" element={<AdminPasswordReset />} />
         <Route
           path="/admin"
           element={

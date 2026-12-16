@@ -1,4 +1,4 @@
-import { Nickname } from "@rp/shared";
+import { NewPassword, Nickname } from "@rp/shared";
 import { z } from "zod";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type {} from "@fastify/cookie";
@@ -17,9 +17,11 @@ import {
 } from "../auth/pb-verify.js";
 import { createSignupToken, verifySignupToken } from "../auth/signup-token.js";
 import { rateLimit } from "../auth/rate-limit.js";
+import { resetTokenUserId } from "../auth/reset-token.js";
 import {
   createAuthSession,
   destroyAuthSession,
+  destroyUserAuthSessions,
   getAuthSession,
 } from "../auth/session-store.js";
 import { buildViewer } from "../auth/viewer.js";
@@ -33,6 +35,10 @@ import {
   requestFanVerification,
 } from "../repo/fans.js";
 import { refreshGameSignups } from "../repo/analytics.js";
+import {
+  confirmManagerPasswordReset,
+  requestManagerPasswordReset,
+} from "../repo/managers.js";
 import { recomputeFanClubStats } from "../repo/fan-stats.js";
 import { linkParticipantToFan } from "../repo/participants.js";
 import { AppError } from "../errors.js";
@@ -67,6 +73,13 @@ const SignupBody = z.object({
 
 const VerifyBody = z.object({ token: z.string().min(20).max(2048) });
 const ResendBody = z.object({ email: Email });
+
+// Only managers can reset by email: their account is created by hand, a fan's is not.
+const ForgotBody = z.object({ email: Email });
+const ResetBody = z.object({
+  token: z.string().min(20).max(2048),
+  password: NewPassword,
+});
 
 const GoogleBody = z.object({
   collection: Collection,
@@ -115,6 +128,24 @@ const resendByEmail = rateLimit({
   windowMs: 15 * MINUTE,
   key: (req) =>
     String((req.body as { email?: unknown } | null)?.email ?? "").toLowerCase(),
+});
+
+const forgotByIp = rateLimit({
+  name: "forgot-ip",
+  max: 10,
+  windowMs: 60 * MINUTE,
+});
+const forgotByEmail = rateLimit({
+  name: "forgot-email",
+  max: 3,
+  windowMs: 15 * MINUTE,
+  key: (req) =>
+    String((req.body as { email?: unknown } | null)?.email ?? "").toLowerCase(),
+});
+const resetByIp = rateLimit({
+  name: "reset-ip",
+  max: 20,
+  windowMs: 10 * MINUTE,
 });
 
 async function sendVerification(req: FastifyRequest, email: string) {
@@ -264,6 +295,48 @@ export async function authRoutes(app: FastifyInstance) {
       }
 
       await sendVerification(req, body.data.email);
+      return { ok: true };
+    },
+  );
+
+  app.post(
+    "/auth/forgot-password",
+    { preHandler: [csrfGuard, forgotByIp, forgotByEmail] },
+    async (req, reply) => {
+      reply.header("Cache-Control", "no-store");
+
+      const body = ForgotBody.safeParse(req.body);
+      if (!body.success) {
+        throw new AppError(400, "bad_request");
+      }
+
+      // Not awaited: the answer comes at once and the same for an unknown address, a known one
+      // and a mail that fails to leave, so neither its text nor its time tells who has an account.
+      void requestManagerPasswordReset(body.data.email).catch((err) =>
+        req.log.error(err, "password reset email failed"),
+      );
+      return { ok: true };
+    },
+  );
+
+  app.post(
+    "/auth/reset-password",
+    { preHandler: [csrfGuard, resetByIp] },
+    async (req, reply) => {
+      reply.header("Cache-Control", "no-store");
+
+      const body = ResetBody.safeParse(req.body);
+      if (!body.success) {
+        throw new AppError(400, "bad_request");
+      }
+
+      const { token, password } = body.data;
+      const userId = resetTokenUserId(token);
+      if (!userId || !(await confirmManagerPasswordReset(token, password))) {
+        throw new AppError(400, "invalid_reset_token");
+      }
+      // A reset can follow a leak, so every device signs in again with the new password.
+      await destroyUserAuthSessions(userId);
       return { ok: true };
     },
   );

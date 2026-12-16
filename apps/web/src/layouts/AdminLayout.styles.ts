@@ -25,11 +25,17 @@ export const HeaderRow = styled(Container)(({ theme }) => ({
   },
 }));
 
-export const Club = styled("div")({
+export const Club = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   gap: 14,
   minWidth: 0,
+  // On a phone the club takes what is left of the first row: a long name is cut short
+  // instead of pushing the avatar onto a row of its own.
+  flex: "1 1 0",
+  [theme.breakpoints.up("md")]: { flex: "0 1 auto" },
+  // The logo keeps its size; the name gives way.
+  "& > a": { flexShrink: 0 },
   "& > span": {
     fontSize: "0.875rem",
     fontWeight: 600,
@@ -38,7 +44,7 @@ export const Club = styled("div")({
     whiteSpace: "nowrap",
   },
   "& > i": { width: 1, height: 22, flexShrink: 0, backgroundColor: colors.border },
-});
+}));
 
 export const NavTabs = styled(Tabs)(({ theme }) => ({
   order: 3,

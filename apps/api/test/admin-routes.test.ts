@@ -35,10 +35,14 @@ const mocks = vi.hoisted(() => ({
   getFanDetail: vi.fn(),
   getAnalytics: vi.fn(),
   getGameQuestions: vi.fn(),
+  requestManagerPasswordReset: vi.fn(),
 }));
 
 vi.mock("../src/auth/session-store.js", () => ({
   getAuthSession: mocks.getAuthSession,
+}));
+vi.mock("../src/repo/managers.js", () => ({
+  requestManagerPasswordReset: mocks.requestManagerPasswordReset,
 }));
 vi.mock("../src/repo/admin-games.js", () => ({
   listClubGames: mocks.listClubGames,
@@ -93,6 +97,7 @@ vi.mock("../src/transitions.js", () => ({
   reconcileStatus: mocks.reconcileStatus,
 }));
 
+import { resetRateLimits } from "../src/auth/rate-limit.js";
 import { registerErrorHandler } from "../src/errors.js";
 import { adminRoutes } from "../src/routes/admin.js";
 
@@ -1037,6 +1042,94 @@ describe("club settings", () => {
     expect(ok.statusCode).toBe(200);
     expect(mocks.updateClub).toHaveBeenCalledWith("club_1", { sport: "basketball" });
     expect(bad.statusCode).toBe(400);
+  });
+
+  it("renames the club and sets its language in one save, with the text tidied", async () => {
+    mocks.updateClub.mockResolvedValue({ id: "club_1", name: "Tallinna Flora", locale: "en" });
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: "/api/admin/club",
+      headers: WRITE,
+      payload: { name: "  Tallinna   Flora ", stadium: "", sport: "football", locale: "en" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().club.name).toBe("Tallinna Flora");
+    expect(mocks.updateClub).toHaveBeenCalledWith("club_1", {
+      name: "Tallinna Flora",
+      stadium: "",
+      sport: "football",
+      locale: "en",
+    });
+  });
+
+  it("rejects an empty or too long name, an unknown language and an empty change", async () => {
+    const save = (payload: object) =>
+      app.inject({ method: "PATCH", url: "/api/admin/club", headers: WRITE, payload });
+
+    expect((await save({ name: "   " })).statusCode).toBe(400);
+    expect((await save({ name: "a".repeat(61) })).statusCode).toBe(400);
+    expect((await save({ locale: "fr" })).statusCode).toBe(400);
+    expect((await save({})).statusCode).toBe(400);
+    expect(mocks.updateClub).not.toHaveBeenCalled();
+  });
+});
+
+describe("password reset link for a signed-in manager", () => {
+  const ask = () =>
+    app.inject({ method: "POST", url: "/api/admin/password/reset-link", headers: WRITE });
+
+  beforeEach(() => {
+    resetRateLimits();
+    mocks.getAuthSession.mockResolvedValue(
+      session({ profile: { clubId: "club_1", name: "Coach", email: "coach@flora.ee" } }),
+    );
+  });
+
+  it("emails the link to the address of the session, never to one from the request", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/password/reset-link",
+      headers: WRITE,
+      payload: { email: "someone@else.ee" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ ok: true });
+    expect(mocks.requestManagerPasswordReset).toHaveBeenCalledOnce();
+    expect(mocks.requestManagerPasswordReset).toHaveBeenCalledWith("coach@flora.ee");
+  });
+
+  it("says so when the mail could not be sent", async () => {
+    mocks.requestManagerPasswordReset.mockRejectedValue(new Error("smtp down"));
+
+    const res = await ask();
+
+    expect(res.statusCode).toBe(502);
+    expect(res.json()).toEqual({ error: "email_failed" });
+  });
+
+  it("has nothing to send to when the session carries no address", async () => {
+    mocks.getAuthSession.mockResolvedValue(session({ profile: { clubId: "club_1", email: null } }));
+
+    const res = await ask();
+
+    expect(res.statusCode).toBe(409);
+    expect(mocks.requestManagerPasswordReset).not.toHaveBeenCalled();
+  });
+
+  it("is only for managers, and 3 links in 15 minutes are enough", async () => {
+    mocks.getAuthSession.mockResolvedValue(session({ role: "fan" }));
+    expect((await ask()).statusCode).toBe(403);
+
+    mocks.getAuthSession.mockResolvedValue(
+      session({ profile: { clubId: "club_1", email: "coach@flora.ee" } }),
+    );
+    const statuses = [];
+    for (let i = 0; i < 4; i++) statuses.push((await ask()).statusCode);
+
+    expect(statuses).toEqual([200, 200, 200, 429]);
   });
 });
 

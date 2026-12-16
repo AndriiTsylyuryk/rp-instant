@@ -4,7 +4,11 @@ import { getClub } from "../api/admin";
 import logo from "../assets/logo.svg";
 import { Dropdown, Item } from "../components/AccountMenu.styles";
 import { useAuth } from "../auth/useAuth";
+import { initialsOf } from "../lib/format";
 import { AvatarButton, Club, Header, HeaderRow, Main, NavTab, NavTabs } from "./AdminLayout.styles";
+
+/** Handed to the pages through the outlet: Settings tells the header the club got a new name. */
+export type SetClubName = (name: string) => void;
 
 /** Tabs of the manager cabinet. */
 const TABS = [
@@ -21,12 +25,8 @@ export default function AdminLayout() {
   const [club, setClub] = useState("");
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const name = viewer?.kind === "manager" ? viewer.manager.name : "";
-  const initials = name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  // An account with no name yet shows the club's first letters, so the circle is never empty.
+  const initials = initialsOf(name || club);
   // false: no tab is on (e.g. /admin itself).
   const current = TABS.find((tab) => pathname.startsWith(tab.to))?.to ?? false;
 
@@ -78,7 +78,7 @@ export default function AdminLayout() {
         </HeaderRow>
       </Header>
       <Main component="main">
-        <Outlet />
+        <Outlet context={setClub satisfies SetClubName} />
       </Main>
     </>
   );

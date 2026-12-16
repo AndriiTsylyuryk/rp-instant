@@ -17,6 +17,7 @@ export const AUTH_ERRORS: Record<string, string> = {
   email_taken: "An account with this email already exists.",
   google_not_configured: "Google sign-in is not configured.",
   invalid_credentials: "Invalid email or password.",
+  invalid_reset_token: "This link is invalid or has expired.",
   invalid_token: "Could not verify sign-in.",
   no_account: "No account with this email.",
   signup_expired: "Sign-up expired. Continue with Google again.",

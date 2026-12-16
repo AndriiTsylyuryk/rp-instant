@@ -28,6 +28,8 @@ SIGNUP_TOKEN_SECRET=...          # openssl rand -hex 32
 GEMINI_API_KEY=...
 ```
 
+`WEB_ORIGIN` is also the site that the emails of PocketBase link to: the compose file hands it to PocketBase as `WEB_URL`, and the migration that writes the "reset your password" email of managers (`/admin/reset-password`) reads it when it is applied, so set it before PocketBase starts with that migration. If the site's address changes later, fix the link in the PocketBase admin (Collections > managers > Options > Mail templates).
+
 In Google Cloud Console add `https://quiz.example.com` to Authorized JavaScript origins.
 
 ## 3. First start
@@ -47,18 +49,18 @@ Migrations run when PocketBase starts. Caddy gets the HTTPS certificate on the f
 ssh -L 8090:127.0.0.1:8090 user@server
 ```
 
-Then open http://localhost:8090/_/ on your computer. Set up SMTP there (Settings > Mail) for sign-up emails.
+Then open http://localhost:8090/_/ on your computer. Set up SMTP there (Settings > Mail): sign-up emails and the password reset emails of managers go through it.
 
 ## 5. Update
 
 ```
 git pull
 $dc build --pull
-$dc restart pocketbase   # only when pocketbase/pb_migrations changed; migrations run at start
 $dc up -d
+$dc restart pocketbase   # only when pocketbase/pb_migrations changed and up -d did not recreate it; migrations run at start
 ```
 
-`up -d` recreates only the containers whose image changed. The API restart takes a few seconds and clears its in-memory caches, so avoid updating during a live game. Pin new base image versions in the Dockerfiles when you bump them (`caddy:2.11-alpine`, `node:22-alpine`).
+`up -d` recreates the containers whose image or compose settings changed. Run it before `restart`: `restart` keeps the old environment of PocketBase, and a migration that reads `WEB_URL` would write the wrong site into the emails. The API restart takes a few seconds and clears its in-memory caches, so avoid updating during a live game. Pin new base image versions in the Dockerfiles when you bump them (`caddy:2.11-alpine`, `node:22-alpine`).
 
 ## 6. Check from outside
 
