@@ -49,7 +49,7 @@ export const Score = styled("span")({
   color: colors.white,
   fontFamily: fonts.heading,
   fontSize: "1rem",
-  fontWeight: 800,
+  fontWeight: 700,
   "&[data-gained]": { color: colors.lime },
 });
 
@@ -67,7 +67,6 @@ export const Card = styled("div")({
     fontSize: "1.375rem",
     fontWeight: 700,
     lineHeight: 1.25,
-    letterSpacing: "-0.025em",
   },
   "& .game-timer": { margin: 0 },
   "& .game-timer path:first-of-type": { stroke: "rgba(255,255,255,0.12)" },
@@ -75,7 +74,7 @@ export const Card = styled("div")({
     color: colors.lime,
     fontFamily: fonts.heading,
     fontSize: "1.4rem",
-    fontWeight: 800,
+    fontWeight: 700,
   },
 });
 
@@ -140,7 +139,7 @@ export const Tile = styled(ButtonBase)({
   padding: 12,
   fontFamily: fonts.heading,
   fontSize: "1.125rem",
-  fontWeight: 800,
+  fontWeight: 700,
   "& small": {
     fontFamily: fonts.mono,
     fontSize: "0.6875rem",

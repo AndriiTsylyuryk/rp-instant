@@ -70,9 +70,8 @@ export const Label = styled("p")({
 export const Headline = styled("h1")({
   fontFamily: fonts.heading,
   fontSize: 60,
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1.02,
-  letterSpacing: "-0.045em",
   textWrap: "pretty",
 });
 
@@ -93,7 +92,7 @@ export const LobbyInfo = styled("div")({
   flexDirection: "column",
   justifyContent: "space-between",
   padding: "4px 0 10px",
-  "& h1": { fontSize: 64, letterSpacing: "-0.045em", lineHeight: "61px" },
+  "& h1": { fontSize: 64, lineHeight: "61px" },
   "& hr": { width: "100%", height: 1, border: 0, backgroundColor: PANEL_BORDER },
 });
 
@@ -104,8 +103,7 @@ export const StartsIn = styled("div")({
   "& > p": {
     fontFamily: fonts.heading,
     fontSize: 40,
-    fontWeight: 800,
-    letterSpacing: "-0.03em",
+    fontWeight: 700,
   },
   "& .game-timer": { margin: 0 },
   "& .game-timer path:first-of-type": { stroke: "rgba(255,255,255,0.12)" },
@@ -113,8 +111,7 @@ export const StartsIn = styled("div")({
     color: colors.lime,
     fontFamily: fonts.heading,
     fontSize: 64,
-    fontWeight: 800,
-    letterSpacing: "-0.04em",
+    fontWeight: 700,
   },
   "& .game-timer-colon": { margin: "0 0.05em" },
 });
@@ -123,7 +120,7 @@ export const Pin = styled("p")({
   marginTop: 14,
   fontFamily: fonts.heading,
   fontSize: 104,
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: "94px",
   letterSpacing: "0.02em",
 });
@@ -175,7 +172,7 @@ export const QuestionHead = styled("div")({
     color: colors.lime,
     fontFamily: fonts.heading,
     fontSize: 56,
-    fontWeight: 800,
+    fontWeight: 700,
   },
 });
 
@@ -218,7 +215,7 @@ export const Answers = styled("ol")({
     marginLeft: "auto",
     fontFamily: fonts.heading,
     fontSize: 28,
-    fontWeight: 800,
+    fontWeight: 700,
   },
   "&[data-reveal] li[data-correct]": {
     opacity: 1,
@@ -262,7 +259,7 @@ export const Rows = styled("ol")({
   "& li > span:last-of-type": {
     marginLeft: "auto",
     fontFamily: fonts.heading,
-    fontWeight: 800,
+    fontWeight: 700,
     color: colors.white,
   },
 });
@@ -282,13 +279,12 @@ export const Stadium = styled("p")({
 export const Intro = styled(Body)({
   top: 174,
   gap: 20,
-  "& h1": { fontSize: 132, lineHeight: 0.92, letterSpacing: "-0.045em" },
+  "& h1": { fontSize: 132, lineHeight: 0.92 },
   "& h2": {
     fontFamily: fonts.heading,
     fontSize: 48,
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: 1.05,
-    letterSpacing: "-0.03em",
   },
   "& hr": { width: "100%", height: 1, margin: "44px 0 20px", border: 0, backgroundColor: PANEL_BORDER },
   "& p:not(:first-of-type)": { fontSize: 40, fontWeight: 500, lineHeight: 1.25, color: "#ccd9d9" },
@@ -325,9 +321,8 @@ export const WinnerBody = styled(Body)({
     maxWidth: "100%",
     fontFamily: fonts.heading,
     fontSize: 116,
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: 1,
-    letterSpacing: "-0.06em",
     color: colors.lime,
     overflowWrap: "anywhere",
     textAlign: "center",
@@ -379,7 +374,6 @@ export const Closing = styled(Body)({
     marginTop: 14,
     fontFamily: fonts.heading,
     fontSize: 60,
-    fontWeight: 800,
-    letterSpacing: "-0.04em",
+    fontWeight: 700,
   },
 });

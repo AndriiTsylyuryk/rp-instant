@@ -25,8 +25,7 @@ export const Root = styled("div")({
     fontFamily: fonts.heading,
     fontSize: "6rem",
     lineHeight: 1,
-    fontWeight: 800,
-    letterSpacing: "-0.05em",
+    fontWeight: 700,
     whiteSpace: "nowrap",
     color: colors.lime,
     // 10 minutes and more is one digit wider: shrink so it fits a narrow phone.
@@ -66,7 +65,7 @@ export const Stats = styled("div")({
 export const Value = styled("p")({
   fontFamily: fonts.heading,
   fontSize: "1.75rem",
-  fontWeight: 800,
+  fontWeight: 700,
   fontVariantNumeric: "tabular-nums",
 });
 

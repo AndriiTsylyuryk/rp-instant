@@ -73,9 +73,8 @@ export const Gained = styled("p")({
   textAlign: "center",
   fontFamily: fonts.heading,
   fontSize: "2.75rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1,
-  letterSpacing: "-0.04em",
   color: colors.green,
   [motion]: { animation: `${pop} 0.5s ease-out` },
 });

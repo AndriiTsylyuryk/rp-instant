@@ -223,8 +223,7 @@ export const DateBlock = styled("div")({
     fontFamily: fonts.heading,
     fontSize: "1.375rem",
     lineHeight: "22px",
-    fontWeight: 800,
-    letterSpacing: "-0.03em",
+    fontWeight: 700,
     color: colors.ink,
   },
   "&[data-next]": {

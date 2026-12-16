@@ -114,9 +114,8 @@ export const Title = styled("h1")(({ theme }) => ({
   maxWidth: 350,
   fontFamily: fonts.heading,
   fontSize: "2.5rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 0.94,
-  letterSpacing: "-0.04em",
   em: { fontStyle: "normal", color: colors.lime },
   [theme.breakpoints.up("md")]: { maxWidth: 760, fontSize: "4.5rem" },
 }));
@@ -219,9 +218,8 @@ export const Stat = styled("div")(({ theme }) => ({
   "& dd": {
     fontFamily: fonts.heading,
     fontSize: "1.875rem",
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: 1,
-    letterSpacing: "-0.03em",
   },
   [theme.breakpoints.up("md")]: {
     flex: "1 1 0", // the first column has no left padding, so it comes out the narrowest
@@ -259,9 +257,8 @@ export const Eyebrow = styled("p")({
 export const Heading = styled("h2")(({ theme }) => ({
   fontFamily: fonts.heading,
   fontSize: "2.25rem",
-  fontWeight: 800,
+  fontWeight: 700,
   lineHeight: 1,
-  letterSpacing: "-0.035em",
   [theme.breakpoints.up("md")]: { maxWidth: 760, fontSize: "3.5rem" },
 }));
 
@@ -313,9 +310,8 @@ export const AudienceCard = styled("article")(({ theme }) => ({
   "& h3": {
     fontFamily: fonts.heading,
     fontSize: "1.875rem",
-    fontWeight: 800,
+    fontWeight: 700,
     lineHeight: 1.1,
-    letterSpacing: "-0.02em",
   },
   "& p:not(:first-of-type)": {
     fontSize: "1rem",
@@ -389,9 +385,8 @@ export const Principle = styled("article")(({ theme }) => ({
   "& h3": {
     fontFamily: fonts.heading,
     fontSize: "1.25rem",
-    fontWeight: 700,
+    fontWeight: 600,
     lineHeight: 1.1,
-    letterSpacing: "-0.02em",
   },
   "& p": { fontSize: "1rem", lineHeight: 1.5, color: colors.inkSoft },
   [theme.breakpoints.up("md")]: {
@@ -488,14 +483,12 @@ export const FooterBottom = styled("div")(({ theme }) => ({
 
 export const Wordmark = styled("p")(({ theme }) => ({
   marginTop: 40,
-  overflow: "hidden",
-  whiteSpace: "nowrap",
+  whiteSpace: "nowrap", // wider than the column on purpose: the footer clips it at the page edge, as in the design
   fontFamily: fonts.heading,
-  fontSize: "20.5cqw", // the word plus the tracking after its last letter fills the width
-  fontWeight: 800,
+  fontSize: "21.2cqw", // 72px in a 342px column, 255px in a 1200px one
+  fontWeight: 700,
   lineHeight: 0.8,
-  letterSpacing: "-0.06em",
   color: "#0e2a2f",
   userSelect: "none",
-  [theme.breakpoints.up("md")]: { marginTop: 64, fontSize: "21.1cqw" }, // the optical size of the font tightens the letters as they grow
+  [theme.breakpoints.up("md")]: { marginTop: 64 },
 }));
