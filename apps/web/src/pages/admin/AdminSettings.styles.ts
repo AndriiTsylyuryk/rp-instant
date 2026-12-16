@@ -71,6 +71,13 @@ export const Field = styled("div")({
 
 export const Caption = styled("label")(caps);
 
+export const Hint = styled("p")({
+  fontSize: "0.8125rem",
+  lineHeight: 1.5,
+  color: colors.muted,
+  "&::before": { content: '"◆ "' },
+});
+
 export const Actions = styled("div")({
   display: "flex",
   flexWrap: "wrap",

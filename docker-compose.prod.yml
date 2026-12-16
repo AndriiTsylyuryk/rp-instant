@@ -18,6 +18,10 @@ services:
     restart: unless-stopped
     logging: *logging
     ports: ["127.0.0.1:8090:8090"]
+    environment:
+      # The site the emails of PocketBase link to (a manager's password reset). A migration writes
+      # the link into the email template when it is applied, see 1796300000_managers_reset_link.js.
+      WEB_URL: "${WEB_ORIGIN}"
     volumes:
       - pb_data:/pb_data
       - ./pocketbase/pb_migrations:/pb_migrations

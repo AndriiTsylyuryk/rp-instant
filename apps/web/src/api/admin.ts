@@ -135,6 +135,11 @@ export async function updateClub(
   return data.club;
 }
 
+/** Emails the signed-in manager a link to set a new password: the only way to change it. */
+export async function sendPasswordLink(): Promise<void> {
+  await http.post("/admin/password/reset-link");
+}
+
 /* ───────── games ───────── */
 
 export type GamesOverview = {

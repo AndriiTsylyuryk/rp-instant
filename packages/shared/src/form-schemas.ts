@@ -27,3 +27,9 @@ export const ClubDetails = z.object({
   sport: z.enum(SPORTS),
   locale: z.enum(LOCALES),
 });
+
+/** The password a manager picks: PocketBase wants 8 or more characters, and keeps at most 71. */
+export const NewPassword = z
+  .string()
+  .min(8, "Password must be at least 8 characters.")
+  .max(71, "Password must be at most 71 characters.");

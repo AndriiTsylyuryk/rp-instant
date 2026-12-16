@@ -3,6 +3,7 @@ import {
   ClubDetails,
   GameDetails,
   MAX_GAME_QUESTIONS,
+  NewPassword,
   Nickname,
   QuestionFields,
 } from "../src/index.js";
@@ -100,6 +101,15 @@ describe("ClubDetails", () => {
     expect(ClubDetails.safeParse(club).success).toBe(true);
     expect(ClubDetails.safeParse({ ...club, sport: "curling" }).success).toBe(false);
     expect(ClubDetails.safeParse({ ...club, locale: "fr" }).success).toBe(false);
+  });
+});
+
+describe("NewPassword", () => {
+  it("takes 8 to 71 characters", () => {
+    expect(NewPassword.safeParse("a".repeat(7)).success).toBe(false);
+    expect(NewPassword.safeParse("a".repeat(8)).success).toBe(true);
+    expect(NewPassword.safeParse("a".repeat(71)).success).toBe(true);
+    expect(NewPassword.safeParse("a".repeat(72)).success).toBe(false);
   });
 });
 

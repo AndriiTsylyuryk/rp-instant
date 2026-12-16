@@ -46,6 +46,15 @@ export async function resendVerificationApi(email: string): Promise<void> {
   await http.post("/auth/resend-verification", { email });
 }
 
+/** Emails a manager a link to set a new password; the answer is the same for any address. */
+export async function requestPasswordResetApi(email: string): Promise<void> {
+  await http.post("/auth/forgot-password", { email });
+}
+
+export async function resetPasswordApi(token: string, password: string): Promise<void> {
+  await http.post("/auth/reset-password", { token, password });
+}
+
 export type GoogleLoginResult =
   | { status: "ok"; viewer: Viewer }
   | {

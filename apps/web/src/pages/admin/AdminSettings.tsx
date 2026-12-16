@@ -5,13 +5,13 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert, Button, TextField } from "@mui/material";
 import { ClubDetails, LOCALES, SPORTS } from "@rp/shared";
-import { getClub, LOCALE_LABELS, SPORT_LABELS, updateClub } from "../../api/admin";
+import { getClub, LOCALE_LABELS, sendPasswordLink, SPORT_LABELS, updateClub } from "../../api/admin";
 import type { Club } from "../../api/admin";
 import { useAuth } from "../../auth/useAuth";
 import { Toast } from "../../components/Toast.styles";
 import type { SetClubName } from "../../layouts/AdminLayout";
 import { describeAdminError } from "../../lib/adminErrors";
-import { Actions, Caption, Card, CardTitle, Field, LogOut, Note, Page } from "./AdminSettings.styles";
+import { Actions, Caption, Card, CardTitle, Field, Hint, LogOut, Note, Page } from "./AdminSettings.styles";
 
 const ClubFields = ClubDetails.extend({
   // A club that has not picked its sport yet shows "Choose a sport".
@@ -114,7 +114,48 @@ function ClubCard({ club, onSaved }: { club: Club; onSaved: (club: Club) => void
   );
 }
 
-/** Settings tab: the club, and the way out. */
+/** The password is changed by the link of an email: the same road for one who forgot it. */
+function PasswordCard() {
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function send() {
+    setError(null);
+    setState("sending");
+    try {
+      await sendPasswordLink();
+      setState("sent");
+    } catch (err) {
+      setState("idle");
+      setError(describeAdminError(err));
+    }
+  }
+
+  return (
+    <Card
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <CardTitle>Password</CardTitle>
+      <Hint>To set a new password we email you a link. After you set it, you log in again on every device.</Hint>
+      {state === "sent" && (
+        <Alert severity="success" role="status">
+          We sent a link to your email.
+        </Alert>
+      )}
+      {error && <Alert severity="error">{error}</Alert>}
+      <Actions>
+        <Button type="submit" variant="contained" loading={state === "sending"}>
+          Email me a link
+        </Button>
+      </Actions>
+    </Card>
+  );
+}
+
+/** Settings tab: the club, the manager's password, and the way out. */
 export default function AdminSettings() {
   const setClubName = useOutletContext<SetClubName>();
   const { signOut } = useAuth();
@@ -171,6 +212,8 @@ export default function AdminSettings() {
           }}
         />
       )}
+
+      <PasswordCard />
 
       <LogOut variant="outlined" onClick={() => void signOut()}>
         Log out

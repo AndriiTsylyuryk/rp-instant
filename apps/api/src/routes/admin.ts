@@ -45,6 +45,7 @@ import { getAnalytics, getGameQuestions } from "../repo/analytics.js";
 import { getFanDetail, listClubFans } from "../repo/fan-stats.js";
 import { getGameStats } from "../repo/game-stats.js";
 import { getGameById, moveStartsAt } from "../repo/games.js";
+import { requestManagerPasswordReset } from "../repo/managers.js";
 import {
   archiveBankItem,
   createBankItem,
@@ -75,6 +76,13 @@ const aiLimit = rateLimit({
   name: "ai-user",
   max: 10,
   windowMs: 60 * 60_000,
+  key: byUser,
+});
+
+const resetLinkLimit = rateLimit({
+  name: "reset-link-user",
+  max: 3,
+  windowMs: 15 * 60_000,
   key: byUser,
 });
 
@@ -132,6 +140,28 @@ export async function adminRoutes(app: FastifyInstance) {
     const body = ClubPatch.parse(req.body);
     return { club: await updateClub(clubIdOf(req), body) };
   });
+
+  // A signed-in manager changes the password the way one who forgot it does: by the link of an
+  // email (POST /auth/forgot-password), sent here to the address of the session.
+  app.post(
+    "/admin/password/reset-link",
+    {
+      preHandler: [csrfGuard, requireRole("manager"), adminLimit, resetLinkLimit],
+    },
+    async (req) => {
+      const email = req.auth!.profile.email;
+      if (!email) {
+        throw new AppError(409, "no_email");
+      }
+      try {
+        await requestManagerPasswordReset(email);
+      } catch (err) {
+        req.log.error(err, "password reset email failed");
+        throw new AppError(502, "email_failed");
+      }
+      return { ok: true };
+    },
+  );
 
   app.post(
     "/admin/ai/questions",

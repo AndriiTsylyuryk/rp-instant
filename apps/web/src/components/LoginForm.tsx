@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { z } from "zod";
@@ -337,6 +338,11 @@ export function LoginForm({
             }}
           >
             {signup ? "I already have an account" : "Create an account"}
+          </Button>
+        )}
+        {!isFan && (
+          <Button size="medium" component={Link} to="/admin/reset-password">
+            Forgot password?
           </Button>
         )}
       </Card>

@@ -11,6 +11,7 @@ const email = process.env.PB_SUPERUSER_EMAIL ?? "live@rp.local";
 const password = process.env.PB_SUPERUSER_PASSWORD ?? "live-test-password";
 const pbUrl = process.env.PB_URL ?? "http://127.0.0.1:8091";
 const caddyUrl = "http://127.0.0.1:8092";
+const mailpitUrl = "http://127.0.0.1:8026";
 const keep = process.env.KEEP_PB === "1";
 
 function run(command, args, options = {}) {
@@ -75,6 +76,7 @@ try {
 
   await waitForHealth(`${pbUrl}/api/health`);
   console.log(`PocketBase is healthy at ${pbUrl}`);
+  await waitForHealth(`${mailpitUrl}/readyz`);
 
   console.log("Starting Caddy with the production Caddyfile...");
   compose(["build", "caddy-test"]);
@@ -95,6 +97,7 @@ try {
         PB_SUPERUSER_EMAIL: email,
         PB_SUPERUSER_PASSWORD: password,
         CADDY_URL: caddyUrl,
+        MAILPIT_URL: mailpitUrl,
       },
     },
   );
