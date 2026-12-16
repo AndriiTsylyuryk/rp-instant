@@ -1,5 +1,5 @@
 import { MAX_GAME_QUESTIONS } from "@rp/shared";
-import type { LeaderboardRow, Sport } from "@rp/shared";
+import type { LeaderboardRow, Locale, Sport } from "@rp/shared";
 
 export const MAX_QUESTIONS = MAX_GAME_QUESTIONS;
 import { http } from "./http";
@@ -17,6 +17,11 @@ export const SPORT_LABELS: Record<Sport, string> = {
   handball: "Handball",
   floorball: "Floorball",
   ice_hockey: "Ice hockey",
+};
+
+export const LOCALE_LABELS: Record<Locale, string> = {
+  et: "Estonian",
+  en: "English",
 };
 
 export const TOPICS: Topic[] = ["club", "history", "players", "opponents"];
@@ -103,7 +108,7 @@ export type Club = {
   id: string;
   name: string;
   stadium: string;
-  locale: "et" | "en";
+  locale: Locale;
   sport: Sport | "";
 };
 
@@ -123,10 +128,9 @@ export async function getClub(): Promise<Club> {
   return data.club;
 }
 
-export async function updateClub(patch: {
-  stadium?: string;
-  sport?: Sport;
-}): Promise<Club> {
+export async function updateClub(
+  patch: Partial<Omit<Club, "id" | "sport">> & { sport?: Sport },
+): Promise<Club> {
   const { data } = await http.patch<{ club: Club }>("/admin/club", patch);
   return data.club;
 }

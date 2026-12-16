@@ -1038,6 +1038,37 @@ describe("club settings", () => {
     expect(mocks.updateClub).toHaveBeenCalledWith("club_1", { sport: "basketball" });
     expect(bad.statusCode).toBe(400);
   });
+
+  it("renames the club and sets its language in one save, with the text tidied", async () => {
+    mocks.updateClub.mockResolvedValue({ id: "club_1", name: "Tallinna Flora", locale: "en" });
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: "/api/admin/club",
+      headers: WRITE,
+      payload: { name: "  Tallinna   Flora ", stadium: "", sport: "football", locale: "en" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().club.name).toBe("Tallinna Flora");
+    expect(mocks.updateClub).toHaveBeenCalledWith("club_1", {
+      name: "Tallinna Flora",
+      stadium: "",
+      sport: "football",
+      locale: "en",
+    });
+  });
+
+  it("rejects an empty or too long name, an unknown language and an empty change", async () => {
+    const save = (payload: object) =>
+      app.inject({ method: "PATCH", url: "/api/admin/club", headers: WRITE, payload });
+
+    expect((await save({ name: "   " })).statusCode).toBe(400);
+    expect((await save({ name: "a".repeat(61) })).statusCode).toBe(400);
+    expect((await save({ locale: "fr" })).statusCode).toBe(400);
+    expect((await save({})).statusCode).toBe(400);
+    expect(mocks.updateClub).not.toHaveBeenCalled();
+  });
 });
 
 describe("AI question drafts", () => {

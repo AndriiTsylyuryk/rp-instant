@@ -1,4 +1,4 @@
-import { SPORTS, type Sport } from "@rp/shared";
+import { SPORTS, type Locale, type Sport } from "@rp/shared";
 import { ClientResponseError } from "pocketbase";
 import { pb, withPb } from "./pb.js";
 
@@ -40,7 +40,7 @@ export async function getClub(id: string): Promise<Club | null> {
 
 export async function updateClub(
   id: string,
-  patch: { stadium?: string; sport?: Sport },
+  patch: { name?: string; stadium?: string; sport?: Sport; locale?: Locale },
 ): Promise<Club> {
   const row = await withPb(() =>
     pb.collection("clubs").update<ClubRow>(id, patch),

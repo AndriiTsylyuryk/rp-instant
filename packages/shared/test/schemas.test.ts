@@ -82,10 +82,24 @@ describe("GameDetails", () => {
 });
 
 describe("ClubDetails", () => {
-  it("makes the stadium optional and caps it at 80 characters", () => {
-    expect(ClubDetails.safeParse({}).success).toBe(true);
-    expect(ClubDetails.safeParse({ stadium: "A. Le Coq Arena" }).success).toBe(true);
-    expect(ClubDetails.safeParse({ stadium: "a".repeat(81) }).success).toBe(false);
+  const club = { name: "Flora", stadium: "A. Le Coq Arena", sport: "football", locale: "et" };
+
+  it("takes a name of up to 60 characters, tidied, because a home team holds no more", () => {
+    expect(ClubDetails.parse({ ...club, name: "  Tallinna   Flora " }).name).toBe("Tallinna Flora");
+    expect(ClubDetails.safeParse({ ...club, name: " " }).success).toBe(false);
+    expect(ClubDetails.safeParse({ ...club, name: "a".repeat(60) }).success).toBe(true);
+    expect(ClubDetails.safeParse({ ...club, name: "a".repeat(61) }).success).toBe(false);
+  });
+
+  it("lets the stadium be empty and caps it at 80 characters", () => {
+    expect(ClubDetails.safeParse({ ...club, stadium: "" }).success).toBe(true);
+    expect(ClubDetails.safeParse({ ...club, stadium: "a".repeat(81) }).success).toBe(false);
+  });
+
+  it("knows only the listed sports and languages", () => {
+    expect(ClubDetails.safeParse(club).success).toBe(true);
+    expect(ClubDetails.safeParse({ ...club, sport: "curling" }).success).toBe(false);
+    expect(ClubDetails.safeParse({ ...club, locale: "fr" }).success).toBe(false);
   });
 });
 

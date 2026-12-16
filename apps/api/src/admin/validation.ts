@@ -1,10 +1,10 @@
 import { z } from "zod";
 import {
+  ClubDetails,
   GameDetails,
   MAX_GAME_QUESTIONS,
   QUESTION_OPTION_COUNT,
   QuestionFields,
-  SPORTS,
   text,
 } from "@rp/shared";
 
@@ -71,10 +71,7 @@ export const BankQuery = z.object({
 
 export const IdParam = z.object({ id: PbId });
 
-export const ClubPatch = z
-  .object({ stadium: text(0, 80), sport: z.enum(SPORTS) })
-  .partial()
-  .refine(nonEmpty);
+export const ClubPatch = ClubDetails.partial().refine(nonEmpty);
 
 export const AiBody = z.object({
   count: z.number().int().min(1).max(10),

@@ -38,3 +38,7 @@ export const SPORTS = [
   "ice_hockey",
 ] as const;
 export type Sport = (typeof SPORTS)[number];
+
+/** The language a club works in: its AI question drafts are written in it and a new game is saved with it. */
+export const LOCALES = ["et", "en"] as const;
+export type Locale = (typeof LOCALES)[number];

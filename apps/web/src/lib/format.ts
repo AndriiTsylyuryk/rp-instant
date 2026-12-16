@@ -2,9 +2,9 @@ export function formatDay(ms: number | null): string {
   return ms === null
     ? ""
     : new Date(ms).toLocaleDateString(undefined, {
-        day: "numeric",
-        month: "short",
-      });
+      day: "numeric",
+      month: "short",
+    });
 }
 
 /** A day as the parts of a date block: "Sat", "05", "Dec", the words in the browser's language. */
@@ -22,15 +22,22 @@ export function dayLabel(ms: number | null, weekday = false): string {
   return ms === null
     ? "—"
     : new Date(ms).toLocaleDateString(undefined, {
-        weekday: weekday ? "short" : undefined,
-        day: "2-digit",
-        month: "short",
-      });
+      weekday: weekday ? "short" : undefined,
+      day: "2-digit",
+      month: "short",
+    });
 }
 
 /** "SK RoundPicks vs Flora"; the game's own title when a team is missing. */
 export const gameName = (game: { homeTeam: string; opponent: string; title: string }): string =>
   game.homeTeam && game.opponent ? `${game.homeTeam} vs ${game.opponent}` : game.title;
+
+export function initialsOf(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean);
+  const letter = (word = "") => [...word][0] ?? "";
+  const last = words.length > 1 ? words[words.length - 1] : "";
+  return (letter(words[0]) + letter(last)).toUpperCase();
+}
 
 /** How long a quiz runs: 185000 -> "3 min", 40000 -> "40 s". */
 export function formatDuration(ms: number): string {

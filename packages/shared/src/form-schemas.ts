@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LOCALES, SPORTS } from "./constants.js";
 import { text } from "./question-schema.js";
 
 export const NICKNAME_MIN = 5;
@@ -20,5 +21,9 @@ export const GameDetails = z.object({
 
 /** Club settings. The venue belongs to the club: a game has none of its own. */
 export const ClubDetails = z.object({
-  stadium: text(0, 80).optional(),
+  // A new game's home team starts as the club name, and a home team holds 60 characters.
+  name: text(1, 60, "Enter the club name."),
+  stadium: text(0, 80),
+  sport: z.enum(SPORTS),
+  locale: z.enum(LOCALES),
 });
