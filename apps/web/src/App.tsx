@@ -47,11 +47,11 @@ export default function App() {
         <Route path="/fans" element={<ForFans />} />
         <Route path="/clubs" element={<ForClubs />} />
         <Route path="/about" element={<About />} />
+        <Route path="/join" element={<JoinPin />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route element={<PlayerLayout />}>
-          <Route path="/join" element={<JoinPin />} />
           <Route path="/join/name" element={<JoinName />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/play" element={<Play />} />
           <Route
             path="/me"

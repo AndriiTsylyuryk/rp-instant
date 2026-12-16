@@ -18,10 +18,10 @@ const NAV = {
 export function PlayerLayout() {
   const { viewer } = useAuth();
   const { pathname } = useLocation();
-  // The join, log in and game screens have only the logo in their header.
+  // The join and game screens have only the logo in their header.
   const showNav =
     !pathname.startsWith("/join") &&
-    !["/login", "/play"].includes(pathname) &&
+    pathname !== "/play" &&
     viewer &&
     viewer.kind !== "guest";
   const nav = showNav && viewer.kind !== "fan" ? NAV[viewer.kind] : null;

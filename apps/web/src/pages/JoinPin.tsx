@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { Alert, Button, Typography } from "@mui/material";
+import { useController, useForm } from "react-hook-form";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Alert } from "@mui/material";
 import { joinGame, lookupGame } from "../api/game";
 import { useAuth } from "../auth/useAuth";
 import { describeJoinError } from "../lib/errorMessages";
+import { cleanPin, PIN_LENGTH } from "../lib/pin";
 import { shouldResumeGame } from "../lib/resumeGame";
-import { Card, ErrorIcon, Muted, Stack } from "../components/fanScreen.styles";
-import { PinInput } from "./JoinPin.styles";
+import { ErrorIcon } from "../components/fanScreen.styles";
+import { LimeButton } from "../components/LandingButton.styles";
+import { PinBoxes } from "../components/PinBoxes";
+import { SiteFooter } from "../components/SiteFooter";
+import { SiteNav } from "../components/SiteNav";
+import { JoinContent, JoinPage, JoinStage, JoinTitle, PinCard, SignInHint } from "./JoinPin.styles";
+import { DarkEyebrow } from "./ForFans.styles";
+import { Lead } from "./Landing.styles";
 
 export default function JoinPin() {
   const { viewer, refresh } = useAuth();
@@ -15,9 +22,12 @@ export default function JoinPin() {
   const [params] = useSearchParams();
 
   const fromLink = (params.get("code") ?? "").trim().toUpperCase();
-  const { register, handleSubmit } = useForm({
+  const { control, handleSubmit } = useForm({
     defaultValues: { code: fromLink },
   });
+  const {
+    field: { ref, onChange, ...codeField },
+  } = useController({ name: "code", control });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -66,44 +76,49 @@ export default function JoinPin() {
   }
 
   const onSubmit = handleSubmit(({ code }) => check(code, false));
-  const { ref, ...codeField } = register("code", {
-    setValueAs: (v: string) => v.toUpperCase(),
-  });
 
   return (
-    <Stack>
-      <Typography variant="h1">Enter the game PIN.</Typography>
-      {error && (
-        <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
-          {error}
-        </Alert>
-      )}
-      <Card onSubmit={(e) => void onSubmit(e)}>
-        <PinInput
-          {...codeField}
-          inputRef={ref}
-          error={!!error}
-          required
-          fullWidth
-          autoComplete="off"
-          inputProps={{
-            "aria-label": "Game PIN",
-            autoCapitalize: "characters",
-            maxLength: 12,
-            spellCheck: false,
-          }}
-        />
-        <Button
-          type="submit"
-          variant="contained"
-          loading={busy}
-          loadingPosition="end"
-          endIcon={<span aria-hidden>→</span>}
-        >
-          {error ? "Try again" : "Join the game"}
-        </Button>
-        {!error && <Muted sx={{ textAlign: "center" }}>It's on the big screen.</Muted>}
-      </Card>
-    </Stack>
+    <JoinPage>
+      <SiteNav />
+      <JoinStage>
+        <JoinContent>
+          <DarkEyebrow>Join a game</DarkEyebrow>
+          <JoinTitle>Enter your game PIN.</JoinTitle>
+          <Lead>You will find it on the big screen at the game.</Lead>
+          <PinCard onSubmit={(e) => void onSubmit(e)}>
+            <PinBoxes
+              {...codeField}
+              inputRef={ref}
+              onChange={(e) => onChange(cleanPin(e.target.value))}
+              invalid={!!error}
+              required
+              minLength={PIN_LENGTH}
+            />
+            {error && (
+              <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
+                {error}
+              </Alert>
+            )}
+            <LimeButton
+              type="submit"
+              loading={busy}
+              loadingPosition="end"
+              endIcon={<span aria-hidden>→</span>}
+            >
+              {error ? "Try again" : "Join game"}
+            </LimeButton>
+          </PinCard>
+          {viewer?.kind !== "fan" && (
+            <SignInHint>
+              Want your points to count for the season?
+              <Link to="/login" state={{ from: "/join" }}>
+                Sign in <span aria-hidden>→</span>
+              </Link>
+            </SignInHint>
+          )}
+        </JoinContent>
+      </JoinStage>
+      <SiteFooter />
+    </JoinPage>
   );
 }

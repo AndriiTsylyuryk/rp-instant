@@ -278,7 +278,7 @@ export function LoginForm({
   return (
     <Stack>
       <Typography variant="h1">
-        {isFan ? "Log in or sign up." : "Log in."}
+        {isFan ? "Log in or sign up." : "Admin sign in."}
       </Typography>
       {serverError}
       <Card onSubmit={(e) => void onSubmit(e)} noValidate>

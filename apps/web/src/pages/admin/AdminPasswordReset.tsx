@@ -7,6 +7,7 @@ import { Alert, Button, Typography } from "@mui/material";
 import { NewPassword } from "@rp/shared";
 import { isApiError } from "../../api/http";
 import { requestPasswordResetApi, resetPasswordApi } from "../../api/auth";
+import { AuthPage } from "../../components/AuthPage";
 import { Card, ErrorIcon, Field, Stack } from "../../components/fanScreen.styles";
 import { describeAuthError } from "../../lib/errorMessages";
 
@@ -24,7 +25,7 @@ export default function AdminPasswordReset() {
   const [params] = useSearchParams();
   const token = params.get("token");
 
-  return <div className="page">{token ? <NewPasswordForm token={token} /> : <EmailForm />}</div>;
+  return <AuthPage>{token ? <NewPasswordForm token={token} /> : <EmailForm />}</AuthPage>;
 }
 
 /** Step 1: the address of the account. The answer is the same whether or not it has one. */
