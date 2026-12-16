@@ -1,4 +1,5 @@
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { AuthPage } from "../components/AuthPage";
 import { LoginForm } from "../components/LoginForm";
 import { useAuth } from "../auth/useAuth";
 
@@ -14,10 +15,12 @@ export default function Login() {
   if (viewer?.kind === "manager") return <Navigate to="/admin" replace />;
 
   return (
-    <LoginForm
-      collection="fans"
-      initialMode={params.get("mode") === "signup" ? "signup" : "login"}
-      onDone={() => navigate(from, { replace: true })}
-    />
+    <AuthPage>
+      <LoginForm
+        collection="fans"
+        initialMode={params.get("mode") === "signup" ? "signup" : "login"}
+        onDone={() => navigate(from, { replace: true })}
+      />
+    </AuthPage>
   );
 }

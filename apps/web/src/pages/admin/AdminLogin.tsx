@@ -1,4 +1,5 @@
 import { Navigate, useNavigate } from "react-router-dom";
+import { AuthPage } from "../../components/AuthPage";
 import { LoginForm } from "../../components/LoginForm";
 import { useAuth } from "../../auth/useAuth";
 
@@ -9,12 +10,12 @@ export default function AdminLogin() {
   if (viewer?.kind === "manager") return <Navigate to="/admin" replace />;
 
   return (
-    <div className="page">
+    <AuthPage>
       <LoginForm
         collection="managers"
         allowOAuth
         onDone={() => navigate("/admin", { replace: true })}
       />
-    </div>
+    </AuthPage>
   );
 }

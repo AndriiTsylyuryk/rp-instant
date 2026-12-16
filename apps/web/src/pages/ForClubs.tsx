@@ -1,33 +1,42 @@
-import { LimeButton, OutlineButton } from "../components/LandingButton.styles";
+import { Check, Megaphone, Ticket, Users, Zap } from "lucide-react";
+import adminShot from "../assets/clubs-admin.webp";
+import { ContactEmail } from "../components/ContactEmail";
+import { GameNightVisual } from "../components/GameNightVisual";
+import { LimeButton } from "../components/LandingButton.styles";
+import { PrincipleCard } from "../components/PrincipleCard";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteNav } from "../components/SiteNav";
-import { CONTACT_EMAIL, MAILTO } from "../lib/contact";
+import { MAILTO } from "../lib/contact";
 import { pad2 } from "../lib/format";
 import {
-  Checks,
-  Contact,
-  DarkEyebrow,
+  Backend,
+  ClosedBlock,
+  ClubSignIn,
+  ClubSignInLink,
+  ClubsHeroContent,
+  ClubsTitle,
+  ContactBand,
   EmailCard,
-  FansHeroContent,
-  GoodToKnow,
-  Step,
-  Steps,
-} from "./ForFans.styles";
+  FourSteps,
+  WhyBlock,
+  WhyHeading,
+} from "./ForClubs.styles";
+import { Checks, DarkEyebrow, FourPrinciples, Step } from "./ForFans.styles";
 import {
-  Announcement,
+  BetaLink,
+  Block,
   Eyebrow,
-  Fineprint,
+  HeadGroup,
   Heading,
   Hero,
   Inner,
-  Lead,
   Mission,
+  MissionHead,
   Page,
-  Section,
+  Principles,
   Stat,
   Stats,
-  TextLink,
-  Title,
+  WideLead,
 } from "./Landing.styles";
 
 const STATS = [
@@ -38,10 +47,26 @@ const STATS = [
 ];
 
 const WHY = [
-  ["Know your fans", "See how many people play, recognise your regulars and learn what your crowd enjoys. No forms, no surveys."],
-  ["Win sponsors", "Give sponsors a game-day moment with their name on the big screen and every phone, and real numbers to show for it."],
-  ["Bring people back", "Season rankings and a prize give fans one more reason to come to the next home game."],
-  ["AI drafts your quiz", "Pick a topic and get a full set of questions about your club in seconds. Check them, edit what you like and press start on game night."],
+  {
+    Icon: Users,
+    title: "Know your fans",
+    text: "See how many people play, recognise your regulars and learn what your crowd enjoys. No forms, no surveys.",
+  },
+  {
+    Icon: Megaphone,
+    title: "Win sponsors",
+    text: "Give sponsors a game-day moment with their name on the big screen and every phone, and real numbers to show for it.",
+  },
+  {
+    Icon: Ticket,
+    title: "Bring people back",
+    text: "Season rankings and a prize give fans one more reason to come to the next home game.",
+  },
+  {
+    Icon: Zap,
+    title: "AI drafts your quiz",
+    text: "Pick a topic and get a full set of questions about your club in seconds. Check them, edit what you like and press start on game night.",
+  },
 ];
 
 const STEPS = [
@@ -67,39 +92,31 @@ const FACTS = [
   ["Something else?", "Write to us and a real person from the team will answer."],
 ];
 
-/** Public page for clubs: what RP Instant gives a club and how to get in touch. */
+/** Public page for clubs: what RoundPicks gives a club and how to get in touch. */
 export default function ForClubs() {
   return (
     <Page>
       <Hero>
         <SiteNav />
-        <FansHeroContent>
-          <Announcement>
+        <ClubsHeroContent>
+          <BetaLink href="#contact">
             <b>Beta</b>
-            Live with our first clubs. We are moving fast
-          </Announcement>
-          <Title>
+            Live with our first clubs. We are moving fast <span aria-hidden>→</span>
+          </BetaLink>
+          <ClubsTitle>
             The game-day quiz that helps you <em>know your fans.</em>
-          </Title>
-          <Lead>
+          </ClubsTitle>
+          <WideLead>
             A quick quiz fans play on their phones at the game. For your club,
             it is an easy way to get to know your fans, give sponsors
             visibility and numbers, and give people one more reason to come to
             the game.
-          </Lead>
-          <LimeButton
-            href={MAILTO}
-            endIcon={<span aria-hidden>→</span>}
-          >
+          </WideLead>
+          <LimeButton href={MAILTO} endIcon={<span aria-hidden>→</span>}>
             Get in touch
           </LimeButton>
-          <OutlineButton href="#how-it-works">See how it works</OutlineButton>
-          <Fineprint>
-            Fun for fans · No app to install
-            <br />
-            No betting · GDPR by design
-          </Fineprint>
-        </FansHeroContent>
+          <GameNightVisual />
+        </ClubsHeroContent>
         <Inner>
           <Stats>
             {STATS.map(([value, label]) => (
@@ -112,37 +129,44 @@ export default function ForClubs() {
         </Inner>
       </Hero>
 
-      <Section>
+      <WhyBlock>
         <Inner>
-          <Eyebrow>01 / Why RP Instant</Eyebrow>
-          <Heading>A fun game for fans. A useful tool for your club.</Heading>
-          <Mission>
-            Fans get a few fun minutes and a shot at the prize. Your club gets
-            four things that are usually hard to come by.
-          </Mission>
-          <Steps as="ul">
-            {WHY.map(([title, text]) => (
-              <Step key={title}>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
-              </Step>
+          <MissionHead>
+            <HeadGroup>
+              <Eyebrow>01 / Why RoundPicks</Eyebrow>
+              <WhyHeading>
+                A fun game for fans.
+                <br />
+                A useful tool for your club.
+              </WhyHeading>
+            </HeadGroup>
+            <Mission>
+              Fans get a few fun minutes and a shot at the prize. Your club gets
+              four things that are usually hard to come by.
+            </Mission>
+          </MissionHead>
+          <FourPrinciples>
+            {WHY.map((benefit) => (
+              <PrincipleCard key={benefit.title} {...benefit} />
             ))}
-          </Steps>
+          </FourPrinciples>
         </Inner>
-      </Section>
+      </WhyBlock>
 
-      <Section id="how-it-works">
+      <Block>
         <Inner>
-          <Eyebrow>02 / How it works</Eyebrow>
-          <Heading>Quick questions. Live leaderboard. One winner.</Heading>
-          <Mission>
-            Setting up takes a few minutes in the club backend. On game night it
-            runs itself: you press start when you are ready, and the big screen
-            and every phone follow along.
-          </Mission>
-          <Steps>
+          <MissionHead>
+            <HeadGroup>
+              <Eyebrow>02 / How it works</Eyebrow>
+              <Heading>Quick questions. Live leaderboard. One winner.</Heading>
+            </HeadGroup>
+            <Mission>
+              Setting up takes a few minutes in the club backend. On game night
+              it runs itself: you press start when you are ready, and the big
+              screen and every phone follow along.
+            </Mission>
+          </MissionHead>
+          <FourSteps>
             {STEPS.map(([title, text], i) => (
               <Step key={title}>
                 <span aria-hidden>{pad2(i + 1)}</span>
@@ -152,58 +176,63 @@ export default function ForClubs() {
                 </div>
               </Step>
             ))}
-          </Steps>
+          </FourSteps>
+          <Backend>
+            <div>
+              <DarkEyebrow>The club backend</DarkEyebrow>
+              <h3>Your quiz, drafted by AI in minutes.</h3>
+              <p>
+                Built for a club marketing person, not an IT team. If you can
+                make a slideshow, you can run a game-day quiz.
+              </p>
+              <Checks>
+                {BACKEND.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </Checks>
+            </div>
+            <figure>
+              <img src={adminShot} width={648} height={454} alt="The question editor of the club backend" loading="lazy" />
+            </figure>
+          </Backend>
         </Inner>
-      </Section>
+      </Block>
 
-      <Contact>
+      <ClosedBlock>
         <Inner>
-          <DarkEyebrow>The club backend</DarkEyebrow>
-          <h2>Your quiz, drafted by AI in minutes.</h2>
-          <p>
-            Built for a club marketing person, not an IT team. If you can make a
-            slideshow, you can run a game-day quiz.
-          </p>
-          <Checks>
-            {BACKEND.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </Checks>
-        </Inner>
-      </Contact>
-
-      <Section>
-        <Inner>
-          <Eyebrow>03 / Good to know</Eyebrow>
-          <Heading>The short answers.</Heading>
-          <GoodToKnow>
+          <HeadGroup>
+            <Eyebrow>03 / Good to know</Eyebrow>
+            <Heading>The short answers.</Heading>
+          </HeadGroup>
+          <Principles>
             {FACTS.map(([title, text]) => (
-              <li key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </li>
+              <PrincipleCard key={title} Icon={Check} title={title} text={text} />
             ))}
-          </GoodToKnow>
+          </Principles>
         </Inner>
-      </Section>
+      </ClosedBlock>
 
-      <Contact id="contact">
+      <ContactBand id="contact">
         <Inner>
-          <DarkEyebrow>04 / Contact</DarkEyebrow>
-          <h2>Interested? Let’s talk.</h2>
-          <p>
-            We’re in beta and testing with a small group of clubs. If you would
-            like to try RP Instant at yours, drop us a line.
-          </p>
-          <p>
-            Already using RP Instant?{" "}
-            <TextLink to="/admin/login">
-              Sign in to the club backend →
-            </TextLink>
-          </p>
+          <div>
+            <DarkEyebrow>04 / Contact</DarkEyebrow>
+            <h2>
+              Interested?
+              <br />
+              Let’s talk.
+            </h2>
+            <p>
+              We’re in beta and testing with a small group of clubs. If you
+              would like to try RoundPicks at yours, drop us a line.
+            </p>
+            <ClubSignIn>
+              <span>Already using RoundPicks?</span>
+              <ClubSignInLink to="/admin/login">Sign in to the club backend →</ClubSignInLink>
+            </ClubSignIn>
+          </div>
           <EmailCard>
             <p>Write to us</p>
-            <a href={MAILTO}>{CONTACT_EMAIL}</a>
+            <ContactEmail />
             <p>
               Tell us a bit about your club: which sport, where you play and
               roughly how many fans come to a game. A real person from the team
@@ -214,7 +243,7 @@ export default function ForClubs() {
             </LimeButton>
           </EmailCard>
         </Inner>
-      </Contact>
+      </ContactBand>
 
       <SiteFooter />
     </Page>

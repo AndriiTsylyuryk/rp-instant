@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import { Button } from "@mui/material";
 import { Link, useSearchParams } from "react-router-dom";
 import { verifyEmailApi } from "../api/auth";
+import { AuthPage } from "../components/AuthPage";
+import { Card, Stack } from "../components/fanScreen.styles";
 
 export default function VerifyEmail() {
   const [params] = useSearchParams();
@@ -22,24 +25,28 @@ export default function VerifyEmail() {
   }, [token]);
 
   return (
-    <div className="page center">
-      {status === "loading" && <p>Verifying…</p>}
-      {status === "ok" && (
-        <>
-          <p>Email verified. You can log in now.</p>
-          <Link className="btn primary" to="/login">
-            Log in
-          </Link>
-        </>
-      )}
-      {status === "failed" && (
-        <>
-          <p>This link is invalid or expired. Log in to get a new one.</p>
-          <Link className="btn" to="/login">
-            Log in
-          </Link>
-        </>
-      )}
-    </div>
+    <AuthPage>
+      <Stack>
+        <Card as="section" aria-live="polite">
+          {status === "loading" && <p>Verifying…</p>}
+          {status === "ok" && (
+            <>
+              <p>Email verified. You can log in now.</p>
+              <Button variant="contained" component={Link} to="/login">
+                Log in
+              </Button>
+            </>
+          )}
+          {status === "failed" && (
+            <>
+              <p>This link is invalid or expired. Log in to get a new one.</p>
+              <Button variant="outlined" component={Link} to="/login">
+                Log in
+              </Button>
+            </>
+          )}
+        </Card>
+      </Stack>
+    </AuthPage>
   );
 }

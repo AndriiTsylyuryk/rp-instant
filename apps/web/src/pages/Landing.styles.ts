@@ -1,4 +1,4 @@
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, NavLink } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import { LimeButton } from "../components/LandingButton.styles";
 import { colors, fonts } from "../theme/theme";
@@ -60,6 +60,7 @@ export const Nav = styled(Inner)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
+  gap: 12, // on a 320px phone the logo shrinks instead of touching "Sign in"
   paddingTop: 14,
   paddingBottom: 14,
   [theme.breakpoints.up("md")]: { paddingTop: 20, paddingBottom: 20 },
@@ -138,6 +139,11 @@ export const Lead = styled("p")(({ theme }) => ({
   [theme.breakpoints.up("md")]: { maxWidth: 560, fontSize: "1.25rem" },
 }));
 
+/** The lead of the inner pages: wider than the landing's on a desktop. */
+export const WideLead = styled(Lead)(({ theme }) => ({
+  [theme.breakpoints.up("md")]: { maxWidth: 720 },
+}));
+
 export const JoinBlock = styled("div")({
   display: "flex",
   flexDirection: "column",
@@ -157,6 +163,8 @@ const textLink = {
 
 export const TextLink = styled(RouterLink)(textLink);
 export const PlainLink = styled("a")(textLink);
+/** A page link of the header: white on its own page (NavLink marks it with aria-current). */
+export const PageLink = styled(NavLink)({ ...textLink, '&[aria-current="page"]': { color: colors.white } });
 
 /** The page links of the header: a desktop only, the phone has the cards and the footer. */
 export const NavLinks = styled("nav")(({ theme }) => ({
@@ -171,21 +179,13 @@ export const NavActions = styled("div")(({ theme }) => ({
   [theme.breakpoints.up("md")]: { gap: 24 },
 }));
 
-export const SignIn = styled(TextLink)({ color: colors.white });
+export const SignIn = styled(TextLink)({ color: colors.white, whiteSpace: "nowrap" });
 
 export const NavJoin = styled(LimeButton)(({ theme }) => ({
   minHeight: 40,
   padding: "10px 16px",
   [theme.breakpoints.up("md")]: { minHeight: 50, padding: "15px 22px" },
 })) as typeof LimeButton;
-
-export const Fineprint = styled("p")({
-  ...mono,
-  maxWidth: 350,
-  lineHeight: 1.9,
-  letterSpacing: "0.12em",
-  color: colors.faintOnDark,
-});
 
 const hairline = "1px solid rgba(255, 255, 255, 0.1)";
 

@@ -3,10 +3,9 @@ import { Alert, Button, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { skipLogin } from "../api/game";
 import { useAuth } from "../auth/useAuth";
+import { CONTACT_EMAIL } from "../lib/contact";
 import { formatPoints } from "../lib/format";
 import { ClubButton, ClubCard, Eyebrow, Lead, NotNow, Root } from "./SaveScore.styles";
-
-const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL;
 
 type Props = {
   score: number;
@@ -52,20 +51,18 @@ export function SaveScore({ score, onSkip }: Props) {
         Save my score <span aria-hidden>&nbsp;→</span>
       </Button>
 
-      {CONTACT_EMAIL && (
-        <ClubCard>
-          <Eyebrow>For clubs</Eyebrow>
-          <h2>Want RP Instant at your games?</h2>
-          <p>Run your own halftime quiz. Free pilot, no contract.</p>
-          <ClubButton
-            size="small"
-            variant="contained"
-            href={`mailto:${CONTACT_EMAIL}`}
-          >
-            Get in touch <span aria-hidden>&nbsp;→</span>
-          </ClubButton>
-        </ClubCard>
-      )}
+      <ClubCard>
+        <Eyebrow>For clubs</Eyebrow>
+        <h2>Want RP Instant at your games?</h2>
+        <p>Run your own halftime quiz. Free pilot, no contract.</p>
+        <ClubButton
+          size="small"
+          variant="contained"
+          href={`mailto:${CONTACT_EMAIL}`}
+        >
+          Get in touch <span aria-hidden>&nbsp;→</span>
+        </ClubButton>
+      </ClubCard>
 
       {error && <Alert severity="error">Could not skip. Try again.</Alert>}
       {canSkip && (

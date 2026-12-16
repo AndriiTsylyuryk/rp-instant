@@ -9,12 +9,11 @@ import {
   NavBar,
   NavJoin,
   NavLinks,
-  PlainLink,
+  PageLink,
   SignIn,
-  TextLink,
 } from "../pages/Landing.styles";
 
-/** Header of the public marketing pages (landing, for fans, for clubs). */
+/** Header of the public marketing pages (landing, for fans, for clubs, about us, join, sign in). */
 export function SiteNav() {
   const { viewer } = useAuth();
   const signedIn = viewer?.kind === "fan" || viewer?.kind === "manager";
@@ -25,9 +24,9 @@ export function SiteNav() {
           <img src={logo} alt="" width={119} height={28} />
         </Logo>
         <NavLinks aria-label="Pages">
-          <TextLink to="/fans">For fans</TextLink>
-          <TextLink to="/clubs">For clubs</TextLink>
-          <PlainLink href="/#mission">About us</PlainLink>
+          <PageLink to="/fans">For fans</PageLink>
+          <PageLink to="/clubs">For clubs</PageLink>
+          <PageLink to="/about">About us</PageLink>
         </NavLinks>
         <NavActions>
           {!signedIn && <SignIn to="/login">Sign in</SignIn>}

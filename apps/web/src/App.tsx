@@ -5,6 +5,7 @@ import { PlayerLayout } from "./layouts/PlayerLayout";
 import { ScreenLayout } from "./layouts/ScreenLayout";
 import JoinName from "./pages/JoinName";
 import JoinPin from "./pages/JoinPin";
+import About from "./pages/About";
 import ForFans from "./pages/ForFans";
 import ForClubs from "./pages/ForClubs";
 import Landing from "./pages/Landing";
@@ -45,11 +46,12 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/fans" element={<ForFans />} />
         <Route path="/clubs" element={<ForClubs />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/join" element={<JoinPin />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route element={<PlayerLayout />}>
-          <Route path="/join" element={<JoinPin />} />
           <Route path="/join/name" element={<JoinName />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/play" element={<Play />} />
           <Route
             path="/me"
