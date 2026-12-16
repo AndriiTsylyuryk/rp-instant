@@ -1,35 +1,43 @@
 import { Link } from "react-router-dom";
+import { Check } from "lucide-react";
+import accountShot from "../assets/fans-account.png";
+import accountShotMobile from "../assets/fans-account-mobile.png";
+import crowdShot from "../assets/fans-crowd.webp";
 import { LimeButton } from "../components/LandingButton.styles";
 import { PinEntry } from "../components/PinEntry";
+import { PrincipleCard } from "../components/PrincipleCard";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteNav } from "../components/SiteNav";
 import { pad2 } from "../lib/format";
 import {
-  Account,
   Checks,
+  Crowd,
+  CrowdHeroContent,
   DarkEyebrow,
-  FansHeroContent,
-  GoodToKnow,
+  FanAccount,
+  FansHero,
+  FansLead,
+  FansTitle,
+  FourPrinciples,
+  PhoneShot,
   SignInRow,
   Step,
   Steps,
 } from "./ForFans.styles";
 import {
-  Band,
+  Block,
   Eyebrow,
-  Fineprint,
   Heading,
-  Hero,
+  HeadGroup,
   Inner,
   JoinBlock,
-  Lead,
   Mission,
+  MissionHead,
   Page,
-  PinLabel,
-  TextLink,
-  Section,
-  Title,
 } from "./Landing.styles";
+
+/** From this width the desktop pictures are used (MUI's `md`). */
+const DESKTOP = "(min-width: 900px)";
 
 const STEPS = [
   ["Scan or enter the PIN", "A QR code appears on the big screen. Scan it, or enter the game PIN on this site."],
@@ -54,55 +62,64 @@ const GOOD_TO_KNOW = [
 export default function ForFans() {
   return (
     <Page>
-      <Hero>
+      <FansHero>
         <SiteNav />
-        <FansHeroContent>
+        <CrowdHeroContent>
           <DarkEyebrow>For fans</DarkEyebrow>
-          <Title>
+          <FansTitle>
             Every fan plays.
             <br />
             One fan wins.
-          </Title>
-          <Lead>
-            No app to install. Scan the code on the big screen, play along with
-            the whole crowd and see your name on the leaderboard.
-          </Lead>
+          </FansTitle>
+          <FansLead>
+            Be part of your favourite club’s community. No app to install: scan
+            the code on the big screen and play along with the whole crowd.
+          </FansLead>
           <JoinBlock>
-            <PinLabel>Got a game PIN?</PinLabel>
             <PinEntry />
           </JoinBlock>
-          <Fineprint>
-            Free to play · No betting
-            <br />
-            Play as a guest or sign in
-          </Fineprint>
-        </FansHeroContent>
-      </Hero>
-
-      <Section>
+        </CrowdHeroContent>
         <Inner>
-          <Eyebrow>How to play</Eyebrow>
-          <Heading>Scan. Play. Top the table.</Heading>
-          <Mission>
-            One quick quiz at the game. You play on your own phone, at the same
-            moment as everyone around you.
-          </Mission>
+          <Crowd>
+            <img src={crowdShot} width={1792} height={768} alt="" />
+          </Crowd>
+        </Inner>
+      </FansHero>
+
+      <Block>
+        <Inner>
+          <MissionHead>
+            <HeadGroup>
+              <Eyebrow>How to play</Eyebrow>
+              <Heading>Scan. Play. Top the table.</Heading>
+            </HeadGroup>
+            <Mission>
+              One quick quiz at the game. You play on your own phone, at the same
+              moment as everyone around you.
+            </Mission>
+          </MissionHead>
           <Steps>
             {STEPS.map(([title, text], i) => (
               <Step key={title}>
                 <span aria-hidden>{pad2(i + 1)}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </Step>
             ))}
           </Steps>
         </Inner>
-      </Section>
+      </Block>
 
-      <Account>
+      <FanAccount>
         <Inner>
           <DarkEyebrow>Your fan account</DarkEyebrow>
-          <h2>Sign in to keep your score.</h2>
+          <h2>
+            Sign in to keep
+            <br />
+            your score.
+          </h2>
           <p>
             You can always play as a guest. With a free fan account your points
             add up over the season, so you can follow your ranking and see how
@@ -123,40 +140,28 @@ export default function ForFans() {
             </LimeButton>
             <span>No account needed to play</span>
           </SignInRow>
+          <PhoneShot>
+            <picture>
+              <source media={DESKTOP} srcSet={accountShot} />
+              <img src={accountShotMobile} width={281} height={440} alt="" loading="lazy" />
+            </picture>
+          </PhoneShot>
         </Inner>
-      </Account>
+      </FanAccount>
 
-      <Section>
+      <Block>
         <Inner>
-          <Eyebrow>Good to know</Eyebrow>
-          <Heading>Simple as that.</Heading>
-          <GoodToKnow>
+          <HeadGroup>
+            <Eyebrow>Good to know</Eyebrow>
+            <Heading>Simple as that.</Heading>
+          </HeadGroup>
+          <FourPrinciples>
             {GOOD_TO_KNOW.map(([title, text]) => (
-              <li key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </li>
+              <PrincipleCard key={title} Icon={Check} title={title} text={text} />
             ))}
-          </GoodToKnow>
+          </FourPrinciples>
         </Inner>
-      </Section>
-
-      <Section>
-        <Inner>
-          <Band>
-            <div>
-              <h2>See you at the game.</h2>
-              <p>Got a PIN from the big screen? Enter it here and you are in.</p>
-            </div>
-            <div>
-              <PinEntry />
-              <TextLink to="/clubs">
-                Want RP Instant at your club? Tell them about us →
-              </TextLink>
-            </div>
-          </Band>
-        </Inner>
-      </Section>
+      </Block>
 
       <SiteFooter />
     </Page>

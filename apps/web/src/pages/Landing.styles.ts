@@ -147,12 +147,6 @@ export const JoinBlock = styled("div")({
   maxWidth: 460,
 });
 
-export const PinLabel = styled("p")({
-  ...mono,
-  letterSpacing: "0.12em",
-  color: colors.mint,
-});
-
 const textLink = {
   fontSize: "0.9375rem",
   fontWeight: 500,
@@ -398,43 +392,6 @@ export const Principle = styled("article")(({ theme }) => ({
     "& h3": { fontSize: "1.625rem" },
   },
 }));
-
-// ───── join band ─────
-
-export const Band = styled("div")({
-  position: "relative",
-  overflow: "hidden",
-  isolation: "isolate",
-  display: "flex",
-  flexDirection: "column",
-  gap: 28,
-  padding: "36px 24px",
-  borderRadius: 24,
-  backgroundColor: colors.ink,
-  color: colors.white,
-  "&::before": {
-    content: '""',
-    position: "absolute",
-    zIndex: -1,
-    top: -160,
-    left: -120,
-    width: 620,
-    height: 380,
-    backgroundColor: "rgba(24, 128, 121, 0.55)",
-    filter: "blur(80px)",
-  },
-  "& h2": {
-    marginBottom: 16,
-    fontFamily: fonts.heading,
-    fontSize: "2rem",
-    fontWeight: 800,
-    lineHeight: 1.05,
-    letterSpacing: "-0.025em",
-  },
-  "& p": { fontSize: "1rem", lineHeight: 1.55, color: colors.softOnDark },
-  "& form": { maxWidth: 420 },
-  "& form + a": { marginTop: 14, display: "inline-block" },
-});
 
 // ───── footer ─────
 
