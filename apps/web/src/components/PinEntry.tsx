@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { cleanPin } from "../lib/pin";
 import { LimeButton } from "./LandingButton.styles";
 import { Form, Input } from "./PinEntry.styles";
 
@@ -18,13 +19,12 @@ export function PinEntry() {
     <Form onSubmit={submit}>
       <Input
         value={pin}
-        onChange={(e) => setPin(e.target.value)}
+        onChange={(e) => setPin(cleanPin(e.target.value))}
         placeholder="Enter game PIN"
         inputProps={{
           "aria-label": "Game PIN",
-          autoCapitalize: "characters",
+          inputMode: "numeric",
           autoComplete: "off",
-          maxLength: 12,
           spellCheck: false,
         }}
       />

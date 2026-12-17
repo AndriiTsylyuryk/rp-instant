@@ -1,6 +1,5 @@
-/** What generateJoinCode in the API makes: six letters and digits. */
+/** What generateJoinCode in the API makes: six digits. */
 export const PIN_LENGTH = 6;
 
-/** Typed or pasted text as a PIN: "abc-123" becomes "ABC123". */
-export const cleanPin = (text: string) =>
-  text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, PIN_LENGTH);
+/** Typed or pasted text as a PIN: "123-456" becomes "123456". */
+export const cleanPin = (text: string) => text.replace(/\D/g, "").slice(0, PIN_LENGTH);
