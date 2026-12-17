@@ -7,11 +7,40 @@ import { Alert, Button, TextField } from "@mui/material";
 import { ClubDetails, LOCALES, SPORTS } from "@rp/shared";
 import { getClub, LOCALE_LABELS, sendPasswordLink, SPORT_LABELS, updateClub } from "../../api/admin";
 import type { Club } from "../../api/admin";
+import checkIcon from "../../assets/icons/check.svg";
+import chevron from "../../assets/icons/chevron-down-muted.svg";
+import lockIcon from "../../assets/icons/lock.svg";
+import logOutIcon from "../../assets/icons/log-out.svg";
+import mailIcon from "../../assets/icons/mail.svg";
 import { useAuth } from "../../auth/useAuth";
 import { Toast } from "../../components/Toast.styles";
 import type { SetClubName } from "../../layouts/AdminLayout";
 import { describeAdminError } from "../../lib/adminErrors";
-import { Actions, Caption, Card, CardTitle, Field, Hint, LogOut, Note, Page } from "./AdminSettings.styles";
+import { initialsOf } from "../../lib/format";
+import {
+  Avatar,
+  Caps,
+  Caption,
+  Card,
+  Columns,
+  Divider,
+  EmailButton,
+  Field,
+  Fields,
+  Footer,
+  FormCard,
+  Heading,
+  LogOut,
+  Note,
+  Page,
+  Password,
+  PasswordHead,
+  Save,
+  Saved,
+  Signed,
+  Steps,
+  Who,
+} from "./AdminSettings.styles";
 
 const ClubFields = ClubDetails.extend({
   // A club that has not picked its sport yet shows "Choose a sport".
@@ -19,6 +48,13 @@ const ClubFields = ClubDetails.extend({
 });
 
 const fieldsOf = ({ name, stadium, sport, locale }: Club) => ({ name, stadium, sport, locale });
+
+/** The select's arrow: the design's chevron instead of MUI's triangle. */
+function Chevron({ className }: { className?: string }) {
+  return <img className={className} src={chevron} alt="" width={16} height={16} />;
+}
+
+const nativeSelect = { native: true, IconComponent: Chevron };
 
 /** The club's name, venue, sport and language; one save writes all four. */
 function ClubCard({ club, onSaved }: { club: Club; onSaved: (club: Club) => void }) {
@@ -51,71 +87,84 @@ function ClubCard({ club, onSaved }: { club: Club; onSaved: (club: Club) => void
   }
 
   return (
-    <Card onSubmit={(e) => void onSubmit(e)} noValidate>
-      <CardTitle>Club</CardTitle>
-      <Field data-half>
-        <Caption htmlFor="club-name">Club name</Caption>
-        <TextField
-          id="club-name"
-          {...field("name")}
-          helperText="Used as the home team in new games."
-          slotProps={{ htmlInput: { maxLength: 60 } }}
-        />
-      </Field>
-      <Field data-half>
-        <Caption htmlFor="club-venue">Venue</Caption>
-        <TextField
-          id="club-venue"
-          {...field("stadium")}
-          helperText="Where all your games are played."
-          slotProps={{ htmlInput: { maxLength: 80 } }}
-        />
-      </Field>
-      <Field data-half>
-        <Caption htmlFor="club-sport">Sport</Caption>
-        <TextField
-          id="club-sport"
-          select
-          {...field("sport")}
-          helperText="Used for AI question drafts."
-          slotProps={{ select: { native: true } }}
-        >
-          <option value="">Choose a sport</option>
-          {SPORTS.map((sport) => (
-            <option key={sport} value={sport}>
-              {SPORT_LABELS[sport]}
-            </option>
-          ))}
-        </TextField>
-      </Field>
-      <Field data-half>
-        <Caption htmlFor="club-language">Language</Caption>
-        <TextField
-          id="club-language"
-          select
-          {...field("locale")}
-          helperText="The language of AI question drafts."
-          slotProps={{ select: { native: true } }}
-        >
-          {LOCALES.map((locale) => (
-            <option key={locale} value={locale}>
-              {LOCALE_LABELS[locale]}
-            </option>
-          ))}
-        </TextField>
-      </Field>
+    <FormCard onSubmit={(e) => void onSubmit(e)} noValidate>
+      <Heading>
+        <h2>Club</h2>
+        <p>Used in your games and in AI question drafts.</p>
+      </Heading>
+      <Fields>
+        <Field>
+          <Caption htmlFor="club-name">Club name</Caption>
+          <TextField
+            id="club-name"
+            {...field("name")}
+            helperText="Used as the home team in new games."
+            slotProps={{ htmlInput: { maxLength: 60 } }}
+          />
+        </Field>
+        <Field>
+          <Caption htmlFor="club-venue">Venue</Caption>
+          <TextField
+            id="club-venue"
+            {...field("stadium")}
+            helperText="Where all your games are played."
+            slotProps={{ htmlInput: { maxLength: 80 } }}
+          />
+        </Field>
+        <Field>
+          <Caption htmlFor="club-sport">Sport</Caption>
+          <TextField
+            id="club-sport"
+            select
+            {...field("sport")}
+            helperText="Used for AI question drafts."
+            slotProps={{ select: nativeSelect }}
+          >
+            <option value="">Choose a sport</option>
+            {SPORTS.map((sport) => (
+              <option key={sport} value={sport}>
+                {SPORT_LABELS[sport]}
+              </option>
+            ))}
+          </TextField>
+        </Field>
+        <Field>
+          <Caption htmlFor="club-language">Language</Caption>
+          <TextField
+            id="club-language"
+            select
+            {...field("locale")}
+            helperText="The language of AI question drafts."
+            slotProps={{ select: nativeSelect }}
+          >
+            {LOCALES.map((locale) => (
+              <option key={locale} value={locale}>
+                {LOCALE_LABELS[locale]}
+              </option>
+            ))}
+          </TextField>
+        </Field>
+      </Fields>
       {shown && <Alert severity="error">{shown}</Alert>}
-      <Actions>
-        <Button type="submit" variant="contained" loading={isSubmitting} disabled={!isDirty}>
+      <Divider />
+      <Footer>
+        {!isDirty && (
+          <Saved>
+            <img src={checkIcon} alt="" width={16} height={16} />
+            All changes saved
+          </Saved>
+        )}
+        <Save type="submit" variant="contained" loading={isSubmitting} disabled={!isDirty}>
           Save changes
-        </Button>
-      </Actions>
-    </Card>
+        </Save>
+      </Footer>
+    </FormCard>
   );
 }
 
-/** The password is changed by the link of an email: the same road for one who forgot it. */
-function PasswordCard() {
+/** Who is signed in and the way out, then the password: it is changed by the link of an email. */
+function AccountCard({ name, email, clubName }: { name: string; email: string; clubName: string }) {
+  const { signOut } = useAuth();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -132,33 +181,77 @@ function PasswordCard() {
   }
 
   return (
-    <Card
-      onSubmit={(e) => {
-        e.preventDefault();
-        void send();
-      }}
-    >
-      <CardTitle>Password</CardTitle>
-      <Hint>To set a new password we email you a link. After you set it, you log in again on every device.</Hint>
-      {state === "sent" && (
-        <Alert severity="success" role="status">
-          We sent a link to your email.
-        </Alert>
-      )}
-      {error && <Alert severity="error">{error}</Alert>}
-      <Actions>
-        <Button type="submit" variant="contained" loading={state === "sending"}>
+    <Card>
+      <Heading>
+        <h2>Your account</h2>
+      </Heading>
+      <Signed>
+        {/* An account with no name yet shows the club's first letters, as the header does. */}
+        <Avatar aria-hidden>{initialsOf(name || clubName)}</Avatar>
+        <Who>
+          <Caps>Signed in as</Caps>
+          <strong>{email || name}</strong>
+        </Who>
+        <LogOut
+          variant="outlined"
+          startIcon={<img src={logOutIcon} alt="" width={16} height={16} />}
+          onClick={() => void signOut()}
+        >
+          Log out
+        </LogOut>
+      </Signed>
+      <Divider />
+      <Password
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send();
+        }}
+      >
+        <PasswordHead>
+          <span aria-hidden>
+            <img src={lockIcon} alt="" width={20} height={20} />
+          </span>
+          <div>
+            <h3>Password</h3>
+            <p>Change it with a secure link. No old password needed.</p>
+          </div>
+        </PasswordHead>
+        <Steps>
+          <li>
+            <span>{email ? <>We email a link to <strong>{email}</strong>.</> : "We email a link to your address."}</span>
+          </li>
+          {/* The reset token lives 30 minutes: passwordResetToken.duration in the managers migration. */}
+          <li>
+            <span>Open it and create a new password. The link works for 30 minutes.</span>
+          </li>
+          <li>
+            <span>Then sign in with the new password on every device.</span>
+          </li>
+        </Steps>
+        {state === "sent" && (
+          <Alert severity="success" role="status">
+            We sent a link to your email.
+          </Alert>
+        )}
+        {error && <Alert severity="error">{error}</Alert>}
+        <EmailButton
+          type="submit"
+          variant="contained"
+          loading={state === "sending"}
+          startIcon={<img src={mailIcon} alt="" width={18} height={18} />}
+        >
           Email me a link
-        </Button>
-      </Actions>
+        </EmailButton>
+      </Password>
     </Card>
   );
 }
 
-/** Settings tab: the club, the manager's password, and the way out. */
+/** Settings tab: the account (password, way out) and the club. */
 export default function AdminSettings() {
   const setClubName = useOutletContext<SetClubName>();
-  const { signOut } = useAuth();
+  const { viewer } = useAuth();
+  const manager = viewer?.kind === "manager" ? viewer.manager : null;
   const [club, setClub] = useState<Club | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -203,21 +296,18 @@ export default function AdminSettings() {
         </Alert>
       )}
       {!club && !error && <Note role="status">Loading settings…</Note>}
-      {club && (
-        <ClubCard
-          club={club}
-          onSaved={(saved) => {
-            setClubName(saved.name);
-            setToast({ open: true, text: "Settings saved" });
-          }}
-        />
-      )}
-
-      <PasswordCard />
-
-      <LogOut variant="outlined" onClick={() => void signOut()}>
-        Log out
-      </LogOut>
+      <Columns>
+        <AccountCard name={manager?.name ?? ""} email={manager?.email ?? ""} clubName={club?.name ?? ""} />
+        {club && (
+          <ClubCard
+            club={club}
+            onSaved={(saved) => {
+              setClubName(saved.name);
+              setToast({ open: true, text: "Settings saved" });
+            }}
+          />
+        )}
+      </Columns>
 
       <Toast
         open={toast.open}

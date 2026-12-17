@@ -652,7 +652,8 @@ function QuestionsStep({
 
       {modal?.kind === "edit" && (
         <QuestionModal
-          title={modal.index === null ? "New question" : "Edit question"}
+          title={modal.index === null ? "New question." : "Edit question."}
+          eyebrow={`Question ${pad2(modal.index === null ? questions.length + 1 : modal.index + 1)}`}
           initial={editing}
           onClose={() => setModal(null)}
           onSave={(question) => {

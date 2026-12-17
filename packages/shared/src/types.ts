@@ -87,7 +87,7 @@ export type Viewer =
     }
   | {
       kind: "manager";
-      manager: { id: string; name: string; clubId: string };
+      manager: { id: string; name: string; email: string; clubId: string };
     };
 
 export type FanGame = {

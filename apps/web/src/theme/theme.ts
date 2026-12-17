@@ -19,6 +19,13 @@ export const colors = {
   borderStrong: "#d6d4cc",
   faint: "#a3aeb0",
   surface: "#f6f7f7",
+  /** Admin: the hint inside an empty text box. */
+  placeholder: "#8a9799",
+  /** Admin Settings: the warm box of the password steps, the lock's badge, and a disabled button. */
+  creamSoft: "#f7f5f0",
+  tealMist: "#e6f2ef",
+  disabledBg: "#ece9e2",
+  disabledText: "#9aa5a6",
   violet: "#7a5af8",
   lime: "#c8f24d",
   teal: "#188079",

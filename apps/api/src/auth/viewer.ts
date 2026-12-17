@@ -45,6 +45,7 @@ export async function buildViewer(
       manager: {
         id: auth.userId,
         name: auth.profile.name ?? "",
+        email: auth.profile.email ?? "",
         clubId: auth.profile.clubId ?? "",
       },
     };
