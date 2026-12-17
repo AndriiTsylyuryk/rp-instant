@@ -76,7 +76,7 @@ const SCREEN_TOKEN = /^[A-Za-z0-9]{24}$/;
 const screenByIp = rateLimit({ name: "screen-ip", max: 600, windowMs: 60_000 });
 
 
-const PIN_FORMAT = /^[A-Z0-9]{6,12}$/;
+const PIN_FORMAT = /^[0-9]{6}$/;
 
 
 const lookupByIp = rateLimit({ name: "lookup-ip", max: 600, windowMs: 60_000 });

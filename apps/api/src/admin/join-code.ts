@@ -1,13 +1,9 @@
 import { randomInt } from "node:crypto";
 
-/** No look-alike characters (0/O, 1/I): players read the code from the big screen. */
-const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/** Six digits: `PIN_FORMAT` (routes/play.ts) and `PIN_LENGTH` (web, lib/pin.ts) accept exactly this. */
 export const JOIN_CODE_LENGTH = 6;
 
-export function generateJoinCode(length: number = JOIN_CODE_LENGTH): string {
-  let code = "";
-  for (let i = 0; i < length; i += 1) {
-    code += ALPHABET[randomInt(ALPHABET.length)];
-  }
-  return code;
+/** Digits only, so a phone shows its number pad; no leading zero, so the code is as long as it looks. */
+export function generateJoinCode(): string {
+  return String(randomInt(10 ** (JOIN_CODE_LENGTH - 1), 10 ** JOIN_CODE_LENGTH));
 }

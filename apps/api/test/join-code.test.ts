@@ -2,16 +2,12 @@ import { describe, expect, it } from "vitest";
 import { generateJoinCode, JOIN_CODE_LENGTH } from "../src/admin/join-code.js";
 
 describe("generateJoinCode", () => {
-  it("makes a 6 character code without confusing characters", () => {
-    for (let i = 0; i < 200; i += 1) {
+  it("makes a 6 digit code that does not start with 0", () => {
+    for (let i = 0; i < 2000; i += 1) {
       const code = generateJoinCode();
       expect(code).toHaveLength(JOIN_CODE_LENGTH);
-      expect(code).toMatch(/^[A-HJ-NP-Z2-9]+$/);
+      expect(code).toMatch(/^[1-9][0-9]+$/);
     }
-  });
-
-  it("matches the PIN format accepted by the player API", () => {
-    expect(generateJoinCode()).toMatch(/^[A-Z0-9]{6,12}$/);
   });
 
   it("produces different codes", () => {

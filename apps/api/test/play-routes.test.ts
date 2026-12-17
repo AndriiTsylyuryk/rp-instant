@@ -84,6 +84,7 @@ vi.mock("../src/reveal-cache.js", () => ({
   getCachedCounts: mocks.getCachedCounts,
 }));
 
+import { generateJoinCode } from "../src/admin/join-code.js";
 import { playRoutes } from "../src/routes/play.js";
 import type { Game } from "../src/repo/games.js";
 
@@ -107,7 +108,7 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     id: "game_1",
     clubId: "club_1",
     title: "Derby",
-    code: "ABC123",
+    code: "123456",
     status: "lobby",
     locale: "et",
     startsAt: null,
@@ -259,7 +260,7 @@ describe("GET /api/game/state", () => {
     mocks.getCachedGameByCode.mockResolvedValueOnce(null);
     const missing = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=ABC123",
+      url: "/api/game/state?code=123456",
     });
     expect(missing.statusCode).toBe(404);
 
@@ -268,7 +269,7 @@ describe("GET /api/game/state", () => {
     );
     const draft = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=ABC123",
+      url: "/api/game/state?code=123456",
     });
     expect(draft.statusCode).toBe(404);
   });
@@ -279,12 +280,12 @@ describe("GET /api/game/state", () => {
 
     const res = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=abc123",
+      url: "/api/game/state?code=123456",
     });
 
     expect(res.statusCode).toBe(200);
     expect(res.headers["cache-control"]).toBe("no-store");
-    expect(mocks.getCachedGameByCode).toHaveBeenCalledWith("ABC123");
+    expect(mocks.getCachedGameByCode).toHaveBeenCalledWith("123456");
     expect(mocks.getPlayerCount).toHaveBeenCalledWith("game_1");
     expect(res.json()).toEqual({
       serverNow: expect.any(Number),
@@ -321,7 +322,7 @@ describe("GET /api/game/state", () => {
 
     const res = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=ABC123",
+      url: "/api/game/state?code=123456",
     });
 
     expect(res.statusCode).toBe(200);
@@ -344,7 +345,7 @@ describe("GET /api/game/state", () => {
 
     const res = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=ABC123",
+      url: "/api/game/state?code=123456",
     });
 
     expect(res.statusCode).toBe(200);
@@ -371,7 +372,7 @@ describe("GET /api/game/state", () => {
 
     const res = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=ABC123",
+      url: "/api/game/state?code=123456",
     });
 
     expect(res.statusCode).toBe(200);
@@ -392,7 +393,7 @@ describe("GET /api/game/state", () => {
 
     const res = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=ABC123",
+      url: "/api/game/state?code=123456",
     });
 
     expect(res.statusCode).toBe(200);
@@ -412,7 +413,7 @@ describe("GET /api/game/state", () => {
 
     const res = await app.inject({
       method: "GET",
-      url: "/api/game/state?code=ABC123",
+      url: "/api/game/state?code=123456",
     });
 
     expect(res.json()).toMatchObject({ question: null, reveal: null });
@@ -459,7 +460,7 @@ describe("GET /api/screen/state", () => {
     expect(res.json()).toMatchObject({
       phase: { type: "lobby" },
       players: 3,
-      joinCode: "ABC123",
+      joinCode: "123456",
       game: { id: "game_1", title: "Derby" },
     });
   });
@@ -561,27 +562,37 @@ describe("GET /api/game/lookup", () => {
     app.inject({ method: "GET", url: `/api/game/lookup?code=${code}` });
 
   it("rejects malformed codes without touching the cache", async () => {
-    for (const code of ["ABC", "ab%20cd!", "A".repeat(40)]) {
+    for (const code of ["123", "12345", "1234567", "ABC123", "ab%20cd!", "1".repeat(40)]) {
       const res = await lookup(code);
       expect(res.statusCode).toBe(404);
     }
     expect(mocks.getCachedGameByCode).not.toHaveBeenCalled();
   });
 
+  it("looks up every code the generator makes", async () => {
+    mocks.getCachedGameByCode.mockResolvedValue(null);
+
+    for (let i = 0; i < 20; i += 1) {
+      await lookup(generateJoinCode());
+    }
+
+    expect(mocks.getCachedGameByCode).toHaveBeenCalledTimes(20);
+  });
+
   it("returns not_found for a missing or draft game", async () => {
     mocks.getCachedGameByCode.mockResolvedValueOnce(null);
-    expect((await lookup("ABC123")).statusCode).toBe(404);
+    expect((await lookup("123456")).statusCode).toBe(404);
 
     mocks.getCachedGameByCode.mockResolvedValueOnce(
       openGame({ status: "draft" }),
     );
-    expect((await lookup("ABC123")).statusCode).toBe(404);
+    expect((await lookup("123456")).statusCode).toBe(404);
   });
 
   it("returns game_ended for ended and cancelled games", async () => {
     for (const status of ["ended", "cancelled"] as const) {
       mocks.getCachedGameByCode.mockResolvedValueOnce(openGame({ status }));
-      const res = await lookup("ABC123");
+      const res = await lookup("123456");
       expect(res.statusCode).toBe(410);
       expect(res.json()).toEqual({ error: "game_ended" });
     }
@@ -591,7 +602,7 @@ describe("GET /api/game/lookup", () => {
     useTime(BASE);
     for (const startsAt of [null, BASE + 3 * 60_000 + 1]) {
       mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ startsAt }));
-      const res = await lookup("ABC123");
+      const res = await lookup("123456");
       expect(res.statusCode).toBe(403);
       expect(res.json()).toEqual({ error: "not_open_yet" });
     }
@@ -601,7 +612,7 @@ describe("GET /api/game/lookup", () => {
     useTime(BASE);
     mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ startsAt: BASE + 3 * 60_000 }));
 
-    expect((await lookup("ABC123")).statusCode).toBe(200);
+    expect((await lookup("123456")).statusCode).toBe(200);
   });
 
   it("returns joining_locked when joining is closed", async () => {
@@ -609,7 +620,7 @@ describe("GET /api/game/lookup", () => {
       openGame({ joiningLocked: true }),
     );
 
-    const res = await lookup("ABC123");
+    const res = await lookup("123456");
 
     expect(res.statusCode).toBe(403);
     expect(res.json()).toEqual({ error: "joining_locked" });
@@ -620,11 +631,11 @@ describe("GET /api/game/lookup", () => {
       openGame({ sponsor: { name: "Acme", logoUrl: null } }),
     );
 
-    const res = await lookup("abc123");
+    const res = await lookup("123456");
 
     expect(res.statusCode).toBe(200);
     expect(res.headers["cache-control"]).toBe("no-store");
-    expect(mocks.getCachedGameByCode).toHaveBeenCalledWith("ABC123");
+    expect(mocks.getCachedGameByCode).toHaveBeenCalledWith("123456");
     expect(res.json()).toEqual({
       title: "Derby",
       sponsor: { name: "Acme", logoUrl: null },
@@ -643,19 +654,21 @@ describe("POST /api/join", () => {
   }
 
   it("rejects a malformed code without touching the cache", async () => {
-    const res = await join({ code: "no", nickname: "player" });
+    for (const code of ["no", "ABC123"]) {
+      const res = await join({ code, nickname: "player" });
 
-    expect(res.statusCode).toBe(404);
-    expect(res.json()).toEqual({ error: "not_found" });
+      expect(res.statusCode).toBe(404);
+      expect(res.json()).toEqual({ error: "not_found" });
+    }
     expect(mocks.getCachedGameByCode).not.toHaveBeenCalled();
   });
 
   it("rejects nicknames outside the allowed length", async () => {
-    const short = await join({ code: "ABC123", nickname: "neo" });
+    const short = await join({ code: "123456", nickname: "neo" });
     expect(short.statusCode).toBe(400);
     expect(short.json()).toEqual({ error: "bad_nickname" });
 
-    const long = await join({ code: "ABC123", nickname: "a".repeat(21) });
+    const long = await join({ code: "123456", nickname: "a".repeat(21) });
     expect(long.statusCode).toBe(400);
     expect(long.json()).toEqual({ error: "bad_nickname" });
   });
@@ -663,7 +676,7 @@ describe("POST /api/join", () => {
   it("returns not_found for a missing game", async () => {
     mocks.getCachedGameByCode.mockResolvedValue(null);
 
-    const res = await join({ code: "ABC123", nickname: "player" });
+    const res = await join({ code: "123456", nickname: "player" });
 
     expect(res.statusCode).toBe(404);
   });
@@ -671,7 +684,7 @@ describe("POST /api/join", () => {
   it("returns game_ended for ended and cancelled games", async () => {
     for (const status of ["ended", "cancelled"] as const) {
       mocks.getCachedGameByCode.mockResolvedValueOnce(openGame({ status }));
-      const res = await join({ code: "ABC123", nickname: "player" });
+      const res = await join({ code: "123456", nickname: "player" });
       expect(res.statusCode).toBe(410);
       expect(res.json()).toEqual({ error: "game_ended" });
     }
@@ -681,7 +694,7 @@ describe("POST /api/join", () => {
     useTime(BASE);
     mocks.getCachedGameByCode.mockResolvedValue(makeGame({ startsAt: null }));
 
-    const res = await join({ code: "ABC123", nickname: "player" });
+    const res = await join({ code: "123456", nickname: "player" });
 
     expect(res.statusCode).toBe(403);
     expect(res.json()).toEqual({ error: "not_open_yet" });
@@ -693,7 +706,7 @@ describe("POST /api/join", () => {
       openGame({ joiningLocked: true }),
     );
 
-    const res = await join({ code: "ABC123", nickname: "player" });
+    const res = await join({ code: "123456", nickname: "player" });
 
     expect(res.statusCode).toBe(403);
     expect(res.json()).toEqual({ error: "joining_locked" });
@@ -704,7 +717,7 @@ describe("POST /api/join", () => {
     mocks.getParticipantByToken.mockResolvedValue(makeParticipant());
 
     const res = await join(
-      { code: "ABC123", nickname: "player" },
+      { code: "123456", nickname: "player" },
       "rp_play=token_1",
     );
 
@@ -730,7 +743,7 @@ describe("POST /api/join", () => {
     });
 
     const res = await join(
-      { code: "ABC123", nickname: "player" },
+      { code: "123456", nickname: "player" },
       "rp_play=token_1",
     );
 
@@ -745,7 +758,7 @@ describe("POST /api/join", () => {
       reason: "nickname_taken",
     });
 
-    const res = await join({ code: "ABC123", nickname: "player" });
+    const res = await join({ code: "123456", nickname: "player" });
 
     expect(res.statusCode).toBe(409);
     expect(res.json()).toEqual({ error: "nickname_taken" });
@@ -759,7 +772,7 @@ describe("POST /api/join", () => {
       sessionToken: "new_token",
     });
 
-    const res = await join({ code: "ABC123", nickname: "  player  " });
+    const res = await join({ code: "123456", nickname: "  player  " });
 
     expect(res.statusCode).toBe(200);
     expect(mocks.createParticipant).toHaveBeenCalledWith("game_1", "player");
@@ -785,7 +798,7 @@ describe("POST /api/join as a logged-in fan", () => {
     return app.inject({
       method: "POST",
       url: "/api/join",
-      payload: { code: "ABC123", nickname: "player" },
+      payload: { code: "123456", nickname: "player" },
       headers: { cookie: cookieHeader },
     });
   }
@@ -839,7 +852,7 @@ describe("POST /api/join as a logged-in fan", () => {
     await app.inject({
       method: "POST",
       url: "/api/join",
-      payload: { code: "ABC123", nickname: "player" },
+      payload: { code: "123456", nickname: "player" },
     });
 
     expect(mocks.getAuthSession).not.toHaveBeenCalled();
@@ -885,7 +898,7 @@ describe("play cookie lifetime", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/join",
-      payload: { code: "ABC123", nickname: "player" },
+      payload: { code: "123456", nickname: "player" },
     });
 
     expect(res.headers["set-cookie"]).toContain("Max-Age=86400");

@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSchedule, COUNTDOWN_MS } from "@rp/shared";
+import { generateJoinCode } from "../src/admin/join-code.js";
 import { pb, withPb } from "../src/repo/pb.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -20,22 +21,13 @@ function readInteger(name: string, fallback: number): number {
   return value;
 }
 
-function randomCode(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 6; i += 1) {
-    code += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return code;
-}
-
 async function main() {
   const questionCount = readInteger("LOAD_QUESTIONS", 20);
   const leadSeconds = readInteger("LOAD_LEAD_SECONDS", 120);
-  const code = (process.env.LOAD_CODE || randomCode()).toUpperCase();
+  const code = process.env.LOAD_CODE || generateJoinCode();
 
-  if (!/^[A-Z0-9]{6,20}$/.test(code)) {
-    throw new Error("LOAD_CODE must be 6-20 letters or digits");
+  if (!/^[0-9]{6}$/.test(code)) {
+    throw new Error("LOAD_CODE must be 6 digits");
   }
 
   if (leadSeconds * 1000 > COUNTDOWN_MS) {
