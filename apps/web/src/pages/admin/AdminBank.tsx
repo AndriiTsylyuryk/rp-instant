@@ -285,7 +285,7 @@ export default function AdminBank() {
 
       {modal && (
         <QuestionModal
-          title={modal.kind === "new" ? "New bank question" : "Edit question"}
+          title={modal.kind === "new" ? "New bank question." : "Edit question."}
           initial={
             modal.kind === "edit"
               ? {

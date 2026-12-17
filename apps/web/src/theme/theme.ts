@@ -19,6 +19,8 @@ export const colors = {
   borderStrong: "#d6d4cc",
   faint: "#a3aeb0",
   surface: "#f6f7f7",
+  /** Admin: the hint inside an empty text box. */
+  placeholder: "#8a9799",
   violet: "#7a5af8",
   lime: "#c8f24d",
   teal: "#188079",
