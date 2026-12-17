@@ -62,14 +62,3 @@ export const PinCard = styled("form")(({ theme }) => ({
   textAlign: "left",
   [theme.breakpoints.up("md")]: { gap: 20, maxWidth: 660, padding: 32, borderRadius: 28 },
 }));
-
-export const SignInHint = styled("p")(({ theme }) => ({
-  display: "flex",
-  flexDirection: "column",
-  gap: 4,
-  fontSize: "0.9375rem",
-  color: colors.faintOnDark,
-  "& a": { color: colors.lime, fontWeight: 600, textDecoration: "none" },
-  "& a:focus-visible": { outline: `2px solid ${colors.lime}`, outlineOffset: 2 },
-  [theme.breakpoints.up("md")]: { flexDirection: "row", gap: 8 },
-}));

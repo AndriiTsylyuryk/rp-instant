@@ -172,11 +172,13 @@ export const NavLinks = styled("nav")(({ theme }) => ({
   [theme.breakpoints.up("md")]: { display: "flex", gap: 40 },
 }));
 
+// The min height is the join button's, so the header keeps its height when it has no actions.
 export const NavActions = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   gap: 16,
-  [theme.breakpoints.up("md")]: { gap: 24 },
+  minHeight: 40,
+  [theme.breakpoints.up("md")]: { gap: 24, minHeight: 50 },
 }));
 
 export const SignIn = styled(TextLink)({ color: colors.white, whiteSpace: "nowrap" });
