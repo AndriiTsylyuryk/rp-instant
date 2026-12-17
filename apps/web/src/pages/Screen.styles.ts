@@ -134,22 +134,14 @@ export const Join = styled("div")({
   "& strong": { fontSize: 34, fontWeight: 700, letterSpacing: "-0.01em" },
 });
 
-/** The white card of the QR code. */
+/** The white card of the QR code; the code draws its own quiet zone, so no padding. */
 export const QrCard = styled("div")({
-  display: "grid",
-  placeItems: "center",
-  alignContent: "center",
   width: 490,
   height: 490,
-  padding: 25,
   borderRadius: 24,
+  overflow: "hidden",
   backgroundColor: colors.white,
-  color: colors.muted,
-  textAlign: "center",
-  fontFamily: fonts.mono,
-  fontSize: 18,
-  letterSpacing: "0.12em",
-  overflowWrap: "anywhere",
+  "& svg": { display: "block" },
 });
 
 // ───── question ─────
