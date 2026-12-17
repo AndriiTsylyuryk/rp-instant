@@ -208,6 +208,7 @@ describe("buildViewer", () => {
       manager: {
         id: "manager_1",
         name: "Coach",
+        email: "coach@example.com",
         clubId: "club_1",
       },
     });
@@ -233,6 +234,7 @@ describe("buildViewer", () => {
       manager: {
         id: "manager_1",
         name: "Coach",
+        email: "coach@example.com",
         clubId: "club_1",
       },
     });
