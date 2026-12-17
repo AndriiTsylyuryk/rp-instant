@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useController, useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert } from "@mui/material";
 import { joinGame, lookupGame } from "../api/game";
 import { useAuth } from "../auth/useAuth";
@@ -12,8 +12,7 @@ import { LimeButton } from "../components/LandingButton.styles";
 import { PinBoxes } from "../components/PinBoxes";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteNav } from "../components/SiteNav";
-import { JoinContent, JoinPage, JoinStage, JoinTitle, PinCard, SignInHint } from "./JoinPin.styles";
-import { DarkEyebrow } from "./ForFans.styles";
+import { JoinContent, JoinPage, JoinStage, JoinTitle, PinCard } from "./JoinPin.styles";
 import { Lead } from "./Landing.styles";
 
 export default function JoinPin() {
@@ -79,10 +78,9 @@ export default function JoinPin() {
 
   return (
     <JoinPage>
-      <SiteNav />
+      <SiteNav hideActions />
       <JoinStage>
         <JoinContent>
-          <DarkEyebrow>Join a game</DarkEyebrow>
           <JoinTitle>Enter your game PIN.</JoinTitle>
           <Lead>You will find it on the big screen at the game.</Lead>
           <PinCard onSubmit={(e) => void onSubmit(e)}>
@@ -108,14 +106,6 @@ export default function JoinPin() {
               {error ? "Try again" : "Join game"}
             </LimeButton>
           </PinCard>
-          {viewer?.kind !== "fan" && (
-            <SignInHint>
-              Want your points to count for the season?
-              <Link to="/login" state={{ from: "/join" }}>
-                Sign in <span aria-hidden>→</span>
-              </Link>
-            </SignInHint>
-          )}
         </JoinContent>
       </JoinStage>
       <SiteFooter />

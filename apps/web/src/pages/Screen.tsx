@@ -1,3 +1,4 @@
+import { QRCodeSVG } from "qrcode.react";
 import { useParams } from "react-router-dom";
 import { fetchScreenState } from "../api/game";
 import type { ScreenState } from "../api/game";
@@ -7,6 +8,7 @@ import { ScreenFrame } from "../components/ScreenFrame";
 import { ScreenQuestion } from "../components/ScreenQuestion";
 import { useGameState } from "../hooks/useGameState";
 import { screenStepOf, screenWake } from "../lib/screenTimeline";
+import { colors } from "../theme/theme";
 import {
   COUNTDOWN_MS,
   QUESTION_TIME_S,
@@ -120,8 +122,17 @@ export default function Screen() {
               </div>
             </LobbyInfo>
             <Join>
-              {/* TODO: QR-code (qrcode.react → <QRCodeSVG value={joinUrl} />) */}
-              <QrCard>{joinUrl}</QrCard>
+              <QrCard>
+                <QRCodeSVG
+                  value={joinUrl}
+                  size={490}
+                  level="M"
+                  marginSize={4}
+                  fgColor={colors.ink}
+                  bgColor={colors.white}
+                  title="QR code to join the game"
+                />
+              </QrCard>
               <div>
                 <Label>Or go to</Label>
                 <strong>{window.location.host}/join</strong>
