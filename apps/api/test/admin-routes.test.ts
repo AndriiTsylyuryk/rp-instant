@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Fastify, { type FastifyInstance } from "fastify";
 import cookie from "@fastify/cookie";
-import { buildSchedule } from "@rp/shared";
 
 const mocks = vi.hoisted(() => ({
   getAuthSession: vi.fn(),
@@ -11,7 +10,8 @@ const mocks = vi.hoisted(() => ({
   updateGameFields: vi.fn(),
   updateGameSchedule: vi.fn(),
   deleteGame: vi.fn(),
-  invalidateQuestions: vi.fn(),
+  refreshLiveGame: vi.fn(),
+  dropLiveGame: vi.fn(),
   tryPublishGame: vi.fn(),
   getGameQuestionsAdmin: vi.fn(),
   replaceGameQuestions: vi.fn(),
@@ -19,7 +19,6 @@ const mocks = vi.hoisted(() => ({
   getClub: vi.fn(),
   updateClub: vi.fn(),
   generateQuestions: vi.fn(),
-  getGameById: vi.fn(),
   moveStartsAt: vi.fn(),
   listBank: vi.fn(),
   ownBankIds: vi.fn(),
@@ -27,8 +26,7 @@ const mocks = vi.hoisted(() => ({
   updateBankItem: vi.fn(),
   archiveBankItem: vi.fn(),
   invalidateGameById: vi.fn(),
-  endGame: vi.fn(),
-  reconcileStatus: vi.fn(),
+  endLiveGame: vi.fn(),
   getGameStats: vi.fn(),
   setAttendance: vi.fn(),
   listClubFans: vi.fn(),
@@ -76,7 +74,6 @@ vi.mock("../src/admin/gemini.js", () => ({
   generateQuestions: mocks.generateQuestions,
 }));
 vi.mock("../src/repo/games.js", () => ({
-  getGameById: mocks.getGameById,
   moveStartsAt: mocks.moveStartsAt,
 }));
 vi.mock("../src/repo/question-bank.js", () => ({
@@ -89,12 +86,10 @@ vi.mock("../src/repo/question-bank.js", () => ({
 vi.mock("../src/game-cache.js", () => ({
   invalidateGameById: mocks.invalidateGameById,
 }));
-vi.mock("../src/questions-cache.js", () => ({
-  invalidateQuestions: mocks.invalidateQuestions,
-}));
-vi.mock("../src/transitions.js", () => ({
-  endGame: mocks.endGame,
-  reconcileStatus: mocks.reconcileStatus,
+vi.mock("../src/live-games.js", () => ({
+  refreshLiveGame: mocks.refreshLiveGame,
+  dropLiveGame: mocks.dropLiveGame,
+  endLiveGame: mocks.endLiveGame,
 }));
 
 import { resetRateLimits } from "../src/auth/rate-limit.js";
@@ -375,6 +370,7 @@ describe("games", () => {
 
     expect(res.statusCode).toBe(200);
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+    expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
 
   it("does not take a venue: a patch with only one has nothing to update", async () => {
@@ -473,7 +469,7 @@ describe("delete", () => {
 
     expect(res.statusCode).toBe(200);
     expect(mocks.deleteGame).toHaveBeenCalledWith(GAME_ID);
-    expect(mocks.invalidateQuestions).toHaveBeenCalledWith(GAME_ID);
+    expect(mocks.dropLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
 
   it("deletes a published game before its countdown and frees its caches", async () => {
@@ -550,7 +546,7 @@ describe("questions", () => {
       GAME_ID,
       expect.objectContaining({ questionCount: 2 }),
     );
-    expect(mocks.invalidateQuestions).toHaveBeenCalledWith(GAME_ID);
+    expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
   });
 
@@ -624,6 +620,8 @@ describe("publish", () => {
       GAME_ID,
       expect.objectContaining({ lobbyMinutes: 3 }),
     );
+    // Its clock runs in the engine from now on, watched or not.
+    expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
 
   it("retries with a new PIN when the code is already taken", async () => {
@@ -679,7 +677,7 @@ describe("start and end", () => {
   const post = (action: string) =>
     app.inject({ method: "POST", url: `/api/admin/games/${GAME_ID}/${action}`, headers: WRITE });
 
-  it("skips the running countdown: starts in 35 s so polling clients can catch up", async () => {
+  it("skips the running countdown: the quiz starts in 3 s, pushed to every socket at once", async () => {
     mocks.getClubGame.mockResolvedValue(
       makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
     );
@@ -687,12 +685,13 @@ describe("start and end", () => {
     const res = await post("start-now");
 
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ startsAt: NOW + 35_000 });
+    expect(res.json()).toEqual({ startsAt: NOW + 3_000 });
     expect(mocks.moveStartsAt).toHaveBeenCalledWith(
       GAME_ID,
-      new Date(NOW + 35_000).toISOString(),
+      new Date(NOW + 3_000).toISOString(),
     );
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+    expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
 
   it("starts the 3-minute countdown for a game with no start time", async () => {
@@ -717,12 +716,12 @@ describe("start and end", () => {
 
   it("does not push back a start that is already sooner", async () => {
     mocks.getClubGame.mockResolvedValue(
-      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 10_000 }),
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2_000 }),
     );
 
     const res = await post("start-now");
 
-    expect(res.json()).toEqual({ startsAt: NOW + 10_000 });
+    expect(res.json()).toEqual({ startsAt: NOW + 2_000 });
   });
 
   it("does not restart a game whose start time already passed", async () => {
@@ -747,13 +746,11 @@ describe("start and end", () => {
 
   it("ends a running game through the engine", async () => {
     mocks.getClubGame.mockResolvedValue(makeGame({ status: "live", code: "ABC234" }));
-    const engineGame = { id: GAME_ID, code: "ABC234" };
-    mocks.getGameById.mockResolvedValue(engineGame);
 
     const res = await post("end");
 
     expect(res.statusCode).toBe(200);
-    expect(mocks.endGame).toHaveBeenCalledWith(engineGame);
+    expect(mocks.endLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
 
   it("cannot end a draft or an already ended game", async () => {
@@ -761,7 +758,7 @@ describe("start and end", () => {
 
     mocks.getClubGame.mockResolvedValue(makeGame({ status: "ended" }));
     expect((await post("end")).statusCode).toBe(409);
-    expect(mocks.endGame).not.toHaveBeenCalled();
+    expect(mocks.endLiveGame).not.toHaveBeenCalled();
   });
 
   it("returns the top players of an ended game", async () => {
@@ -785,37 +782,6 @@ describe("start and end", () => {
     const live = await app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
     expect(live.json().stats).toBeNull();
     expect(mocks.getGameStats).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("a game nobody watched at its end", () => {
-  const open = () =>
-    app.inject({ method: "GET", url: `/api/admin/games/${GAME_ID}`, headers: AUTH });
-
-  it("is finished through the engine when the manager opens it, so its page stops asking", async () => {
-    mocks.getClubGame.mockResolvedValue(makeGame({ status: "live", code: "ABC234" }));
-    const engineGame = {
-      id: GAME_ID,
-      status: "live",
-      startsAt: NOW - 24 * 60 * 60_000,
-      schedule: buildSchedule([{ kind: "quiz" }]),
-    };
-    mocks.getGameById.mockResolvedValue(engineGame);
-
-    const res = await open();
-
-    expect(res.statusCode).toBe(200);
-    expect(mocks.reconcileStatus).toHaveBeenCalledWith(engineGame, { type: "final" });
-  });
-
-  it("is left alone when it is a draft or already finished", async () => {
-    for (const status of ["draft", "ended", "cancelled"]) {
-      mocks.getClubGame.mockResolvedValue(makeGame({ status }));
-      expect((await open()).statusCode).toBe(200);
-    }
-
-    expect(mocks.getGameById).not.toHaveBeenCalled();
-    expect(mocks.reconcileStatus).not.toHaveBeenCalled();
   });
 });
 

@@ -1,26 +1,27 @@
-import {
-  nextPollDelay,
-  type Schedule,
-  type LeaderboardRow,
-  type Phase,
-  type PublicQuestion,
+import type {
+  LeaderboardRow,
+  Phase,
+  PublicQuestion,
+  Schedule,
 } from "@rp/shared";
 import { http } from "./http";
 
 export type ServerPhase = Phase | "draft" | "ended";
 
+/** What the game's socket pushes to every player and to the big screen (apps/api/src/live-games.ts). */
 export type PublicState = {
   serverNow: number;
   phase: ServerPhase;
   nextBoundaryAt: number | null;
   players: number;
   question: PublicQuestion | null;
+  /** The right answer and how many picked each option; only in the pause after the question. */
   reveal: {
     index: number;
-    correctOption: number;
-    counts: number[] | null;
+    correctOption: number | null;
+    counts: number[];
   } | null;
-  nextQuestion: PublicQuestion | null;
+  top: LeaderboardRow[];
   game: {
     id: string;
     title: string;
@@ -28,15 +29,22 @@ export type PublicState = {
     startsAt: number | null;
     joiningLocked: boolean;
     lobbyMinutes: number | null;
-    scheduleKey: string | null;
-    schedule?: Schedule | null;
+    schedule: Schedule | null;
     sponsor: { name: string | null; logoUrl: string | null } | null;
   };
 };
 
+/** A player's own result of the last round it answered. */
+export type RoundResult = {
+  index: number;
+  option: number;
+  isCorrect: boolean;
+  points: number;
+};
+
 export type PlayStateResponse = PublicState & {
   me: { id: string; nickname: string; score: number; rank: number };
-  top: LeaderboardRow[];
+  last: RoundResult | null;
 };
 
 export async function lookupGame(code: string): Promise<{
@@ -50,13 +58,6 @@ export async function lookupGame(code: string): Promise<{
   return data;
 }
 
-export async function fetchPublicState(code: string): Promise<PublicState> {
-  const { data } = await http.get<PublicState>("/game/state", {
-    params: { code },
-  });
-  return data;
-}
-
 export type ScreenState = PublicState & {
   joinCode: string;
   homeTeam: string;
@@ -64,35 +65,8 @@ export type ScreenState = PublicState & {
   stadium: string;
   /** When the game was ended, early or by the schedule; null while it runs. */
   endedAt: number | null;
-  top: LeaderboardRow[];
   questionCount: number;
 };
-
-export type FetchOptions = { schedule?: boolean };
-
-export async function fetchScreenState(
-  token: string,
-  opts: FetchOptions = {},
-): Promise<ScreenState> {
-  const { data } = await http.get<ScreenState>("/screen/state", {
-    params: { token, ...(opts.schedule ? { schedule: 1 } : {}) },
-  });
-  return data;
-}
-
-export function pollDelay(state: PublicState): number | null {
-  if (state.phase === "ended") return null;
-  return nextPollDelay(state, state.serverNow);
-}
-
-export async function fetchPlayState(
-  opts: FetchOptions = {},
-): Promise<PlayStateResponse> {
-  const { data } = await http.get<PlayStateResponse>("/play/state", {
-    params: opts.schedule ? { schedule: 1 } : undefined,
-  });
-  return data;
-}
 
 export async function skipLogin(): Promise<void> {
   await http.post("/play/skip-login");
@@ -100,13 +74,4 @@ export async function skipLogin(): Promise<void> {
 
 export async function joinGame(code: string, nickname: string): Promise<void> {
   await http.post("/join", { code, nickname });
-}
-
-export async function submitAnswer(index: number, option: number) {
-  const { data } = await http.post<{
-    isCorrect: boolean;
-    points: number;
-    total: number;
-  }>("/play/answer", { index, option });
-  return data;
 }

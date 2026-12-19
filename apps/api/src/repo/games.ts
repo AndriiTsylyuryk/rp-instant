@@ -180,3 +180,14 @@ export function setGameStatus(
     await pb.collection("games").update(id, { status });
   });
 }
+
+/** Games published and not over: the engine runs them from the start of the API. */
+export async function listRunningGameIds(): Promise<string[]> {
+  const rows = await withPb(() =>
+    pb.collection("games").getFullList<{ id: string }>({
+      filter: "status = 'lobby' || status = 'live'",
+      fields: "id",
+    }),
+  );
+  return rows.map((row) => row.id);
+}

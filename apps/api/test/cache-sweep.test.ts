@@ -5,15 +5,20 @@ import type { Game } from "../src/repo/games.js";
 
 const mocks = vi.hoisted(() => ({
   sweepGameCache: vi.fn(),
-  releaseGame: vi.fn(),
+  dropLiveGame: vi.fn(),
+  dropGameSessions: vi.fn(),
 }));
 
 vi.mock("../src/game-cache.js", () => ({
   sweepGameCache: mocks.sweepGameCache,
 }));
 
-vi.mock("../src/transitions.js", () => ({
-  releaseGame: mocks.releaseGame,
+vi.mock("../src/live-games.js", () => ({
+  dropLiveGame: mocks.dropLiveGame,
+}));
+
+vi.mock("../src/session-cache.js", () => ({
+  dropGameSessions: mocks.dropGameSessions,
 }));
 
 type Sweep = typeof import("../src/cache-sweep.js");
@@ -45,7 +50,6 @@ function makeGame(overrides: Partial<Game> = {}): Game {
 beforeEach(async () => {
   vi.resetModules();
   vi.resetAllMocks();
-  mocks.releaseGame.mockResolvedValue(undefined);
   sweep = await import("../src/cache-sweep.js");
   registry = await import("../src/game-registry.js");
 });
@@ -61,17 +65,18 @@ describe("sweepCaches", () => {
     registry.trackGame(makeGame());
 
     expect(sweep.sweepCaches(releaseAt - 1)).toEqual([]);
-    expect(mocks.releaseGame).not.toHaveBeenCalled();
+    expect(mocks.dropLiveGame).not.toHaveBeenCalled();
   });
 
   it("releases a game once after its window and then forgets it", () => {
     registry.trackGame(makeGame());
 
     expect(sweep.sweepCaches(releaseAt)).toEqual(["game_1"]);
-    expect(mocks.releaseGame).toHaveBeenCalledWith("game_1");
+    expect(mocks.dropLiveGame).toHaveBeenCalledWith("game_1");
+    expect(mocks.dropGameSessions).toHaveBeenCalledWith("game_1");
 
     sweep.sweepCaches(releaseAt + 60_000);
-    expect(mocks.releaseGame).toHaveBeenCalledTimes(1);
+    expect(mocks.dropLiveGame).toHaveBeenCalledTimes(1);
   });
 
   it("releases cancelled games on the next pass", () => {
@@ -80,10 +85,12 @@ describe("sweepCaches", () => {
     expect(sweep.sweepCaches(1000)).toEqual(["game_1"]);
   });
 
-  it("keeps sweeping when a release fails", async () => {
-    mocks.releaseGame.mockRejectedValue(new Error("boom"));
-    registry.trackGame(makeGame());
+  it("releases a game ended before it started from the time it was ended", () => {
+    registry.trackGame(
+      makeGame({ status: "ended", startsAt: null, schedule: null, endedAt: START }),
+    );
 
-    expect(() => sweep.sweepCaches(releaseAt)).not.toThrow();
+    expect(sweep.sweepCaches(START + GUEST_RESULTS_TTL_MS - 1)).toEqual([]);
+    expect(sweep.sweepCaches(START + GUEST_RESULTS_TTL_MS)).toEqual(["game_1"]);
   });
 });

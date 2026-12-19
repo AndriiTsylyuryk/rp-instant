@@ -383,7 +383,7 @@ function DetailsStep({
         )}
         <Hint>
           {manual
-            ? "You press start on game night. The 3-minute countdown begins within 35 seconds of your press."
+            ? "You press start on game night. The 3-minute countdown begins at once."
             : `The 3-minute countdown starts on the big screen at ${time || "the time you pick"}.`}
         </Hint>
 

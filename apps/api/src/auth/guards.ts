@@ -22,10 +22,14 @@ export async function csrfGuard(req: FastifyRequest): Promise<void> {
   if (SAFE_METHODS.has(req.method)) {
     return;
   }
-  const origin = req.headers.origin;
-  if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
+  if (!isAllowedOrigin(req.headers.origin)) {
     throw new AppError(403, "bad_origin");
   }
+}
+
+/** A request from one of our own pages (WEB_ORIGIN). */
+export function isAllowedOrigin(origin: string | undefined): boolean {
+  return !!origin && ALLOWED_ORIGINS.includes(origin);
 }
 
 export async function authenticate(

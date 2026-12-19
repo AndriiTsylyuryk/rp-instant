@@ -1,47 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  PAUSE_MS,
-  QUESTION_TIME_S,
-  REVEAL_MS,
-  ServerClock,
-  buildSchedule,
-  localPhaseAt,
-} from "@rp/shared";
-
-const schedule = buildSchedule([{ kind: "quiz" }, { kind: "quiz" }]);
-const START = 1_000_000;
-const QUESTION_MS = QUESTION_TIME_S * 1000;
-
-describe("localPhaseAt", () => {
-  it("is lobby before the start", () => {
-    expect(localPhaseAt(START, schedule, START - 1)).toEqual({
-      phase: { type: "lobby" },
-      nextBoundaryAt: START,
-    });
-  });
-
-  it("walks through all phases", () => {
-    const at = (ms: number) => localPhaseAt(START, schedule, START + ms);
-
-    expect(at(0)).toEqual({
-      phase: { type: "question", index: 0 },
-      nextBoundaryAt: START + QUESTION_MS,
-    });
-    expect(at(QUESTION_MS + 1_000)).toEqual({
-      phase: { type: "pause", index: 0 },
-      nextBoundaryAt: START + QUESTION_MS + PAUSE_MS,
-    });
-    expect(at(QUESTION_MS + PAUSE_MS).phase).toEqual({ type: "question", index: 1 });
-
-    // The pause after the last question is the answer only: the winner follows.
-    const end = 2 * QUESTION_MS + PAUSE_MS + REVEAL_MS;
-    expect(at(end - 1).phase).toEqual({ type: "pause", index: 1 });
-    expect(at(end)).toEqual({
-      phase: { type: "final" },
-      nextBoundaryAt: null,
-    });
-  });
-});
+import { ServerClock } from "@rp/shared";
 
 describe("ServerClock", () => {
   it("derives the offset from the middle of the round trip", () => {

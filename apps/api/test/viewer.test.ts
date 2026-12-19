@@ -36,7 +36,6 @@ function makeGuest(overrides: Partial<Session> = {}): Session {
     gameId: "game_1",
     nickname: "neo",
     fanId: null,
-    score: 5,
     ...overrides,
   };
 }

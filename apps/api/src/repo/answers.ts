@@ -1,142 +1,47 @@
-import { ClientResponseError } from "pocketbase";
-import { logger } from "../logger.js";
-import { pb, withPb } from "./pb.js";
-
-type AnswerRow = {
-  id: string;
-  game: string;
-  participant: string;
-  quiz_question: string;
-  option: number;
-  answered_at: string;
-  elapsed_ms: number;
-  is_correct: boolean;
-  points: number;
-};
-
-export type Answer = {
-  id: string;
-  questionId: string;
-  option: number;
-  elapsedMs: number;
-  isCorrect: boolean;
-  points: number;
-};
-
-function toAnswer(row: AnswerRow): Answer {
-  return {
-    id: row.id,
-    questionId: row.quiz_question,
-    option: row.option ?? 0,
-    elapsedMs: row.elapsed_ms ?? 0,
-    isCorrect: row.is_correct ?? false,
-    points: row.points ?? 0,
-  };
-}
+import { pb, sendInBatches, withPb } from "./pb.js";
 
 export type AnswerInput = {
   gameId: string;
   participantId: string;
   questionId: string;
   option: number;
+  /** When the server received it (ms). */
+  answeredAt: number;
   elapsedMs: number;
   isCorrect: boolean;
   points: number;
 };
 
-export type AnswerResultRow =
-  | { ok: true; answer: Answer }
-  | { ok: false; reason: "already_answered" };
-
-export async function createAnswer(
-  input: AnswerInput,
-): Promise<AnswerResultRow> {
-  let row: AnswerRow;
-
-  try {
-    row = await withPb(async () =>
-      pb.collection("answers").create<AnswerRow>({
-        game: input.gameId,
-        participant: input.participantId,
-        quiz_question: input.questionId,
-        option: input.option,
-        answered_at: new Date().toISOString(),
-        elapsed_ms: input.elapsedMs,
-        is_correct: input.isCorrect,
-        points: input.points,
-      }),
-    );
-  } catch (err) {
-    if (err instanceof ClientResponseError && err.status === 400) {
-      return { ok: false, reason: "already_answered" };
-    }
-    throw err;
-  }
-
-  if (input.points > 0) {
-    await bumpScore(input.participantId, input.points);
-  }
-
-  return { ok: true, answer: toAnswer(row) };
-}
-
-async function bumpScore(participantId: string, points: number): Promise<void> {
-  try {
-    await withPb(async () =>
-      pb.collection("participants").update(participantId, {
-        "score+": points,
-      }),
-    );
-  } catch (err) {
-    logger.error({ err, participantId }, "score bump failed, recomputing");
-    await recomputeScore(participantId).catch((e) =>
-      logger.error({ err: e, participantId }, "score recompute failed"),
-    );
-  }
-}
-
-export function getAnswersByParticipant(
-  participantId: string,
-): Promise<Answer[]> {
-  return withPb(async () => {
-    const rows = await pb.collection("answers").getFullList<AnswerRow>({
-      filter: pb.filter("participant = {:participantId}", { participantId }),
-      sort: "created",
+/** A closed round's answers, written in batches (the engine keeps them in memory until then). */
+export function saveAnswers(answers: AnswerInput[]): Promise<void> {
+  return sendInBatches(answers, (batch, answer) => {
+    batch.collection("answers").create({
+      game: answer.gameId,
+      participant: answer.participantId,
+      quiz_question: answer.questionId,
+      option: answer.option,
+      answered_at: new Date(answer.answeredAt).toISOString(),
+      elapsed_ms: answer.elapsedMs,
+      is_correct: answer.isCorrect,
+      points: answer.points,
     });
-    return rows.map(toAnswer);
   });
 }
 
-export async function countByOption(
-  questionId: string,
-  optionCount: number,
-): Promise<number[]> {
-  return withPb(async () => {
-    const counts = await Promise.all(
-      Array.from({ length: optionCount }, (_, option) =>
-        pb
-          .collection("answers")
-          .getList<AnswerRow>(1, 1, {
-            filter: pb.filter(
-              "quiz_question = {:questionId} && option = {:option}",
-              { questionId, option },
-            ),
-            fields: "id",
-          })
-          .then((page) => page.totalItems),
-      ),
-    );
-    return counts;
-  });
-}
-
-export async function recomputeScore(participantId: string): Promise<number> {
-  const answers = await getAnswersByParticipant(participantId);
-  const score = answers.reduce((sum, answer) => sum + answer.points, 0);
-
-  await withPb(async () =>
-    pb.collection("participants").update(participantId, { score }),
+/** Each player's points so far, from the saved answers: the scores of a game the engine reloads. */
+export async function sumPointsByParticipant(
+  gameId: string,
+): Promise<Map<string, number>> {
+  const rows = await withPb(() =>
+    pb.collection("answers").getFullList<{ participant: string; points: number }>({
+      filter: pb.filter("game = {:gameId} && points > 0", { gameId }),
+      fields: "participant,points",
+    }),
   );
 
-  return score;
+  const sums = new Map<string, number>();
+  for (const row of rows) {
+    sums.set(row.participant, (sums.get(row.participant) ?? 0) + (row.points ?? 0));
+  }
+  return sums;
 }

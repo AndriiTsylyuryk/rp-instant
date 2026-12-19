@@ -33,7 +33,7 @@ export function ScreenReveal({ state, index }: { state: ScreenState; index: numb
         count={state.questionCount}
         question={question}
         aside={<Check>✓</Check>}
-        reveal={{ correctOption: reveal?.correctOption, shares }}
+        reveal={{ correctOption: reveal?.correctOption ?? undefined, shares }}
       />
     </ScreenFrame>
   );

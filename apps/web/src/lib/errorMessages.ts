@@ -38,6 +38,8 @@ const ANSWER_ERRORS: Record<string, string> = {
   ...COMMON_ERRORS,
   closed: "Time is up.",
   wrong_question: "Time is up.",
+  already_answered: "Your answer is already in.",
+  network: "No connection. Pick again.",
 };
 
 export function describeAnswerError(err: unknown): string {

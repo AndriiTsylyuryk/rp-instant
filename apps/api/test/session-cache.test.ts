@@ -44,7 +44,6 @@ describe("getSession", () => {
       gameId: "game_1",
       nickname: "neo",
       fanId: null,
-      score: 5,
     });
     expect(second).toBe(first);
   });
@@ -112,7 +111,6 @@ describe("putSession", () => {
       gameId: "game_1",
       nickname: "neo",
       fanId: null,
-      score: 0,
     };
 
     cache.putSession("token_1", session);
@@ -141,21 +139,18 @@ describe("dropGameSessions", () => {
       gameId: "game_1",
       nickname: "neo",
       fanId: null,
-      score: 0,
     });
     cache.putSession("token_2", {
       id: "participant_2",
       gameId: "game_1",
       nickname: "trinity",
       fanId: null,
-      score: 0,
     });
     cache.putSession("token_3", {
       id: "participant_3",
       gameId: "game_2",
       nickname: "morpheus",
       fanId: null,
-      score: 0,
     });
 
     expect(cache.dropGameSessions("game_1")).toBe(2);

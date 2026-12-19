@@ -1,19 +1,14 @@
 import { QRCodeSVG } from "qrcode.react";
 import { useParams } from "react-router-dom";
-import { fetchScreenState } from "../api/game";
 import type { ScreenState } from "../api/game";
 import { GameTimer } from "../components/GameTimer";
 import { RankRows } from "../components/RankRows";
 import { ScreenFrame } from "../components/ScreenFrame";
 import { ScreenQuestion } from "../components/ScreenQuestion";
-import { useGameState } from "../hooks/useGameState";
+import { useGameSocket } from "../hooks/useGameSocket";
 import { screenStepOf, screenWake } from "../lib/screenTimeline";
 import { colors } from "../theme/theme";
-import {
-  COUNTDOWN_MS,
-  QUESTION_TIME_S,
-  screenPollDelay,
-} from "@rp/shared";
+import { COUNTDOWN_MS, QUESTION_TIME_S } from "@rp/shared";
 import { ScreenGameOver, ScreenReveal } from "./ScreenSteps";
 
 import {
@@ -33,25 +28,11 @@ import {
 
 const LIME = "#c8f24d";
 
-// One screen per game, so no need to spread polls like for 2000 phones: the top 5
-// and the answer counts show up within ~0.5 s of a phase change, not up to 4 s.
-const screenRandom = () => Math.random() * 0.12;
-
-function screenDelay(state: ScreenState): number | null {
-  if (state.phase === "ended") return null;
-  return screenPollDelay(state, state.serverNow, screenRandom);
-}
-
 export default function Screen() {
   // The screen opens with an unguessable token, not the join code.
   const { token = "" } = useParams();
-  const { state, error, schedule } = useGameState(
-    (opts) => fetchScreenState(token, opts),
-    [token],
-    screenDelay,
-    screenWake,
-  );
-  const step = state ? screenStepOf(state, schedule) : null;
+  const { state, error } = useGameSocket<ScreenState>(token, screenWake);
+  const step = state ? screenStepOf(state, state.game.schedule) : null;
 
   if (error && !state)
     return (

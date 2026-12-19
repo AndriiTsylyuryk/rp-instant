@@ -9,7 +9,8 @@ export function trackGame(game: Game, now: number = Date.now()): void {
     return;
   }
 
-  const endedAt = endedAtOf(game);
+  // A game ended before it started has no scheduled end: its results window runs from the end.
+  const endedAt = endedAtOf(game) ?? (game.status === "ended" ? game.endedAt : null);
   if (endedAt === null) {
     releaseAt.delete(game.id);
     return;
