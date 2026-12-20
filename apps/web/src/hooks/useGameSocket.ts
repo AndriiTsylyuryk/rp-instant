@@ -40,7 +40,13 @@ export function useGameSocket<S extends PublicState>(
   const estimate = useCallback(() => clock.now() - SAFETY_MS, [clock]);
 
   useEffect(() => {
-    const socket = io({ path: SOCKET_PATH, auth: screen === null ? {} : { screen } });
+    const socket = io({
+      path: SOCKET_PATH,
+      auth: screen === null ? {} : { screen },
+      // Straight to a websocket (one request, not the polling handshake); polling only if it fails.
+      transports: ["websocket", "polling"],
+      tryAllTransports: true,
+    });
     socketRef.current = socket;
     let retry: ReturnType<typeof setTimeout> | undefined;
 
