@@ -39,7 +39,7 @@ const TOP_SHOWN = 5;
 const START_CONFIRM =
   "Start the 3-minute countdown now? Players and the big screen will see it.";
 const START_EARLY_CONFIRM =
-  "Start the game early? It will begin in about 35 seconds, so all players have time to see it.";
+  "Start the quiz now? The first question comes in 3 seconds on every phone and the big screen.";
 
 /** The DB status switches lazily, so show what players actually see. */
 function effectiveStatus(game: AdminGame, now: number): AdminGame["status"] {
@@ -68,7 +68,7 @@ function stageOf(game: AdminGame, live: boolean, now: number): StageContent {
     return {
       digits: `${COUNTDOWN_MS / 60_000}:00`,
       caption: "countdown, once you press start",
-      hint: "The big screen shows the game info. Press start when the players leave the pitch and the 3-minute countdown with the QR code and PIN begins within 35 seconds.",
+      hint: "The big screen shows the game info. Press start when the players leave the pitch and the 3-minute countdown with the QR code and PIN begins at once.",
       start: { label: "Start the countdown", confirm: START_CONFIRM, main: true },
     };
   }

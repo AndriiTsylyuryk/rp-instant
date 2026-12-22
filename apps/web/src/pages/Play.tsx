@@ -1,53 +1,26 @@
-import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { fetchPlayState } from "../api/game";
 import type { PlayStateResponse } from "../api/game";
-import { isApiError } from "../api/http";
-import type { Schedule } from "@rp/shared";
 import { Final } from "./Final";
 import { Lobby } from "./Lobby";
-import { Question, type Answered } from "./Question";
+import { Question } from "./Question";
 import { Reveal } from "./Reveal";
-import { useGameState } from "../hooks/useGameState";
+import { useGameSocket } from "../hooks/useGameSocket";
 
 export default function Play() {
-  const { state, error, schedule } = useGameState(fetchPlayState, []);
-  const [answered, setAnswered] = useState<Answered | null>(null);
+  const { state, error, answer } = useGameSocket<PlayStateResponse>(null);
 
-  if (isApiError(error) && error.status === 401) {
+  // No session, or its game is gone: back to the start.
+  if (error) {
     return <Navigate to="/" replace />;
   }
 
-  if (!state) {
+  // The player's own part comes right after the game's state.
+  if (!state?.me) {
     return <p>Loading…</p>;
   }
 
-  if (typeof state.phase !== "string" && state.phase.type === "lobby") {
-    return <Lobby state={state} schedule={schedule} />;
-  }
-
-  return (
-    <PhaseView
-      state={state as PlayStateResponse}
-      schedule={schedule}
-      answered={answered}
-      onAnswered={setAnswered}
-    />
-  );
-}
-
-function PhaseView({
-  state,
-  schedule,
-  answered,
-  onAnswered,
-}: {
-  state: PlayStateResponse;
-  schedule: Schedule | null;
-  answered: Answered | null;
-  onAnswered: (answered: Answered) => void;
-}) {
   const { phase } = state;
+  const schedule = state.game.schedule;
 
   if (typeof phase === "string") {
     return <Final state={state} />;
@@ -55,7 +28,7 @@ function PhaseView({
 
   switch (phase.type) {
     case "lobby":
-      return null; // Play renders <Lobby> instead.
+      return <Lobby state={state} schedule={schedule} />;
     case "question":
       return (
         <Question
@@ -63,18 +36,11 @@ function PhaseView({
           state={state}
           schedule={schedule}
           index={phase.index}
-          onAnswered={onAnswered}
+          answer={answer}
         />
       );
     case "pause":
-      return (
-        <Reveal
-          state={state}
-          schedule={schedule}
-          index={phase.index}
-          answered={answered?.index === phase.index ? answered : null}
-        />
-      );
+      return <Reveal state={state} schedule={schedule} index={phase.index} />;
     case "final":
       return <Final state={state} />;
   }

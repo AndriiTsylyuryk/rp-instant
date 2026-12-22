@@ -1,16 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Fastify, { type FastifyInstance } from "fastify";
 import cookie from "@fastify/cookie";
-import {
-  ANSWER_GRACE_MS,
-  buildSchedule,
-  PREFETCH_MS,
-} from "@rp/shared";
+import { buildSchedule } from "@rp/shared";
 
 const mocks = vi.hoisted(() => ({
   getCachedGameByCode: vi.fn(),
   getCachedGameById: vi.fn(),
-  getCachedGameByScreenToken: vi.fn(),
   createParticipant: vi.fn(),
   getParticipantByToken: vi.fn(),
   linkParticipantToFan: vi.fn(),
@@ -19,15 +14,7 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   putSession: vi.fn(),
   invalidateSession: vi.fn(),
-  getPlayerCount: vi.fn(),
-  incrementPlayerCount: vi.fn(),
-  getBoard: vi.fn(),
-  rankOf: vi.fn(),
-  createAnswer: vi.fn(),
-  getAnswersByParticipant: vi.fn(),
-  getCachedQuestions: vi.fn(),
-  getCachedQuestionAt: vi.fn(),
-  getCachedCounts: vi.fn(),
+  addLivePlayer: vi.fn(),
 }));
 
 vi.mock("../src/repo/games.js", () => ({}));
@@ -40,7 +27,6 @@ vi.mock("../src/repo/pb.js", () => ({
 vi.mock("../src/game-cache.js", () => ({
   getCachedGameByCode: mocks.getCachedGameByCode,
   getCachedGameById: mocks.getCachedGameById,
-  getCachedGameByScreenToken: mocks.getCachedGameByScreenToken,
 }));
 
 vi.mock("../src/repo/participants.js", () => ({
@@ -60,28 +46,8 @@ vi.mock("../src/session-cache.js", () => ({
   invalidateSession: mocks.invalidateSession,
 }));
 
-vi.mock("../src/player-count.js", () => ({
-  getPlayerCount: mocks.getPlayerCount,
-  incrementPlayerCount: mocks.incrementPlayerCount,
-}));
-
-vi.mock("../src/leaderboard-cache.js", () => ({
-  getBoard: mocks.getBoard,
-  rankOf: mocks.rankOf,
-}));
-
-vi.mock("../src/repo/answers.js", () => ({
-  createAnswer: mocks.createAnswer,
-  getAnswersByParticipant: mocks.getAnswersByParticipant,
-}));
-
-vi.mock("../src/questions-cache.js", () => ({
-  getCachedQuestions: mocks.getCachedQuestions,
-  getCachedQuestionAt: mocks.getCachedQuestionAt,
-}));
-
-vi.mock("../src/reveal-cache.js", () => ({
-  getCachedCounts: mocks.getCachedCounts,
+vi.mock("../src/live-games.js", () => ({
+  addLivePlayer: mocks.addLivePlayer,
 }));
 
 import { generateJoinCode } from "../src/admin/join-code.js";
@@ -90,16 +56,6 @@ import type { Game } from "../src/repo/games.js";
 
 const BASE = Date.parse("2026-01-01T12:00:00.000Z");
 const PLAY_COOKIE = "rp_play=token_1";
-
-type Question = {
-  id: string;
-  index: number;
-  kind: "quiz" | "promo";
-  text: string;
-  options: string[];
-  correctOption: number | null;
-  doublePoints: boolean;
-};
 
 let app: FastifyInstance;
 
@@ -144,20 +100,6 @@ function makeSession(overrides: Record<string, unknown> = {}) {
     gameId: "game_1",
     nickname: "neo",
     fanId: null,
-    score: 5,
-    ...overrides,
-  };
-}
-
-function makeQuestion(overrides: Partial<Question> = {}): Question {
-  return {
-    id: "question_1",
-    index: 0,
-    kind: "quiz",
-    text: "Who wins?",
-    options: ["A", "B"],
-    correctOption: 1,
-    doublePoints: false,
     ...overrides,
   };
 }
@@ -166,72 +108,9 @@ function useTime(now: number = BASE) {
   vi.spyOn(Date, "now").mockReturnValue(now);
 }
 
-function liveGame(
-  elapsedMs: number,
-  kinds: Array<{ kind: "quiz" | "promo" }> = [{ kind: "quiz" }],
-): Game {
-  const schedule = buildSchedule(kinds);
-  return makeGame({
-    status: "live",
-    startsAt: BASE - elapsedMs,
-    schedule,
-  });
-}
-
-function answer(
-  payload: Record<string, unknown>,
-  cookieHeader: string | null = PLAY_COOKIE,
-  headers: Record<string, string> = {},
-) {
-  return app.inject({
-    method: "POST",
-    url: "/api/play/answer",
-    payload,
-    headers: cookieHeader ? { cookie: cookieHeader, ...headers } : headers,
-  });
-}
-
-function setupOpenQuestion(
-  overrides: { elapsedMs?: number; question?: Partial<Question> } = {},
-) {
-  const schedule = buildSchedule([{ kind: "quiz" }]);
-  const elapsedMs =
-    overrides.elapsedMs ?? schedule.questions[0].opensAt + 2000;
-  const game = makeGame({
-    status: "live",
-    startsAt: BASE - elapsedMs,
-    schedule,
-  });
-
-  useTime(BASE);
-  const session = makeSession();
-  mocks.getSession.mockResolvedValue(session);
-  mocks.getCachedGameById.mockResolvedValue(game);
-  mocks.getCachedQuestionAt.mockResolvedValue(
-    makeQuestion(overrides.question),
-  );
-  mocks.createAnswer.mockResolvedValue({
-    ok: true,
-    answer: {
-      id: "answer_1",
-      questionId: "question_1",
-      option: 1,
-      elapsedMs: 2000,
-      isCorrect: true,
-      points: 900,
-    },
-  });
-
-  return { game, schedule, session };
-}
-
 beforeEach(async () => {
   vi.resetAllMocks();
-  mocks.getPlayerCount.mockResolvedValue(0);
-  mocks.getBoard.mockResolvedValue({ top: [], scores: [], builtAt: 0 });
-  mocks.rankOf.mockReturnValue(1);
-  mocks.getAnswersByParticipant.mockResolvedValue([]);
-  mocks.getCachedQuestions.mockResolvedValue([]);
+  mocks.addLivePlayer.mockResolvedValue(undefined);
 
   app = Fastify();
   await app.register(cookie);
@@ -242,319 +121,6 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.restoreAllMocks();
   await app.close();
-});
-
-describe("GET /api/game/state", () => {
-  it("rejects codes shorter than 6 characters", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=ABC",
-    });
-
-    expect(res.statusCode).toBe(404);
-    expect(res.json()).toEqual({ error: "not_found" });
-    expect(mocks.getCachedGameByCode).not.toHaveBeenCalled();
-  });
-
-  it("returns not_found for missing or draft games", async () => {
-    mocks.getCachedGameByCode.mockResolvedValueOnce(null);
-    const missing = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-    expect(missing.statusCode).toBe(404);
-
-    mocks.getCachedGameByCode.mockResolvedValueOnce(
-      makeGame({ status: "draft" }),
-    );
-    const draft = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-    expect(draft.statusCode).toBe(404);
-  });
-
-  it("returns the public state for a live game", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(makeGame());
-    mocks.getPlayerCount.mockResolvedValue(3);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.headers["cache-control"]).toBe("no-store");
-    expect(mocks.getCachedGameByCode).toHaveBeenCalledWith("123456");
-    expect(mocks.getPlayerCount).toHaveBeenCalledWith("game_1");
-    expect(res.json()).toEqual({
-      serverNow: expect.any(Number),
-      phase: { type: "lobby" },
-      nextBoundaryAt: null,
-      players: 3,
-      question: null,
-      reveal: null,
-      nextQuestion: null,
-      game: {
-        id: "game_1",
-        title: "Derby",
-        locale: "et",
-        startsAt: null,
-        joiningLocked: false,
-        lobbyMinutes: 5,
-        scheduleKey: null,
-        sponsor: null,
-      },
-    });
-  });
-
-  it("prefetches the next question inside the prefetch window", async () => {
-    useTime(BASE);
-    const schedule = buildSchedule([{ kind: "quiz" }, { kind: "quiz" }]);
-    const elapsedMs = schedule.questions[0].opensAt - PREFETCH_MS / 2;
-    mocks.getCachedGameByCode.mockResolvedValue(
-      liveGame(elapsedMs, [
-        { kind: "quiz" },
-        { kind: "quiz" },
-      ]),
-    );
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json().nextQuestion).toEqual({
-      index: 0,
-      kind: "quiz",
-      text: "Who wins?",
-      options: ["A", "B"],
-      doublePoints: false,
-    });
-    expect(mocks.getCachedQuestionAt).toHaveBeenCalledWith("game_1", 0);
-  });
-
-  it("returns the current question during a question phase", async () => {
-    useTime(BASE);
-    mocks.getCachedGameByCode.mockResolvedValue(
-      liveGame(2000),
-    );
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(mocks.getCachedQuestionAt).toHaveBeenCalledWith("game_1", 0);
-    expect(res.json()).toMatchObject({
-      phase: { type: "question", index: 0 },
-      question: {
-        index: 0,
-        kind: "quiz",
-        text: "Who wins?",
-        options: ["A", "B"],
-        doublePoints: false,
-      },
-      reveal: null,
-    });
-  });
-
-  it("returns a reveal without counts during the answer grace window", async () => {
-    const schedule = buildSchedule([{ kind: "quiz" }]);
-    const elapsed = schedule.questions[0].closesAt + 100;
-    useTime(BASE);
-    mocks.getCachedGameByCode.mockResolvedValue(liveGame(elapsed));
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json()).toMatchObject({
-      phase: { type: "pause", index: 0 },
-      reveal: { index: 0, correctOption: 1, counts: null },
-    });
-    expect(mocks.getCachedCounts).not.toHaveBeenCalled();
-  });
-
-  it("returns option counts once the answer grace window has passed", async () => {
-    const schedule = buildSchedule([{ kind: "quiz" }]);
-    const elapsed = schedule.questions[0].closesAt + ANSWER_GRACE_MS;
-    useTime(BASE);
-    mocks.getCachedGameByCode.mockResolvedValue(liveGame(elapsed));
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-    mocks.getCachedCounts.mockResolvedValue([3, 4]);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(mocks.getCachedCounts).toHaveBeenCalledWith("question_1", 2);
-    expect(res.json()).toMatchObject({
-      phase: { type: "pause", index: 0 },
-      reveal: { index: 0, correctOption: 1, counts: [3, 4] },
-    });
-  });
-
-  it("returns a null question when the question is missing", async () => {
-    useTime(BASE);
-    mocks.getCachedGameByCode.mockResolvedValue(
-      liveGame(2000),
-    );
-    mocks.getCachedQuestionAt.mockResolvedValue(null);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/game/state?code=123456",
-    });
-
-    expect(res.json()).toMatchObject({ question: null, reveal: null });
-  });
-});
-
-describe("GET /api/screen/state", () => {
-  const TOKEN = "S".repeat(24);
-
-  it("rejects malformed tokens without touching the cache", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/screen/state?token=short",
-    });
-
-    expect(res.statusCode).toBe(404);
-    expect(res.json()).toEqual({ error: "not_found" });
-    expect(mocks.getCachedGameByScreenToken).not.toHaveBeenCalled();
-  });
-
-  it("returns not_found for an unknown token", async () => {
-    mocks.getCachedGameByScreenToken.mockResolvedValue(null);
-
-    const res = await app.inject({
-      method: "GET",
-      url: `/api/screen/state?token=${TOKEN}`,
-    });
-
-    expect(res.statusCode).toBe(404);
-    expect(mocks.getCachedGameByScreenToken).toHaveBeenCalledWith(TOKEN);
-  });
-
-  it("returns the public state plus the join code", async () => {
-    mocks.getCachedGameByScreenToken.mockResolvedValue(makeGame());
-    mocks.getPlayerCount.mockResolvedValue(3);
-
-    const res = await app.inject({
-      method: "GET",
-      url: `/api/screen/state?token=${TOKEN}`,
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.headers["cache-control"]).toBe("no-store");
-    expect(res.json()).toMatchObject({
-      phase: { type: "lobby" },
-      players: 3,
-      joinCode: "123456",
-      game: { id: "game_1", title: "Derby" },
-    });
-  });
-
-  const topOf = (n: number) =>
-    Array.from({ length: n }, (_, i) => ({
-      rank: i + 1,
-      nickname: `player${i + 1}`,
-      score: 1000 - i,
-    }));
-
-  const screenState = (query = "") =>
-    app.inject({ method: "GET", url: `/api/screen/state?token=${TOKEN}${query}` });
-
-  it("gives the right answer, its counts and only the top 5 during a pause", async () => {
-    useTime(BASE);
-    const kinds = [{ kind: "quiz" as const }, { kind: "quiz" as const }];
-    const closesAt = buildSchedule(kinds).questions[0].closesAt;
-    mocks.getCachedGameByScreenToken.mockResolvedValue(liveGame(closesAt + 3_000, kinds));
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-    mocks.getCachedCounts.mockResolvedValue([3, 7]);
-    const board = topOf(8);
-    mocks.getBoard.mockResolvedValue({ top: board, scores: [], builtAt: 0 });
-
-    const res = await screenState();
-
-    expect(res.json()).toMatchObject({
-      phase: { type: "pause", index: 0 },
-      reveal: { index: 0, correctOption: 1, counts: [3, 7] },
-      question: { text: "Who wins?", options: ["A", "B"] },
-      questionCount: 2,
-    });
-    expect(res.json().top).toEqual(board.slice(0, 5));
-  });
-
-  it("keeps the answer's counts back until the last answers are in", async () => {
-    useTime(BASE);
-    const closesAt = buildSchedule([{ kind: "quiz" }]).questions[0].closesAt;
-    mocks.getCachedGameByScreenToken.mockResolvedValue(
-      liveGame(closesAt + ANSWER_GRACE_MS - 1),
-    );
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-
-    const res = await screenState();
-
-    expect(res.json().reveal).toEqual({ index: 0, correctOption: 1, counts: null });
-    expect(mocks.getCachedCounts).not.toHaveBeenCalled();
-  });
-
-  it("gives the winner screens the top 5 once the last pause is over", async () => {
-    useTime(BASE);
-    const { endsAt } = buildSchedule([{ kind: "quiz" }]);
-    mocks.getCachedGameByScreenToken.mockResolvedValue(liveGame(endsAt));
-    mocks.getBoard.mockResolvedValue({ top: topOf(10), scores: [], builtAt: 0 });
-
-    const res = await screenState();
-
-    expect(res.json()).toMatchObject({ phase: { type: "final" }, nextBoundaryAt: null });
-    expect(res.json().top).toEqual(topOf(5));
-  });
-
-  it("tells the screen when the game was ended, so an early end crowns the winner then", async () => {
-    useTime(BASE);
-    const running = liveGame(2_000);
-    mocks.getCachedGameByScreenToken.mockResolvedValueOnce(running);
-    expect((await screenState()).json().endedAt).toBeNull();
-
-    // The manager ends the game half a minute into the schedule's length.
-    const endedAt = BASE - 30_000;
-    mocks.getCachedGameByScreenToken.mockResolvedValueOnce({
-      ...liveGame(60_000),
-      status: "ended" as const,
-      endedAt,
-    });
-    const res = await screenState();
-
-    expect(res.json()).toMatchObject({ phase: "ended", endedAt });
-  });
-
-  it("keeps serving the end of the game, with the schedule its timeline runs on", async () => {
-    useTime(BASE);
-    const ended = { ...liveGame(10 * 60_000), status: "ended" as const };
-    mocks.getCachedGameByScreenToken.mockResolvedValue(ended);
-    mocks.getBoard.mockResolvedValue({ top: topOf(10), scores: [], builtAt: 0 });
-
-    const res = await screenState("&schedule=1");
-
-    expect(res.json()).toMatchObject({
-      phase: "ended",
-      nextBoundaryAt: null,
-      game: { startsAt: ended.startsAt, schedule: ended.schedule },
-    });
-    expect(res.json().top).toHaveLength(5);
-  });
 });
 
 describe("GET /api/game/lookup", () => {
@@ -725,7 +291,7 @@ describe("POST /api/join", () => {
     expect(mocks.getParticipantByToken).toHaveBeenCalledWith("token_1");
     expect(mocks.createParticipant).not.toHaveBeenCalled();
     expect(mocks.putSession).not.toHaveBeenCalled();
-    expect(mocks.incrementPlayerCount).not.toHaveBeenCalled();
+    expect(mocks.addLivePlayer).not.toHaveBeenCalled();
     expect(res.json()).toEqual({
       me: { id: "participant_1", nickname: "neo", score: 5 },
     });
@@ -781,9 +347,12 @@ describe("POST /api/join", () => {
       gameId: "game_1",
       nickname: "neo",
       fanId: null,
-      score: 0,
     });
-    expect(mocks.incrementPlayerCount).toHaveBeenCalledWith("game_1");
+    // Counted by the running game at once, before its socket opens.
+    expect(mocks.addLivePlayer).toHaveBeenCalledWith(
+      "game_1",
+      expect.objectContaining({ id: "participant_1", nickname: "neo" }),
+    );
     expect(res.json()).toEqual({
       me: { id: "participant_1", nickname: "neo", score: 0 },
     });
@@ -876,17 +445,6 @@ describe("POST /api/join as a logged-in fan", () => {
 });
 
 describe("play cookie lifetime", () => {
-  const HOUR = 60 * 60 * 1000;
-
-  function endedGameHoursAgo(hours: number): Game {
-    const schedule = buildSchedule([{ kind: "quiz" }]);
-    return openGame({
-      status: "ended",
-      startsAt: BASE - schedule.endsAt - hours * HOUR,
-      schedule,
-    });
-  }
-
   it("sets a 24h cookie when joining", async () => {
     mocks.getCachedGameByCode.mockResolvedValue(openGame());
     mocks.createParticipant.mockResolvedValue({
@@ -902,163 +460,6 @@ describe("play cookie lifetime", () => {
     });
 
     expect(res.headers["set-cookie"]).toContain("Max-Age=86400");
-  });
-
-  it("shrinks the cookie to the rest of the 24h window after the game ends", async () => {
-    useTime(BASE);
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(endedGameHoursAgo(1));
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/state",
-      headers: { cookie: PLAY_COOKIE },
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.headers["set-cookie"]).toContain("rp_play=token_1");
-    expect(res.headers["set-cookie"]).toContain("Max-Age=82800"); // 23 h
-  });
-
-  it("closes access once the 24h window is over", async () => {
-    useTime(BASE);
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(endedGameHoursAgo(25));
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/state",
-      headers: { cookie: PLAY_COOKIE },
-    });
-
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: "no_session" });
-    expect(mocks.invalidateSession).toHaveBeenCalledWith("token_1");
-    expect(res.headers["set-cookie"]).toContain("rp_play=;");
-  });
-
-  it("does not touch the cookie while the game is still running", async () => {
-    useTime(BASE);
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(
-      liveGame(2000),
-    );
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/state",
-      headers: { cookie: PLAY_COOKIE },
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.headers["set-cookie"]).toBeUndefined();
-  });
-});
-
-describe("GET /api/play/state", () => {
-  it("returns no_session without a cookie", async () => {
-    const res = await app.inject({ method: "GET", url: "/api/play/state" });
-
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: "no_session" });
-  });
-
-  it("clears the cookie when the session no longer exists", async () => {
-    mocks.getSession.mockResolvedValue(null);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/state",
-      headers: { cookie: "rp_play=stale" },
-    });
-
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: "no_session" });
-    expect(mocks.getSession).toHaveBeenCalledWith("stale");
-    expect(mocks.invalidateSession).toHaveBeenCalledWith("stale");
-    expect(res.headers["set-cookie"]).toContain("rp_play=");
-  });
-
-  it("returns not_found when the participant game is missing", async () => {
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(null);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/state",
-      headers: { cookie: PLAY_COOKIE },
-    });
-
-    expect(res.statusCode).toBe(404);
-  });
-
-  it("returns the public state plus personal info and leaderboard", async () => {
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(makeGame());
-    mocks.getPlayerCount.mockResolvedValue(2);
-    const board = {
-      top: [{ rank: 1, nickname: "trinity", score: 10 }],
-      scores: [10, 5],
-      builtAt: BASE,
-    };
-    mocks.getBoard.mockResolvedValue(board);
-    mocks.rankOf.mockReturnValue(2);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/state",
-      headers: { cookie: PLAY_COOKIE },
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.headers["cache-control"]).toBe("no-store");
-    expect(mocks.getCachedGameById).toHaveBeenCalledWith("game_1");
-    expect(mocks.getBoard).toHaveBeenCalledWith("game_1");
-    expect(mocks.rankOf).toHaveBeenCalledWith(board, 5);
-    expect(res.json()).toEqual({
-      serverNow: expect.any(Number),
-      phase: { type: "lobby" },
-      nextBoundaryAt: null,
-      players: 2,
-      question: null,
-      reveal: null,
-      nextQuestion: null,
-      game: {
-        id: "game_1",
-        title: "Derby",
-        locale: "et",
-        startsAt: null,
-        joiningLocked: false,
-        lobbyMinutes: 5,
-        scheduleKey: null,
-        sponsor: null,
-      },
-      me: { id: "participant_1", nickname: "neo", score: 5, rank: 2 },
-      top: [{ rank: 1, nickname: "trinity", score: 10 }],
-    });
-    expect(res.json()).not.toHaveProperty("answered");
-  });
-
-  it("includes the current question during a question phase", async () => {
-    useTime(BASE);
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(
-      liveGame(2000),
-    );
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/state",
-      headers: { cookie: PLAY_COOKIE },
-    });
-
-    expect(res.json()).toMatchObject({
-      phase: { type: "question", index: 0 },
-      question: { index: 0, text: "Who wins?" },
-      reveal: null,
-    });
   });
 });
 
@@ -1158,341 +559,3 @@ describe("POST /api/play/skip-login", () => {
   });
 });
 
-describe("GET /api/play/history", () => {
-  it("returns no_session without a cookie", async () => {
-    const res = await app.inject({ method: "GET", url: "/api/play/history" });
-
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: "no_session" });
-  });
-
-  it("returns no_session for an unknown session", async () => {
-    mocks.getSession.mockResolvedValue(null);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/history",
-      headers: { cookie: "rp_play=stale" },
-    });
-
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: "no_session" });
-  });
-
-  it("maps stored answers to question indexes and drops unknown questions", async () => {
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedQuestions.mockResolvedValue([
-      makeQuestion({ id: "q0", index: 0 }),
-      makeQuestion({ id: "q1", index: 1 }),
-    ]);
-    mocks.getAnswersByParticipant.mockResolvedValue([
-      {
-        id: "answer_1",
-        questionId: "q1",
-        option: 1,
-        elapsedMs: 1200,
-        isCorrect: true,
-        points: 940,
-      },
-      {
-        id: "answer_2",
-        questionId: "removed_question",
-        option: 0,
-        elapsedMs: 500,
-        isCorrect: false,
-        points: 0,
-      },
-    ]);
-
-    const res = await app.inject({
-      method: "GET",
-      url: "/api/play/history",
-      headers: { cookie: PLAY_COOKIE },
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.headers["cache-control"]).toBe("no-store");
-    expect(mocks.getAnswersByParticipant).toHaveBeenCalledWith(
-      "participant_1",
-    );
-    expect(mocks.getCachedQuestions).toHaveBeenCalledWith("game_1");
-    expect(res.json()).toEqual({
-      answered: [{ index: 1, option: 1, isCorrect: true, points: 940 }],
-    });
-  });
-});
-
-describe("POST /api/play/answer", () => {
-  it("returns no_session without a cookie", async () => {
-    const res = await answer({ index: 0, option: 1 }, null);
-
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: "no_session" });
-  });
-
-  it("clears the cookie and returns no_session for a stale token", async () => {
-    mocks.getSession.mockResolvedValue(null);
-
-    const res = await answer({ index: 0, option: 1 }, "rp_play=stale");
-
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: "no_session" });
-    expect(res.headers["set-cookie"]).toContain("rp_play=");
-  });
-
-  it("returns not_found when the game is missing", async () => {
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(null);
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(404);
-    expect(res.json()).toEqual({ error: "not_found" });
-  });
-
-  it("returns not_found when the game has no schedule yet", async () => {
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(
-      makeGame({ status: "live", startsAt: BASE }),
-    );
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(404);
-  });
-
-  it("rejects non-integer or negative indexes and options", async () => {
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(
-      liveGame(2000),
-    );
-
-    for (const payload of [
-      { option: 1 },
-      { index: 0.5, option: 1 },
-      { index: 0, option: -1 },
-      { index: "0", option: 1 },
-      { index: 0, option: "1" },
-    ]) {
-      const res = await answer(payload);
-      expect(res.statusCode).toBe(400);
-      expect(res.json()).toEqual({ error: "bad_request" });
-    }
-  });
-
-  it("returns closed before the game starts", async () => {
-    useTime(BASE);
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(liveGame(-1000));
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(409);
-    expect(res.json()).toEqual({ error: "closed" });
-    expect(mocks.getCachedQuestionAt).not.toHaveBeenCalled();
-  });
-
-  it("accepts answers during the grace window after closing", async () => {
-    const schedule = buildSchedule([{ kind: "quiz" }]);
-    const elapsed = schedule.questions[0].closesAt + 100;
-    const game = makeGame({
-      status: "live",
-      startsAt: BASE - elapsed,
-      schedule,
-    });
-    useTime(BASE);
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(game);
-    mocks.getCachedQuestionAt.mockResolvedValue(makeQuestion());
-    mocks.createAnswer.mockResolvedValue({
-      ok: true,
-      answer: {
-        id: "answer_1",
-        questionId: "question_1",
-        option: 1,
-        elapsedMs: 10100,
-        isCorrect: true,
-        points: 500,
-      },
-    });
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(200);
-    expect(mocks.createAnswer).toHaveBeenCalledWith({
-      gameId: "game_1",
-      participantId: "participant_1",
-      questionId: "question_1",
-      option: 1,
-      elapsedMs: 10100,
-      isCorrect: true,
-      points: 500,
-    });
-    expect(res.json()).toEqual({ isCorrect: true, points: 500, total: 505 });
-  });
-
-  it("returns closed once the grace window has passed", async () => {
-    const schedule = buildSchedule([{ kind: "quiz" }]);
-    const elapsed =
-      schedule.questions[0].closesAt + ANSWER_GRACE_MS + 1;
-    useTime(BASE);
-    mocks.getSession.mockResolvedValue(makeSession());
-    mocks.getCachedGameById.mockResolvedValue(
-      makeGame({
-        status: "live",
-        startsAt: BASE - elapsed,
-        schedule,
-      }),
-    );
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(409);
-    expect(res.json()).toEqual({ error: "closed" });
-  });
-
-  it("returns wrong_question for an index other than the open one", async () => {
-    setupOpenQuestion();
-
-    const res = await answer({ index: 1, option: 1 });
-
-    expect(res.statusCode).toBe(409);
-    expect(res.json()).toEqual({ error: "wrong_question" });
-    expect(mocks.getCachedQuestionAt).not.toHaveBeenCalled();
-  });
-
-  it("returns not_found when the open question is missing", async () => {
-    setupOpenQuestion();
-    mocks.getCachedQuestionAt.mockResolvedValue(null);
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(404);
-    expect(res.json()).toEqual({ error: "not_found" });
-  });
-
-  it("rejects an option outside the question options", async () => {
-    setupOpenQuestion();
-
-    const res = await answer({ index: 0, option: 2 });
-
-    expect(res.statusCode).toBe(400);
-    expect(res.json()).toEqual({ error: "bad_option" });
-    expect(mocks.createAnswer).not.toHaveBeenCalled();
-  });
-
-  it("scores a correct answer and returns the new total", async () => {
-    setupOpenQuestion();
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(200);
-    expect(mocks.createAnswer).toHaveBeenCalledWith({
-      gameId: "game_1",
-      participantId: "participant_1",
-      questionId: "question_1",
-      option: 1,
-      elapsedMs: 2000,
-      isCorrect: true,
-      points: 900,
-    });
-    expect(res.json()).toEqual({ isCorrect: true, points: 900, total: 905 });
-  });
-
-  it("scores a wrong answer with zero points", async () => {
-    setupOpenQuestion();
-    mocks.createAnswer.mockResolvedValue({
-      ok: true,
-      answer: {
-        id: "answer_1",
-        questionId: "question_1",
-        option: 0,
-        elapsedMs: 2000,
-        isCorrect: false,
-        points: 0,
-      },
-    });
-
-    const res = await answer({ index: 0, option: 0 });
-
-    expect(mocks.createAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ option: 0, isCorrect: false, points: 0 }),
-    );
-    expect(res.json()).toEqual({ isCorrect: false, points: 0, total: 5 });
-  });
-
-  it("uses promo scoring for a promo question", async () => {
-    setupOpenQuestion({
-      question: { kind: "promo", correctOption: null, doublePoints: false },
-    });
-    mocks.createAnswer.mockResolvedValue({
-      ok: true,
-      answer: {
-        id: "answer_1",
-        questionId: "question_1",
-        option: 0,
-        elapsedMs: 2000,
-        isCorrect: false,
-        points: 0,
-      },
-    });
-
-    const res = await answer({ index: 0, option: 0 });
-
-    expect(mocks.createAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ isCorrect: false, points: 0 }),
-    );
-    expect(res.json()).toEqual({ isCorrect: false, points: 0, total: 5 });
-  });
-
-  it("scores by the arrival time Caddy stamped, not by when the handler ran", async () => {
-    setupOpenQuestion();
-
-    const res = await answer({ index: 0, option: 1 }, PLAY_COOKIE, {
-      "x-received-at": String(BASE - 1500),
-    });
-
-    expect(res.statusCode).toBe(200);
-    expect(mocks.createAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ elapsedMs: 500 }),
-    );
-  });
-
-  it("accepts an answer that arrived in time but queued past the grace window", async () => {
-    const schedule = buildSchedule([{ kind: "quiz" }]);
-    setupOpenQuestion({
-      elapsedMs: schedule.questions[0].closesAt + ANSWER_GRACE_MS + 1000,
-    });
-
-    const res = await answer({ index: 0, option: 1 }, PLAY_COOKIE, {
-      "x-received-at": String(BASE - 1500),
-    });
-
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("ignores an arrival stamp that is malformed, in the future or over 5 s old", async () => {
-    setupOpenQuestion();
-
-    for (const stamp of ["soon", String(BASE + 1), String(BASE - 5001)]) {
-      mocks.createAnswer.mockClear();
-      await answer({ index: 0, option: 1 }, PLAY_COOKIE, { "x-received-at": stamp });
-      expect(mocks.createAnswer).toHaveBeenCalledWith(
-        expect.objectContaining({ elapsedMs: 2000 }),
-      );
-    }
-  });
-
-  it("returns conflict when the question was already answered", async () => {
-    setupOpenQuestion();
-    mocks.createAnswer.mockResolvedValue({
-      ok: false,
-      reason: "already_answered",
-    });
-
-    const res = await answer({ index: 0, option: 1 });
-
-    expect(res.statusCode).toBe(409);
-    expect(res.json()).toEqual({ error: "already_answered" });
-  });
-});

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Alert } from "@mui/material";
 import { BASE_POINTS, QUESTION_TIME_S, type Schedule } from "@rp/shared";
-import { submitAnswer } from "../api/game";
 import type { PlayStateResponse } from "../api/game";
+import { isApiError } from "../api/http";
 import { GameTimer } from "../components/GameTimer";
 import { describeAnswerError } from "../lib/errorMessages";
 import { formatPoints, optionLetter } from "../lib/format";
@@ -25,16 +25,8 @@ type Props = {
   state: PlayStateResponse;
   schedule: Schedule | null;
   index: number;
-  onAnswered: (answered: Answered) => void;
-};
-
-/** An answer the server accepted, kept for the reveal that follows. */
-export type Answered = {
-  index: number;
-  option: number;
-  isCorrect: boolean;
-  points: number;
-  total: number;
+  /** Sends the pick down the game socket; resolves once the server took it. */
+  answer: (index: number, option: number) => Promise<void>;
 };
 
 type BarProps = {
@@ -67,7 +59,7 @@ export function GameBar({ state, schedule, index, score, gained }: BarProps) {
 }
 
 /** One live question: a quiz one (rows) or a sponsor warm-up (tiles, no points). */
-export function Question({ state, schedule, index, onAnswered }: Props) {
+export function Question({ state, schedule, index, answer }: Props) {
   const question = state.question;
   const [picked, setPicked] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
@@ -82,17 +74,13 @@ export function Question({ state, schedule, index, onAnswered }: Props) {
     setPicked(option);
     setError(null);
     try {
-      const { isCorrect, points, total } = await submitAnswer(index, option);
+      // Scored when the question closes: the pause brings the points.
+      await answer(index, option);
       setSaved(true);
-      onAnswered({
-        index,
-        option,
-        isCorrect,
-        points,
-        total,
-      });
     } catch (err) {
       setError(describeAnswerError(err));
+      // Lost on the way (the socket was reconnecting): the player may pick again.
+      if (isApiError(err) && err.code === "network") setPicked(null);
     }
   }
 

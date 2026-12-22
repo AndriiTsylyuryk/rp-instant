@@ -1,30 +1,7 @@
-import { getPhaseAt } from "./schedule.js";
-import type { Phase, Schedule } from "./types.js";
-
-export type LocalPhase = {
-  phase: Phase;
-
-  nextBoundaryAt: number | null;
-};
-
-export function localPhaseAt(
-  startsAt: number,
-  schedule: Schedule,
-  serverTime: number,
-): LocalPhase {
-  const elapsed = serverTime - startsAt;
-  if (elapsed < 0) {
-    return { phase: { type: "lobby" }, nextBoundaryAt: startsAt };
-  }
-
-  const slice = getPhaseAt(schedule, elapsed);
-  return {
-    phase: slice.phase,
-    nextBoundaryAt:
-      slice.nextBoundaryAt === null ? null : startsAt + slice.nextBoundaryAt,
-  };
-}
-
+/**
+ * The server's time on this device: the clock pings of the game socket give samples, and the
+ * one with the shortest round trip wins.
+ */
 const WINDOW_MS = 2 * 60_000;
 const MAX_SAMPLES = 30;
 

@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import type { FanGame, FanGamesPage } from "@rp/shared";
-import { pb, withPb } from "./pb.js";
+import { pb, sendInBatches, withPb } from "./pb.js";
 import { ClientResponseError } from "pocketbase";
 
 type ParticipantRow = {
@@ -91,49 +91,30 @@ export async function getParticipantByToken(
   }
 }
 
-export function countParticipants(gameId: string): Promise<number> {
-  return withPb(async () => {
-    const res = await pb.collection("participants").getList(1, 1, {
-      filter: pb.filter("game = {:g} && hidden = false", { g: gameId }),
-      fields: "id",
-    });
-    return res.totalItems;
-  });
-}
-
-export function getLeaderboard(gameId: string, limit = 10) {
-  return withPb(async () => {
-    const res = await pb
-      .collection("participants")
-      .getList<ParticipantRow>(1, limit, {
-        filter: pb.filter("game = {:g} && hidden = false", { g: gameId }),
-        sort: "-score,created",
-        skipTotal: true,
-      });
-    return res.items.map((row, i) => ({
-      rank: i + 1,
-      nickname: row.nickname,
-      score: row.score ?? 0,
-    }));
-  });
-}
-
-export function getScoreboard(
+/** Everyone who joined the game, in join order (the order of ties in the table). */
+export async function listPlayers(
   gameId: string,
-): Promise<Array<{ nickname: string; score: number }>> {
-  return withPb(async () => {
-    const rows = await pb
-      .collection("participants")
-      .getFullList<ParticipantRow>({
-        filter: pb.filter("game = {:gameId} && hidden != true", { gameId }),
-        sort: "-score,created",
-        fields: "nickname,score",
-      });
+): Promise<Array<{ id: string; nickname: string; hidden: boolean }>> {
+  const rows = await withPb(() =>
+    pb.collection("participants").getFullList<ParticipantRow>({
+      filter: pb.filter("game = {:gameId}", { gameId }),
+      sort: "created",
+      fields: "id,nickname,hidden",
+    }),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    nickname: row.nickname,
+    hidden: row.hidden ?? false,
+  }));
+}
 
-    return rows.map((row) => ({
-      nickname: row.nickname,
-      score: row.score ?? 0,
-    }));
+/** The final scores, written once when the game ends (the engine keeps them in memory until then). */
+export function saveScores(
+  scores: Array<{ id: string; score: number }>,
+): Promise<void> {
+  return sendInBatches(scores, (batch, { id, score }) => {
+    batch.collection("participants").update(id, { score });
   });
 }
 

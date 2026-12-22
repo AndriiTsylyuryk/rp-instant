@@ -60,7 +60,7 @@ $dc up -d
 $dc restart pocketbase   # only when pocketbase/pb_migrations changed and up -d did not recreate it; migrations run at start
 ```
 
-`up -d` recreates the containers whose image or compose settings changed. Run it before `restart`: `restart` keeps the old environment of PocketBase, and a migration that reads `WEB_URL` would write the wrong site into the emails. The API restart takes a few seconds and clears its in-memory caches, so avoid updating during a live game. Pin new base image versions in the Dockerfiles when you bump them (`caddy:2.11-alpine`, `node:22-alpine`).
+`up -d` recreates the containers whose image or compose settings changed. Run it before `restart`: `restart` keeps the old environment of PocketBase, and a migration that reads `WEB_URL` would write the wrong site into the emails. The API restart takes a few seconds; the phones and the big screen reconnect by themselves and get the state again, but the answers of the question open at that moment are lost (each closed question's answers are saved), so avoid updating during a live game. Pin new base image versions in the Dockerfiles when you bump them (`caddy:2.11-alpine`, `node:22-alpine`).
 
 ## 6. Check from outside
 
@@ -79,6 +79,7 @@ $dc start pocketbase
 
 ## Notes
 
-- The API keeps caches in memory, so run exactly one `api` container.
+- The API runs the games in memory (scores, the open question's answers) and pushes them over Socket.IO (`/api/socket.io`, through Caddy's `reverse_proxy` like the rest of `/api`), so run exactly one `api` container.
+- Migration `1796400000_raise_batch_limits.js` lets a batch hold 500 requests (a question's answers are saved in batches): restart PocketBase after the deploy that adds it.
 - No Content-Security-Policy is set yet (Google sign-in needs allowances); add one before real users.
 - Not covered: monitoring, log rotation, automatic backups.

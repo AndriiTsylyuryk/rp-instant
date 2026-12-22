@@ -12,22 +12,6 @@ export const PAUSE_MS = REVEAL_MS + TOP_MS;
 export const WINNER_MS = 60_000;
 export const KEEP_POINTS_MS = 30_000;
 export const QUESTION_TIME_S = 10;
-/** The big screen asks again this often during a pause: the answer counts keep growing for seconds after the close. */
-export const PAUSE_POLL_MS = 2000;
-
-export const PREFETCH_MS = 4000;
-
-export const BOUNDARY_JITTER_MS = 4000;
-export const PREFETCH_JITTER_MS = 3500;
-export const LOBBY_JITTER_MS = 2000;
-
-export const LOBBY_FAR_MS = 30_000;
-export const LOBBY_NEAR_MS = 10_000;
-export const LOBBY_LAST_MS = 5_000;
-
-export const COUNTS_RETRY_MS = 400;
-export const HEARTBEAT_MS = 10_000;
-export const MIN_DELAY_MS = 250;
 
 export const SPORTS = [
   "football",

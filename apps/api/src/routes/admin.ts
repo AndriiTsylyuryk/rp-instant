@@ -23,9 +23,7 @@ import { csrfGuard, requireRole } from "../auth/guards.js";
 import { rateLimit } from "../auth/rate-limit.js";
 import { AppError } from "../errors.js";
 import { invalidateGameById } from "../game-cache.js";
-import { invalidateQuestions } from "../questions-cache.js";
-import { computeState } from "../state.js";
-import { endGame, reconcileStatus } from "../transitions.js";
+import { dropLiveGame, endLiveGame, refreshLiveGame } from "../live-games.js";
 import {
   createDraftGame,
   deleteGame,
@@ -44,7 +42,7 @@ import { getClub, updateClub } from "../repo/clubs.js";
 import { getAnalytics, getGameQuestions } from "../repo/analytics.js";
 import { getFanDetail, listClubFans } from "../repo/fan-stats.js";
 import { getGameStats } from "../repo/game-stats.js";
-import { getGameById, moveStartsAt } from "../repo/games.js";
+import { moveStartsAt } from "../repo/games.js";
 import { requestManagerPasswordReset } from "../repo/managers.js";
 import {
   archiveBankItem,
@@ -56,11 +54,8 @@ import {
 
 const MIN_LEAD_MS = 5_000;
 const MAX_PIN_ATTEMPTS = 8;
-/**
- * "Start now" moves the start this far ahead, not to now: lobby clients poll
- * every ~30 s (LOBBY_FAR_MS + jitter) and must all learn about it before it begins.
- */
-const START_NOW_DELAY_MS = 35_000;
+/** "Start now" during the countdown: a few seconds' "get ready" on every phone, which learns of it at once. */
+const START_NOW_DELAY_MS = 3_000;
 
 const byUser = (req: { auth: { userId: string } | null }) =>
   req.auth?.userId ?? "";
@@ -203,13 +198,6 @@ export async function adminRoutes(app: FastifyInstance) {
 
   app.get("/admin/games/:id", read, async (req) => {
     const game = await loadGame(req);
-    // The status flips to "ended" only when a player or the big screen asks for the state, so a game
-    // nobody watched at its end would stay live here for good, and its page would poll for good.
-    // Ask the same way: the page sees the result on its next poll.
-    if (game.status === "lobby" || game.status === "live") {
-      const engineGame = await getGameById(game.id);
-      if (engineGame) reconcileStatus(engineGame, computeState(engineGame, Date.now()).phase);
-    }
     return {
       game,
       questions: await getGameQuestionsAdmin(game.id),
@@ -240,6 +228,7 @@ export async function adminRoutes(app: FastifyInstance) {
       const updated = await updateGameFields(game.id, patch);
       if (game.status === "lobby") {
         invalidateGameById(game.id, game.code);
+        await refreshLiveGame(game.id);
       }
       return { game: updated };
     });
@@ -253,7 +242,7 @@ export async function adminRoutes(app: FastifyInstance) {
 
       await deleteGame(game.id);
       invalidateGameById(game.id, game.code || undefined);
-      invalidateQuestions(game.id);
+      dropLiveGame(game.id);
       return { ok: true };
     });
   });
@@ -279,10 +268,10 @@ export async function adminRoutes(app: FastifyInstance) {
 
       await replaceGameQuestions(game.id, questions);
       if (game.status === "lobby") {
-        // The schedule depends on the number of questions; players' caches must drop the old ones.
+        // The schedule depends on the number of questions; the running game must take the new ones.
         await updateGameSchedule(game.id, questionsToSchedule(questions.length));
-        invalidateQuestions(game.id);
         invalidateGameById(game.id, game.code);
+        await refreshLiveGame(game.id);
       }
 
       return { questions: await getGameQuestionsAdmin(game.id) };
@@ -333,6 +322,8 @@ export async function adminRoutes(app: FastifyInstance) {
       questions.flatMap((q) => (q.bankId ? [q.bankId] : [])),
     );
     invalidateGameById(game.id, code);
+    // From now on its clock runs in the engine, whether anyone watches it or not.
+    await refreshLiveGame(game.id);
 
     return { code, screenToken: game.screenToken };
   }
@@ -357,6 +348,8 @@ export async function adminRoutes(app: FastifyInstance) {
           : now + COUNTDOWN_MS;
       await moveStartsAt(game.id, new Date(startsAt).toISOString());
       invalidateGameById(game.id, game.code);
+      // Every phone and the big screen get the new start right away.
+      await refreshLiveGame(game.id);
       return { startsAt };
     });
   });
@@ -367,11 +360,7 @@ export async function adminRoutes(app: FastifyInstance) {
       throw new AppError(409, "not_running");
     }
 
-    const engineGame = await getGameById(game.id);
-    if (!engineGame) {
-      throw new AppError(404, "not_found");
-    }
-    await endGame(engineGame);
+    await endLiveGame(game.id);
     return { ok: true };
   });
 

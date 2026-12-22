@@ -5,7 +5,6 @@ export type Session = {
   gameId: string;
   nickname: string;
   fanId: string | null;
-  score: number;
 };
 
 const cache = new Map<string, Session>();
@@ -33,7 +32,6 @@ export function getSession(token: string): Promise<Session | null> {
         gameId: participant.gameId,
         nickname: participant.nickname,
         fanId: participant.fanId,
-        score: participant.score,
       };
 
       cache.set(token, session);

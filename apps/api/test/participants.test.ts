@@ -4,6 +4,7 @@ import { ClientResponseError } from "pocketbase";
 const mocks = vi.hoisted(() => ({
   collection: vi.fn(),
   filter: vi.fn(),
+  batchUpdate: vi.fn(),
 }));
 
 vi.mock("../src/repo/pb.js", () => {
@@ -11,17 +12,24 @@ vi.mock("../src/repo/pb.js", () => {
   return {
     pb,
     withPb: (fn: (client: typeof pb) => Promise<unknown>) => fn(pb),
+    sendInBatches: async <T>(items: T[], add: (batch: unknown, item: T) => void) => {
+      const batch = {
+        collection: (name: string) => ({
+          update: (id: string, data: unknown) => mocks.batchUpdate(name, id, data),
+        }),
+      };
+      for (const item of items) add(batch, item);
+    },
   };
 });
 
 import {
-  countParticipants,
   createParticipant,
-  getLeaderboard,
   getParticipantByToken,
-  getScoreboard,
+  listPlayers,
   newSessionToken,
   revokeParticipantSession,
+  saveScores,
 } from "../src/repo/participants.js";
 
 const create = vi.fn();
@@ -171,109 +179,39 @@ describe("getParticipantByToken", () => {
   });
 });
 
-describe("countParticipants", () => {
-  it("counts only visible participants of the game", async () => {
-    getList.mockResolvedValue({ totalItems: 7 });
-
-    const count = await countParticipants("game_1");
-
-    expect(mocks.filter).toHaveBeenCalledWith(
-      "game = {:g} && hidden = false",
-      { g: "game_1" },
-    );
-    expect(getList).toHaveBeenCalledWith(1, 1, {
-      filter: "FILTER",
-      fields: "id",
-    });
-    expect(count).toBe(7);
-  });
-});
-
-describe("getLeaderboard", () => {
-  it("returns ranked visible participants with the default limit", async () => {
-    getList.mockResolvedValue({
-      items: [
-        makeRow({ nickname: "neo", score: 30 }),
-        makeRow({ nickname: "trinity", score: 20 }),
-      ],
-    });
-
-    const leaderboard = await getLeaderboard("game_1");
-
-    expect(mocks.filter).toHaveBeenCalledWith(
-      "game = {:g} && hidden = false",
-      { g: "game_1" },
-    );
-    expect(getList).toHaveBeenCalledWith(1, 10, {
-      filter: "FILTER",
-      sort: "-score,created",
-      skipTotal: true,
-    });
-    expect(leaderboard).toEqual([
-      { rank: 1, nickname: "neo", score: 30 },
-      { rank: 2, nickname: "trinity", score: 20 },
-    ]);
-  });
-
-  it("uses a custom limit", async () => {
-    getList.mockResolvedValue({ items: [] });
-
-    await getLeaderboard("game_1", 3);
-
-    expect(getList).toHaveBeenCalledWith(1, 3, expect.any(Object));
-  });
-
-  it("falls back to zero score for rows without score", async () => {
-    getList.mockResolvedValue({ items: [makeRow({ score: null })] });
-
-    const leaderboard = await getLeaderboard("game_1");
-
-    expect(leaderboard).toEqual([{ rank: 1, nickname: "neo", score: 0 }]);
-  });
-
-  it("returns an empty leaderboard when there are no participants", async () => {
-    getList.mockResolvedValue({ items: [] });
-
-    await expect(getLeaderboard("game_1")).resolves.toEqual([]);
-  });
-});
-
-describe("getScoreboard", () => {
-  it("returns all visible participants sorted by score and creation time", async () => {
+describe("listPlayers", () => {
+  it("lists every player of the game in join order", async () => {
     getFullList.mockResolvedValue([
-      makeRow({ nickname: "neo", score: 30 }),
-      makeRow({ nickname: "trinity", score: 20 }),
+      makeRow({ id: "p1", nickname: "neo" }),
+      makeRow({ id: "p2", nickname: "trinity", hidden: true }),
     ]);
 
-    const board = await getScoreboard("game_1");
+    const players = await listPlayers("game_1");
 
-    expect(mocks.filter).toHaveBeenCalledWith(
-      "game = {:gameId} && hidden != true",
-      { gameId: "game_1" },
-    );
+    expect(mocks.filter).toHaveBeenCalledWith("game = {:gameId}", { gameId: "game_1" });
     expect(getFullList).toHaveBeenCalledWith({
       filter: "FILTER",
-      sort: "-score,created",
-      fields: "nickname,score",
+      sort: "created",
+      fields: "id,nickname,hidden",
     });
-    expect(board).toEqual([
-      { nickname: "neo", score: 30 },
-      { nickname: "trinity", score: 20 },
+    expect(players).toEqual([
+      { id: "p1", nickname: "neo", hidden: false },
+      { id: "p2", nickname: "trinity", hidden: true },
     ]);
   });
+});
 
-  it("falls back to zero score for rows without score", async () => {
-    getFullList.mockResolvedValue([makeRow({ score: null })]);
-
-    await expect(getScoreboard("game_1")).resolves.toEqual([
-      { nickname: "neo", score: 0 },
+describe("saveScores", () => {
+  it("updates each player's score in a batch", async () => {
+    await saveScores([
+      { id: "p1", score: 1800 },
+      { id: "p2", score: 900 },
     ]);
-  });
 
-  it("returns an empty board when there are no participants", async () => {
-    getFullList.mockResolvedValue([]);
-
-    await expect(getScoreboard("game_1")).resolves.toEqual([]);
+    expect(mocks.batchUpdate.mock.calls).toEqual([
+      ["participants", "p1", { score: 1800 }],
+      ["participants", "p2", { score: 900 }],
+    ]);
   });
 });
 

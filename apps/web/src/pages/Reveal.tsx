@@ -2,7 +2,7 @@ import type { Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
 import { formatPoints, optionLetter } from "../lib/format";
 import { Leaderboard } from "./Leaderboard";
-import { GameBar, type Answered } from "./Question";
+import { GameBar } from "./Question";
 import { Card, Root, Status } from "./Question.styles";
 import {
   Answer,
@@ -15,18 +15,17 @@ type Props = {
   state: PlayStateResponse;
   schedule: Schedule | null;
   index: number;
-  /** This player's answer; null if there was none or the page was reloaded. */
-  answered: Answered | null;
 };
 
 /** The pause after a question: the right answer, the points and the leaders. */
-export function Reveal({ state, schedule, index, answered }: Props) {
+export function Reveal({ state, schedule, index }: Props) {
   const { question, reveal, me } = state;
+  // This player's answer to this question; null if it gave none.
+  const answered = state.last?.index === index ? state.last : null;
 
   if (!question) return <p>Loading…</p>;
 
-  // The last poll may be older than the answer.
-  const score = Math.max(me.score, answered?.total ?? 0);
+  const score = me.score;
   const promo = question.kind === "promo";
   const next = schedule?.questions.slice(index + 1) ?? [];
   const bar = (
@@ -53,8 +52,8 @@ export function Reveal({ state, schedule, index, answered }: Props) {
     );
   }
 
-  // The player's own pick is marked at once; the poll that brings the right
-  // answer comes a few seconds later.
+  // The right answer comes with the pause; a player who connected in the
+  // moment between the close and the scoring sees its own pick until then.
   const correct =
     reveal?.correctOption ?? (answered?.isCorrect ? answered.option : null);
   const wrong = answered && !answered.isCorrect ? answered.option : null;

@@ -3,7 +3,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSchedule, COUNTDOWN_MS } from "@rp/shared";
 import { generateJoinCode } from "../src/admin/join-code.js";
-import { pb, withPb } from "../src/repo/pb.js";
+import { ClientResponseError } from "pocketbase";
+import { pb, PB_URL, withPb } from "../src/repo/pb.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../..");
@@ -99,6 +100,11 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(err instanceof Error ? err.message : err);
+  if (err instanceof ClientResponseError) {
+    // The SDK's own message ("Something went wrong.") does not say whether PocketBase was unreachable or refused.
+    console.error(`${err.message} (status ${err.status}, ${err.url || PB_URL})`, err.cause ?? "");
+  } else {
+    console.error(err instanceof Error ? err.message : err);
+  }
   process.exit(1);
 });
