@@ -98,7 +98,6 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     endedAt: null,
     schedule,
     joiningLocked: false,
-    lobbyMinutes: 3,
     sponsor: null,
     ...overrides,
   };

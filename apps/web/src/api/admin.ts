@@ -57,7 +57,6 @@ export type AdminGame = {
   startsAt: number | null;
   /** The day the game is planned for (noon, for a manual game). For display and order only. */
   date: number;
-  lobbyMinutes: number | null;
   screenToken: string;
   finalTop: LeaderboardRow[] | null;
   endedAt: number | null;

@@ -8,12 +8,12 @@ import { ScreenQuestion } from "../components/ScreenQuestion";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { screenStepOf, screenWake } from "../lib/screenTimeline";
 import { colors } from "../theme/theme";
-import { COUNTDOWN_MS, QUESTION_TIME_S } from "@rp/shared";
+import { QUESTION_TIME_S, START_DELAY_MS } from "@rp/shared";
 import { ScreenGameOver, ScreenReveal } from "./ScreenSteps";
 
 import {
+  Countdown,
   Headline,
-  Intro,
   Join,
   Label,
   Lobby,
@@ -21,8 +21,6 @@ import {
   Pin,
   QrCard,
   Rows,
-  Stadium,
-  StartsIn,
   TopBody,
 } from "./Screen.styles";
 
@@ -55,46 +53,33 @@ export default function Screen() {
   }
 
   switch (phase.type) {
-    case "lobby": {
-      const { startsAt } = state.game;
-      // Basic game info until the countdown starts (at a set time, or when the manager starts it).
-      if (startsAt === null || state.serverNow < startsAt - COUNTDOWN_MS) {
-        return (
-          <ScreenFrame>
-            <Intro>
-              {state.stadium && <Stadium>{state.stadium}</Stadium>}
-              <h1>{state.game.title}</h1>
-              <h2>
-                {state.homeTeam} vs {state.opponent}
-              </h2>
-              <hr />
-              <p>Have your phone ready.</p>
-              <p>You can join as soon as the countdown starts.</p>
-            </Intro>
-          </ScreenFrame>
-        );
-      }
+    case "lobby":
+      // Fans can join from the moment the game is published. The ring counts down to a set
+      // start; a game started by hand has none until the manager presses start.
       return (
         <ScreenFrame meta={`${state.players} playing`}>
           <Lobby>
             <LobbyInfo>
-              <Headline>{state.game.title}</Headline>
+              <div>
+                <Headline>{state.game.title}</Headline>
+                <h2>
+                  {state.homeTeam} vs {state.opponent}
+                </h2>
+              </div>
               {state.nextBoundaryAt !== null && (
-                <StartsIn>
-                  <p>Starts in</p>
+                <Countdown>
                   <GameTimer
                     key={`lobby:${state.nextBoundaryAt}`}
                     targetAt={state.nextBoundaryAt}
                     serverNow={state.serverNow}
-                    totalSeconds={COUNTDOWN_MS / 1000}
-                    size={190}
-                    strokeWidth={6}
+                    totalSeconds={START_DELAY_MS / 1000}
+                    size={220}
+                    strokeWidth={5}
                     color={LIME}
                     clock
                   />
-                </StartsIn>
+                </Countdown>
               )}
-              <hr />
               <div>
                 <Label>Game PIN</Label>
                 <Pin>
@@ -122,7 +107,6 @@ export default function Screen() {
           </Lobby>
         </ScreenFrame>
       );
-    }
     case "question":
       return (
         <ScreenFrame>

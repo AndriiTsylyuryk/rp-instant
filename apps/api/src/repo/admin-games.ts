@@ -17,7 +17,6 @@ type AdminGameRow = {
   status: GameStatus;
   starts_at: string;
   manual_start: boolean;
-  lobby_minutes: number | null;
   screen_token: string | null;
   schedule: Schedule | null;
   final_top: LeaderboardRow[] | null;
@@ -37,7 +36,6 @@ export type AdminGame = {
   startsAt: number | null;
   /** The day the game is planned for (noon, for a manual game). For display and order only. */
   date: number;
-  lobbyMinutes: number | null;
   screenToken: string;
   finalTop: LeaderboardRow[] | null;
   endedAt: number | null;
@@ -59,7 +57,7 @@ export type AdminGameSummary = Pick<
 > & {
   /** From the schedule saved at publish, so null for a draft. */
   questionCount: number | null;
-  /** How long the quiz itself runs (the countdown before it is not counted); null for a draft. */
+  /** How long the quiz itself runs, from its first question; null for a draft. */
   durationMs: number | null;
   /** Players of an ended game; null for the rest, and for games that ended before `game_stats`. */
   played: number | null;
@@ -106,7 +104,6 @@ function toAdminGame(row: AdminGameRow): AdminGame {
     // A manual game's starts_at is only its planned day, never a start time (see repo/games.ts).
     startsAt: row.manual_start || !date ? null : date,
     date,
-    lobbyMinutes: row.lobby_minutes || null,
     screenToken: row.screen_token ?? "",
     finalTop: row.status === "ended" ? (row.final_top ?? []) : null,
     endedAt: row.ended_at ? new Date(row.ended_at).getTime() : null,
@@ -248,8 +245,6 @@ export async function createDraftGame(input: {
       starts_at: new Date(input.startsAt).toISOString(),
       manual_start: input.manual,
       status: "draft",
-      // required in PB (1..30); the real value is set on publish
-      lobby_minutes: 1,
     }),
   );
   return toAdminGame(row);
@@ -302,14 +297,13 @@ export async function updateGameSchedule(
 
 export async function tryPublishGame(
   id: string,
-  input: { code: string; schedule: Schedule; lobbyMinutes: number },
+  input: { code: string; schedule: Schedule },
 ): Promise<"ok" | "code_taken"> {
   try {
     await withPb(() =>
       pb.collection("games").update(id, {
         join_code: input.code,
         schedule: input.schedule,
-        lobby_minutes: input.lobbyMinutes,
         status: "lobby",
       }),
     );

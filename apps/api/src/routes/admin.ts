@@ -1,4 +1,4 @@
-import { buildSchedule, COUNTDOWN_MS, hasCountdownStarted } from "@rp/shared";
+import { buildSchedule, isStarting, START_DELAY_MS } from "@rp/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { } from "@fastify/cookie";
 import { generateQuestions } from "../admin/gemini.js";
@@ -54,8 +54,6 @@ import {
 
 const MIN_LEAD_MS = 5_000;
 const MAX_PIN_ATTEMPTS = 8;
-/** "Start now" during the countdown: a few seconds' "get ready" on every phone, which learns of it at once. */
-const START_NOW_DELAY_MS = 3_000;
 
 const byUser = (req: { auth: { userId: string } | null }) =>
   req.auth?.userId ?? "";
@@ -82,11 +80,11 @@ const resetLinkLimit = rateLimit({
 });
 
 
-/** A game can be edited or deleted until its countdown begins. */
+/** A game can be edited or deleted until it starts (from START_DELAY_MS before its start). */
 function assertEditable(game: AdminGame): void {
   const open =
     game.status === "draft" ||
-    (game.status === "lobby" && !hasCountdownStarted(game.startsAt, Date.now()));
+    (game.status === "lobby" && !isStarting(game.startsAt, Date.now()));
   if (!open) {
     throw new AppError(409, "game_locked");
   }
@@ -206,7 +204,7 @@ export async function adminRoutes(app: FastifyInstance) {
   });
 
   // Edit, delete and start-now share one per-game lock and re-read the game inside it,
-  // so an edit cannot slip in after the countdown was started (one API process, see DEPLOY.md).
+  // so an edit cannot slip in after start-now (one API process, see DEPLOY.md).
   app.patch("/admin/games/:id", write, async (req) => {
     const { id } = IdParam.parse(req.params);
     const patch = GameFieldsPatch.parse(req.body);
@@ -300,16 +298,11 @@ export async function adminRoutes(app: FastifyInstance) {
     }
 
     const schedule = questionsToSchedule(questions.length);
-    const lobbyMinutes = COUNTDOWN_MS / 60_000;
 
     let code = "";
     for (let attempt = 0; attempt < MAX_PIN_ATTEMPTS && !code; attempt += 1) {
       const candidate = generateJoinCode();
-      const result = await tryPublishGame(game.id, {
-        code: candidate,
-        schedule,
-        lobbyMinutes,
-      });
+      const result = await tryPublishGame(game.id, { code: candidate, schedule });
       if (result === "ok") {
         code = candidate;
       }
@@ -340,12 +333,8 @@ export async function adminRoutes(app: FastifyInstance) {
       if (game.startsAt !== null && game.startsAt <= now) {
         throw new AppError(409, "already_started");
       }
-      // Before the countdown (or with no start time) this starts the countdown now;
-      // during it, this skips the rest and never pushes an earlier start later.
-      const startsAt =
-        game.startsAt !== null && hasCountdownStarted(game.startsAt, now)
-          ? Math.min(game.startsAt, now + START_NOW_DELAY_MS)
-          : now + COUNTDOWN_MS;
+      // The quiz starts START_DELAY_MS from now; a start that is already sooner stays.
+      const startsAt = Math.min(game.startsAt ?? Infinity, now + START_DELAY_MS);
       await moveStartsAt(game.id, new Date(startsAt).toISOString());
       invalidateGameById(game.id, game.code);
       // Every phone and the big screen get the new start right away.

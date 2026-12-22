@@ -71,13 +71,12 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     endedAt: null,
     schedule: null,
     joiningLocked: false,
-    lobbyMinutes: 5,
     sponsor: null,
     ...overrides,
   };
 }
 
-/** A lobby game whose countdown has begun, so players can join. */
+/** A lobby game with a set start. */
 function openGame(overrides: Partial<Game> = {}): Game {
   return makeGame({ startsAt: BASE + 60_000, ...overrides });
 }
@@ -164,21 +163,12 @@ describe("GET /api/game/lookup", () => {
     }
   });
 
-  it("is not open before the countdown starts", async () => {
+  it("is open from publish: hours before its start, and while it waits for a manual start", async () => {
     useTime(BASE);
-    for (const startsAt of [null, BASE + 3 * 60_000 + 1]) {
+    for (const startsAt of [BASE + 2 * 60 * 60_000, null]) {
       mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ startsAt }));
-      const res = await lookup("123456");
-      expect(res.statusCode).toBe(403);
-      expect(res.json()).toEqual({ error: "not_open_yet" });
+      expect((await lookup("123456")).statusCode).toBe(200);
     }
-  });
-
-  it("opens exactly when the countdown starts", async () => {
-    useTime(BASE);
-    mocks.getCachedGameByCode.mockResolvedValueOnce(makeGame({ startsAt: BASE + 3 * 60_000 }));
-
-    expect((await lookup("123456")).statusCode).toBe(200);
   });
 
   it("returns joining_locked when joining is closed", async () => {
@@ -256,15 +246,19 @@ describe("POST /api/join", () => {
     }
   });
 
-  it("does not let anyone join before the countdown starts", async () => {
+  it("lets fans join a game that waits for a manual start", async () => {
     useTime(BASE);
     mocks.getCachedGameByCode.mockResolvedValue(makeGame({ startsAt: null }));
+    mocks.createParticipant.mockResolvedValue({
+      ok: true,
+      participant: makeParticipant(),
+      sessionToken: "new_token",
+    });
 
     const res = await join({ code: "123456", nickname: "player" });
 
-    expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({ error: "not_open_yet" });
-    expect(mocks.createParticipant).not.toHaveBeenCalled();
+    expect(res.statusCode).toBe(200);
+    expect(mocks.createParticipant).toHaveBeenCalledWith("game_1", "player");
   });
 
   it("returns joining_locked when joining is locked", async () => {

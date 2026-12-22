@@ -1,5 +1,9 @@
-/** The visible countdown before the first question; it ends at `startsAt`. */
-export const COUNTDOWN_MS = 3 * 60_000;
+/**
+ * "Start now" opens the first question this long after the press, while the phones and the big
+ * screen count the last seconds down. From this long before its start a game is starting: it is no
+ * longer edited, deleted or started by hand (`isStarting`).
+ */
+export const START_DELAY_MS = 10_000;
 export const ANSWER_GRACE_MS = 250;
 export const BASE_POINTS = 1000;
 export const PROMO_POINTS = 0;

@@ -85,6 +85,7 @@ export const Lobby = styled(Body)({
   gap: 56,
 });
 
+/** The game and its teams on top, the ring in the middle (with a start time), the PIN at the bottom. */
 export const LobbyInfo = styled("div")({
   flex: 1,
   height: "100%",
@@ -92,26 +93,29 @@ export const LobbyInfo = styled("div")({
   flexDirection: "column",
   justifyContent: "space-between",
   padding: "4px 0 10px",
-  "& h1": { fontSize: 64, lineHeight: "61px" },
-  "& hr": { width: "100%", height: 1, border: 0, backgroundColor: PANEL_BORDER },
-});
-
-export const StartsIn = styled("div")({
-  display: "flex",
-  alignItems: "center",
-  gap: 28,
-  "& > p": {
+  "& h1": { fontSize: 52, lineHeight: "49px" },
+  "& h2": {
+    marginTop: 18,
     fontFamily: fonts.heading,
     fontSize: 40,
     fontWeight: 700,
+    lineHeight: "40px",
   },
+});
+
+/** The ring counting down to the start, at the left of the column. */
+export const Countdown = styled("div")({
+  display: "flex",
   "& .game-timer": { margin: 0 },
   "& .game-timer path:first-of-type": { stroke: "rgba(255,255,255,0.12)" },
   "& .game-timer-text": {
     color: colors.lime,
     fontFamily: fonts.heading,
-    fontSize: 64,
+    fontSize: 52,
     fontWeight: 700,
+    lineHeight: "52px",
+    // h:mm:ss in even-width digits: smaller, so it stays inside the ring.
+    "&[data-hours]": { fontSize: 42 },
   },
   "& .game-timer-colon": { margin: "0 0.05em" },
 });
@@ -119,9 +123,9 @@ export const StartsIn = styled("div")({
 export const Pin = styled("p")({
   marginTop: 14,
   fontFamily: fonts.heading,
-  fontSize: 104,
+  fontSize: 92,
   fontWeight: 700,
-  lineHeight: "94px",
+  lineHeight: "83px",
   letterSpacing: "0.02em",
 });
 
@@ -254,33 +258,6 @@ export const Rows = styled("ol")({
     fontWeight: 700,
     color: colors.white,
   },
-});
-
-// ───── basic game info, before the countdown ─────
-
-export const Stadium = styled("p")({
-  fontFamily: fonts.mono,
-  fontSize: 18,
-  fontWeight: 500,
-  lineHeight: 1,
-  letterSpacing: "0.22em",
-  textTransform: "uppercase",
-  color: colors.lime,
-});
-
-export const Intro = styled(Body)({
-  top: 174,
-  gap: 20,
-  "& h1": { fontSize: 132, lineHeight: 0.92 },
-  "& h2": {
-    fontFamily: fonts.heading,
-    fontSize: 48,
-    fontWeight: 700,
-    lineHeight: 1.05,
-  },
-  "& hr": { width: "100%", height: 1, margin: "44px 0 20px", border: 0, backgroundColor: PANEL_BORDER },
-  "& p:not(:first-of-type)": { fontSize: 40, fontWeight: 500, lineHeight: 1.25, color: "#ccd9d9" },
-  "& p:last-of-type": { marginTop: -20 }, // the two lines read as one paragraph
 });
 
 // ───── right answer ─────

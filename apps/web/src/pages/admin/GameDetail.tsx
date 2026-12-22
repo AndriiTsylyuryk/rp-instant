@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { Alert, Button } from "@mui/material";
 import { Play } from "lucide-react";
-import { COUNTDOWN_MS, hasCountdownStarted } from "@rp/shared";
+import { isStarting, START_DELAY_MS } from "@rp/shared";
 import { endGame, getGame, setAttendance, startGameNow } from "../../api/admin";
 import type { AdminGame, AdminQuestion, GameStats } from "../../api/admin";
 import { describeAdminError } from "../../lib/adminErrors";
@@ -36,10 +36,8 @@ import {
 
 const POLL_MS = 5000;
 const TOP_SHOWN = 5;
-const START_CONFIRM =
-  "Start the 3-minute countdown now? Players and the big screen will see it.";
-const START_EARLY_CONFIRM =
-  "Start the quiz now? The first question comes in 3 seconds on every phone and the big screen.";
+const START_SECONDS = START_DELAY_MS / 1000;
+const START_CONFIRM = `Start the game now? The first question goes live in ${START_SECONDS} seconds on every phone and the big screen.`;
 
 /** The DB status switches lazily, so show what players actually see. */
 function effectiveStatus(game: AdminGame, now: number): AdminGame["status"] {
@@ -61,31 +59,30 @@ type StageContent = {
   start?: { label: string; confirm: string; main: boolean };
 };
 
-/** What the card says before the game, while the countdown runs, and while it is live. */
+/** What the card says before the game, in its last seconds, and while it is live. */
 function stageOf(game: AdminGame, live: boolean, now: number): StageContent {
   if (live) return { digits: "Live", caption: "the quiz is on" };
   if (game.startsAt === null) {
     return {
-      digits: `${COUNTDOWN_MS / 60_000}:00`,
-      caption: "countdown, once you press start",
-      hint: "The big screen shows the game info. Press start when the players leave the pitch and the 3-minute countdown with the QR code and PIN begins at once.",
-      start: { label: "Start the countdown", confirm: START_CONFIRM, main: true },
+      digits: `${game.code.slice(0, 3)} ${game.code.slice(3)}`,
+      caption: "game PIN, already on the big screen",
+      hint: `The big screen shows the game PIN and QR code, so fans can join now. Press start and the first question goes live ${START_SECONDS} seconds later.`,
+      start: { label: "Start the game", confirm: START_CONFIRM, main: true },
     };
   }
-  if (!hasCountdownStarted(game.startsAt, now)) {
-    const at = formatTime(game.startsAt - COUNTDOWN_MS);
+  if (!isStarting(game.startsAt, now)) {
+    const at = formatTime(game.startsAt);
     return {
       digits: at,
-      caption: "countdown starts automatically",
-      hint: `The big screen shows the game info until then. At ${at} the 3-minute countdown with the QR code and PIN starts on its own.`,
-      start: { label: "Start the countdown", confirm: START_CONFIRM, main: false },
+      caption: "game starts automatically",
+      hint: `The big screen shows the game PIN and QR code until then, so fans can join early. At ${at} the first question goes live on its own.`,
+      start: { label: "Start now", confirm: START_CONFIRM, main: false },
     };
   }
   return {
     digits: formatTime(game.startsAt),
     caption: "the quiz begins",
-    hint: "The 3-minute countdown with the QR code and PIN is on the big screen.",
-    start: { label: "Start now", confirm: START_EARLY_CONFIRM, main: false },
+    hint: "The big screen and the phones count the last seconds down.",
   };
 }
 
@@ -103,7 +100,7 @@ function ClockText({ text }: { text: string }) {
 }
 
 /**
- * Game page, opened from the Games screen: start the countdown (or start sooner), end the game,
+ * Game page, opened from the Games screen: start the game (or start a scheduled one sooner), end it,
  * open the big screen, and the top players of an ended game. Refreshes every 5 s while the
  * game is open or running.
  */

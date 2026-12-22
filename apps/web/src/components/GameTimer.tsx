@@ -10,7 +10,7 @@ type Props = {
   /** Full phase length in seconds (for the share of the ring). */
   totalSeconds: number;
   size?: number;
-  /** Digits as m:ss (lobby) instead of seconds (question). */
+  /** Digits as m:ss, or h:mm:ss from an hour (lobby), instead of seconds (question). */
   clock?: boolean;
   /** The color turns from green to red at the end (question). */
   urgency?: boolean;
@@ -24,12 +24,23 @@ type Hex = `#${string}`;
 const CALM: Hex = "#2e7d32";
 const URGENCY: [Hex, Hex, Hex] = ["#f9a825", "#c62828", "#c62828"];
 
-/** m:ss, with the colon in its own element so a page can space it. */
+/** m:ss or h:mm:ss, with each colon in its own element so a page can space it. */
 function Clock({ seconds }: { seconds: number }) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const colon = <span className="game-timer-colon">:</span>;
   return (
     <>
-      {Math.floor(seconds / 60)}
-      <span className="game-timer-colon">:</span>
+      {hours > 0 ? (
+        <>
+          {hours}
+          {colon}
+          {pad2(minutes)}
+        </>
+      ) : (
+        minutes
+      )}
+      {colon}
       {pad2(seconds % 60)}
     </>
   );
@@ -100,6 +111,7 @@ export function GameTimer({
           <span
             className="game-timer-text"
             data-long={(clock && remainingTime >= 600) || undefined}
+            data-hours={(clock && remainingTime >= 3600) || undefined}
           >
             {clock ? <Clock seconds={remainingTime} /> : remainingTime}
           </span>

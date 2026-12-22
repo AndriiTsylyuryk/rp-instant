@@ -1,11 +1,12 @@
 import { GlobalStyles, Typography } from "@mui/material";
-import type { Schedule } from "@rp/shared";
+import { START_DELAY_MS, type Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
 import { GameTimer } from "../components/GameTimer";
 import {
   Badge,
   Label,
   Note,
+  Ready,
   Root,
   Stats,
   Value,
@@ -17,7 +18,7 @@ type Props = {
   schedule: Schedule | null;
 };
 
-/** The wait between joining and the first question. */
+/** The wait between joining and the first question: a countdown to a set start, or "get ready". */
 export function Lobby({ state, schedule }: Props) {
   // Promo warm-ups are not counted: they give no points.
   const questions = schedule?.questions.filter((q) => q.kind === "quiz").length;
@@ -29,18 +30,24 @@ export function Lobby({ state, schedule }: Props) {
       <Badge aria-hidden>✓</Badge>
       <Typography variant="h1">You're in, {state.me.nickname}.</Typography>
 
-      {startsAt !== null && (
+      {startsAt !== null ? (
         <div>
           <Label>Quiz starts in</Label>
           <GameTimer
             key={`lobby:${startsAt}`}
             targetAt={startsAt}
             serverNow={state.serverNow}
-            totalSeconds={(state.game.lobbyMinutes ?? 0) * 60}
+            totalSeconds={START_DELAY_MS / 1000}
             size={260}
             clock
             strokeWidth={0}
           />
+        </div>
+      ) : (
+        // The club starts this game by hand: no time to count down to yet.
+        <div>
+          <Label>Quiz starts soon</Label>
+          <Ready>Get ready.</Ready>
         </div>
       )}
 

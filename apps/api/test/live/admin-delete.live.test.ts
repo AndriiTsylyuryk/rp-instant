@@ -134,24 +134,32 @@ describeLive("deleting and editing games over HTTP against a live PocketBase", (
     expect(await questionCount(id)).toBe(0);
   });
 
-  it("deletes a published game before its countdown and frees the PIN", async () => {
+  it("deletes a published game with the fans who joined it and frees the PIN", async () => {
     const { id, code } = await newGame(Date.now() + 120 * MIN);
-    // Before the countdown nobody can join; this also warms the game cache.
-    const early = await lookup(code);
-    expect(early.statusCode).toBe(403);
-    expect(early.json()).toEqual({ error: "not_open_yet" });
+    // Fans can join from publish, hours before the start; this also warms the game cache.
+    expect((await lookup(code)).statusCode).toBe(200);
+    const joined = await app.inject({
+      method: "POST",
+      url: "/api/join",
+      payload: { code, nickname: `Fan ${run}` },
+    });
+    expect(joined.statusCode).toBe(200);
 
     const res = await asManager("DELETE", `/admin/games/${id}`);
 
     expect(res.statusCode).toBe(200);
     expect(await exists(id)).toBe(false);
     expect(await questionCount(id)).toBe(0);
-    // The cached game is gone too: the PIN is unknown now, not "not open yet".
+    // Its fans go with it (participants.game cascades), and so does the cached game: the PIN is unknown now.
+    const fans = await client
+      .collection("participants")
+      .getFullList({ filter: client.filter("game = {:id}", { id }) });
+    expect(fans).toHaveLength(0);
     expect((await lookup(code)).statusCode).toBe(404);
   });
 
-  it("does not delete or edit a game once its countdown has begun", async () => {
-    const { id, code } = await newGame(Date.now() + 90_000); // inside the 3-minute countdown
+  it("does not delete or edit a game in its last 10 seconds", async () => {
+    const { id, code } = await newGame(Date.now() + 9_000);
 
     const open = await lookup(code);
     expect(open.statusCode).toBe(200);
@@ -177,7 +185,6 @@ describeLive("deleting and editing games over HTTP against a live PocketBase", (
         title: `Running ${status} ${run}`,
         join_code: `${status === "live" ? "LV" : "ED"}${run.toUpperCase()}`,
         status,
-        lobby_minutes: 3,
         starts_at: new Date(Date.now() - 5 * MIN).toISOString(),
         joining_locked: false,
       });
@@ -191,13 +198,15 @@ describeLive("deleting and editing games over HTTP against a live PocketBase", (
     }
   });
 
-  it("starting the countdown of a manual game locks it for deleting", async () => {
+  it("starting a manual game locks it for deleting; it begins 10 s after the press", async () => {
     const { id, code } = await newGame(null);
-    const early = await lookup(code);
-    expect(early.json()).toEqual({ error: "not_open_yet" });
+    expect((await lookup(code)).statusCode).toBe(200);
 
+    const before = Date.now();
     const started = await asManager("POST", `/admin/games/${id}/start-now`);
     expect(started.statusCode).toBe(200);
+    expect(started.json().startsAt).toBeGreaterThanOrEqual(before + 10_000);
+    expect(started.json().startsAt).toBeLessThanOrEqual(Date.now() + 10_000);
 
     const del = await asManager("DELETE", `/admin/games/${id}`);
     expect(del.statusCode).toBe(409);
@@ -247,7 +256,7 @@ describeLive("deleting and editing games over HTTP against a live PocketBase", (
     expect(await exists(foreign.id)).toBe(true);
   });
 
-  it("edits a published game before the countdown and rebuilds its schedule", async () => {
+  it("edits a published game before it starts and rebuilds its schedule", async () => {
     const { id } = await newGame(Date.now() + 120 * MIN);
 
     const put = await asManager("PUT", `/admin/games/${id}/questions`, {

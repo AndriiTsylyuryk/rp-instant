@@ -54,7 +54,6 @@ describeLive("getGameStats against a live PocketBase", () => {
       title: "Live stats test",
       join_code: `ST${run.toUpperCase()}`,
       status: "ended",
-      lobby_minutes: 5,
       starts_at: new Date().toISOString(),
       joining_locked: true,
     });

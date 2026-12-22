@@ -28,7 +28,6 @@ export type PublicState = {
     locale: "et" | "en";
     startsAt: number | null;
     joiningLocked: boolean;
-    lobbyMinutes: number | null;
     schedule: Schedule | null;
     sponsor: { name: string | null; logoUrl: string | null } | null;
   };

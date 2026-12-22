@@ -34,7 +34,6 @@ describeLive("analytics against a live PocketBase", () => {
       opponent: `Opponent ${n}`,
       join_code: `AN${n}${run.toUpperCase()}`,
       status: "ended",
-      lobby_minutes: 5,
       starts_at: new Date(now - daysAgo * DAY).toISOString(),
       ended_at: new Date(now - daysAgo * DAY + 3600_000).toISOString(),
       joining_locked: true,
