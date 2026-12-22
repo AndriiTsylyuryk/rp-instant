@@ -29,7 +29,6 @@ describeLive("a game whose time is over, with nobody watching, against a live Po
         title: "Live unwatched test",
         join_code: `UNW${run.toUpperCase()}`,
         status: "live",
-        lobby_minutes: 3,
         starts_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
         schedule: buildSchedule([{ kind: "quiz" }]),
         joining_locked: true,
@@ -78,7 +77,6 @@ describeLive("a round's answers and the final scores, written in batches to a li
         title: "Live batch test",
         join_code: `BAT${run.toUpperCase()}`,
         status: "live",
-        lobby_minutes: 3,
         starts_at: new Date().toISOString(),
         joining_locked: false,
       })

@@ -449,7 +449,6 @@ function stateOf(live: LiveGame, now: number) {
       locale: game.locale,
       startsAt: game.startsAt,
       joiningLocked: game.joiningLocked,
-      lobbyMinutes: game.lobbyMinutes,
       schedule: game.schedule,
       sponsor: game.sponsor,
     },

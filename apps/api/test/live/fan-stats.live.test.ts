@@ -40,7 +40,6 @@ describeLive("fan stats against a live PocketBase", () => {
       opponent: `Opponent ${n}`,
       join_code: `FS${n}${run.toUpperCase()}`,
       status: "ended",
-      lobby_minutes: 5,
       starts_at: new Date(now - endedDaysAgo * DAY - 3600_000).toISOString(),
       ended_at: endedAt,
       joining_locked: true,

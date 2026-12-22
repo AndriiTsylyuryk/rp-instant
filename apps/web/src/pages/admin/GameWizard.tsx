@@ -4,13 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Alert, Button, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { Pencil } from "lucide-react";
-import {
-  buildSchedule,
-  COUNTDOWN_MS,
-  GameDetails,
-  hasCountdownStarted,
-  QUESTION_TIME_S,
-} from "@rp/shared";
+import { buildSchedule, GameDetails, isStarting, QUESTION_TIME_S } from "@rp/shared";
 import { z } from "zod";
 import {
   Link,
@@ -174,12 +168,12 @@ export default function GameWizard() {
   if (loading) return <p>Loading…</p>;
   if (loadError || !club) return <p role="alert">{loadError}</p>;
 
-  // Drafts, and published games whose countdown has not begun, can be edited (same rule
-  // as the server); anything else opens as the game page.
+  // Drafts, and published games that are not starting yet, can be edited (same rule as the
+  // server); anything else opens as the game page.
   if (
     game &&
     game.status !== "draft" &&
-    (game.status !== "lobby" || hasCountdownStarted(game.startsAt, now))
+    (game.status !== "lobby" || isStarting(game.startsAt, now))
   ) {
     return <Navigate to={`/admin/games/${game.id}`} replace />;
   }
@@ -252,15 +246,8 @@ function DetailsStep({
   onSaved: (game: AdminGame) => void;
   onDeleted: () => void;
 }) {
-  // The form holds when the countdown starts; the game itself starts COUNTDOWN_MS later.
-  // A game started by hand has only its planned day.
-  const initial = toLocalInput(
-    !game
-      ? defaultStart()
-      : game.startsAt !== null
-        ? game.startsAt - COUNTDOWN_MS
-        : game.date,
-  );
+  // The form holds when the game starts; a game started by hand has only its planned day.
+  const initial = toLocalInput(!game ? defaultStart() : (game.startsAt ?? game.date));
   const {
     register,
     handleSubmit,
@@ -285,7 +272,7 @@ function DetailsStep({
     if (
       !game ||
       !window.confirm(
-        "Delete this game? It is removed with its questions and the PIN stops working. This cannot be undone.",
+        "Delete this game? It is removed with its questions and the fans who joined it, and the PIN stops working. This cannot be undone.",
       )
     ) {
       return;
@@ -313,7 +300,7 @@ function DetailsStep({
         manual,
         startsAt: manual
           ? fromLocalInput(`${date}T${MANUAL_TIME}`)
-          : fromLocalInput(`${date}T${time}`) + COUNTDOWN_MS,
+          : fromLocalInput(`${date}T${time}`),
       };
       onSaved(
         game ? await updateGame(game.id, fields) : await createGame(fields),
@@ -377,14 +364,14 @@ function DetailsStep({
         </Segments>
         {!manual && (
           <Caption data-half>
-            Countdown starts at
+            Game starts at
             <TextField type="time" {...field("time")} />
           </Caption>
         )}
         <Hint>
           {manual
-            ? "You press start on game night. The 3-minute countdown begins at once."
-            : `The 3-minute countdown starts on the big screen at ${time || "the time you pick"}.`}
+            ? "You press start on game night. The big screen shows the game PIN and QR code as soon as you open it."
+            : `The game starts on the big screen at ${time || "the time you pick"}. Fans can join with the PIN or QR code before that.`}
         </Hint>
 
         {(fieldError ?? serverError) && (
@@ -470,7 +457,7 @@ function QuestionsStep({
   }, [questions, game.id, isDraft]);
 
   const emptySlots = Math.max(0, DEFAULT_QUESTIONS - questions.length);
-  // How long the quiz itself runs (the countdown before it is not counted).
+  // How long the quiz itself runs, from its first question.
   const quizMs = buildSchedule(questions.map(() => ({ kind: "quiz" as const }))).endsAt;
   const full = questions.length >= MAX_QUESTIONS;
 

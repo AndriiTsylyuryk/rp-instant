@@ -125,7 +125,6 @@ function makeGame(overrides: Record<string, unknown> = {}) {
     code: "",
     startsAt: NOW + 3_600_000,
     date: NOW + 3_600_000,
-    lobbyMinutes: null,
     screenToken: "S".repeat(24),
     finalTop: null,
     endedAt: null,
@@ -357,8 +356,10 @@ describe("games", () => {
     expect(res.json()).toEqual({ error: "game_locked" });
   });
 
-  it("edits a published game until its countdown begins", async () => {
-    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+  it("edits a published game until its last 10 seconds", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 10_001 }),
+    );
     mocks.updateGameFields.mockResolvedValue(makeGame({ status: "lobby", title: "New title" }));
 
     const res = await app.inject({
@@ -385,9 +386,9 @@ describe("games", () => {
     expect(mocks.updateGameFields).not.toHaveBeenCalled();
   });
 
-  it("locks editing once the countdown has begun", async () => {
+  it("locks editing from 10 seconds before the start", async () => {
     mocks.getClubGame.mockResolvedValue(
-      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 10_000 }),
     );
 
     const res = await app.inject({
@@ -472,7 +473,7 @@ describe("delete", () => {
     expect(mocks.dropLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
 
-  it("deletes a published game before its countdown and frees its caches", async () => {
+  it("deletes a published game before its last 10 seconds and frees its caches", async () => {
     mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
 
     const res = await del();
@@ -482,9 +483,9 @@ describe("delete", () => {
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
   });
 
-  it("does not delete a game whose countdown has begun, is live or ended", async () => {
+  it("does not delete a game that is starting, live or ended", async () => {
     for (const game of [
-      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 10_000 }),
       makeGame({ status: "lobby", code: "ABC234", startsAt: NOW - 1000 }),
       makeGame({ status: "live", code: "ABC234" }),
       makeGame({ status: "ended", code: "ABC234" }),
@@ -523,9 +524,9 @@ describe("questions", () => {
     expect(mocks.replaceGameQuestions).toHaveBeenCalledWith(GAME_ID, expect.any(Array));
   });
 
-  it("locks questions once the countdown has begun", async () => {
+  it("locks questions from 10 seconds before the start", async () => {
     mocks.getClubGame.mockResolvedValue(
-      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 10_000 }),
     );
 
     const res = await put({ questions: [body(0)] });
@@ -535,7 +536,7 @@ describe("questions", () => {
     expect(mocks.replaceGameQuestions).not.toHaveBeenCalled();
   });
 
-  it("saves a published game's questions before the countdown and rebuilds its schedule", async () => {
+  it("saves a published game's questions before it starts and rebuilds its schedule", async () => {
     mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
 
     const res = await put({ questions: [body(0), body(1)] });
@@ -598,14 +599,10 @@ describe("publish", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ code: expect.stringMatching(/^[A-Z0-9]{6}$/), screenToken: "S".repeat(24) });
-    expect(mocks.tryPublishGame).toHaveBeenCalledWith(
-      GAME_ID,
-      expect.objectContaining({
-        code: res.json().code,
-        lobbyMinutes: 3, // the countdown is always 3 minutes
-        schedule: expect.objectContaining({ questionCount: 3 }),
-      }),
-    );
+    expect(mocks.tryPublishGame).toHaveBeenCalledWith(GAME_ID, {
+      code: res.json().code,
+      schedule: expect.objectContaining({ questionCount: 3 }),
+    });
     expect(mocks.markBankUsed).toHaveBeenCalledWith([BANK_ID, BANK_ID]);
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, res.json().code);
   });
@@ -616,10 +613,10 @@ describe("publish", () => {
     const res = await publish();
 
     expect(res.statusCode).toBe(200);
-    expect(mocks.tryPublishGame).toHaveBeenCalledWith(
-      GAME_ID,
-      expect.objectContaining({ lobbyMinutes: 3 }),
-    );
+    expect(mocks.tryPublishGame).toHaveBeenCalledWith(GAME_ID, {
+      code: res.json().code,
+      schedule: expect.objectContaining({ questionCount: 2 }),
+    });
     // Its clock runs in the engine from now on, watched or not.
     expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
@@ -677,41 +674,31 @@ describe("start and end", () => {
   const post = (action: string) =>
     app.inject({ method: "POST", url: `/api/admin/games/${GAME_ID}/${action}`, headers: WRITE });
 
-  it("skips the running countdown: the quiz starts in 3 s, pushed to every socket at once", async () => {
-    mocks.getClubGame.mockResolvedValue(
-      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 2 * 60_000 }),
-    );
-
-    const res = await post("start-now");
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ startsAt: NOW + 3_000 });
-    expect(mocks.moveStartsAt).toHaveBeenCalledWith(
-      GAME_ID,
-      new Date(NOW + 3_000).toISOString(),
-    );
-    expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
-    expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
-  });
-
-  it("starts the 3-minute countdown for a game with no start time", async () => {
+  it("starts a game waiting for a manual start in 10 s, pushed to every socket at once", async () => {
     mocks.getClubGame.mockResolvedValue(
       makeGame({ status: "lobby", code: "ABC234", startsAt: null }),
     );
 
     const res = await post("start-now");
 
-    expect(res.json()).toEqual({ startsAt: NOW + 180_000 });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ startsAt: NOW + 10_000 });
+    expect(mocks.moveStartsAt).toHaveBeenCalledWith(
+      GAME_ID,
+      new Date(NOW + 10_000).toISOString(),
+    );
+    expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, "ABC234");
+    expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
   });
 
-  it("starts the countdown now when the set time is still far away", async () => {
+  it("starts a scheduled game in 10 s when its set time is still far away", async () => {
     mocks.getClubGame.mockResolvedValue(
       makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 3_600_000 }),
     );
 
     const res = await post("start-now");
 
-    expect(res.json()).toEqual({ startsAt: NOW + 180_000 });
+    expect(res.json()).toEqual({ startsAt: NOW + 10_000 });
   });
 
   it("does not push back a start that is already sooner", async () => {

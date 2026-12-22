@@ -28,8 +28,9 @@ export const Root = styled("div")({
     fontWeight: 700,
     whiteSpace: "nowrap",
     color: colors.lime,
-    // 10 minutes and more is one digit wider: shrink so it fits a narrow phone.
+    // 10 minutes and more is one digit wider, an hour and more three: shrink so it fits a narrow phone.
     "&[data-long]": { fontSize: "min(6rem, 17vw)" },
+    "&[data-hours]": { fontSize: "min(6rem, 13vw)" },
   },
   "& .game-timer-colon": { margin: "0 0.1em" },
 });
@@ -54,6 +55,19 @@ export const Label = styled("p")({
   letterSpacing: "0.18em",
   textTransform: "uppercase",
   color: colors.mutedOnDark,
+});
+
+/** In place of the timer while the club has not started the quiz. */
+export const Ready = styled("p")({
+  paddingTop: 12,
+  fontFamily: fonts.heading,
+  // 56px as drawn, smaller on a phone narrower than the design's 390px.
+  fontSize: "min(3.5rem, 14vw)",
+  fontWeight: 700,
+  lineHeight: "64px",
+  letterSpacing: 5,
+  whiteSpace: "nowrap",
+  color: colors.lime,
 });
 
 export const Stats = styled("div")({

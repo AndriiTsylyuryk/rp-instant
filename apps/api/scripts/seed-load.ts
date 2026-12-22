@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSchedule, COUNTDOWN_MS } from "@rp/shared";
+import { buildSchedule } from "@rp/shared";
 import { generateJoinCode } from "../src/admin/join-code.js";
 import { ClientResponseError } from "pocketbase";
 import { pb, PB_URL, withPb } from "../src/repo/pb.js";
@@ -31,12 +31,6 @@ async function main() {
     throw new Error("LOAD_CODE must be 6 digits");
   }
 
-  if (leadSeconds * 1000 > COUNTDOWN_MS) {
-    console.warn(
-      `Warning: players cannot join until the last ${COUNTDOWN_MS / 1000}s before the start; ` +
-        `with LOAD_LEAD_SECONDS=${leadSeconds} early joins get 403 not_open_yet.`,
-    );
-  }
   const startsAt = Date.now() + leadSeconds * 1000;
   const schedule = buildSchedule(
     Array.from({ length: questionCount }, () => ({ kind: "quiz" as const })),
@@ -47,7 +41,6 @@ async function main() {
       title: `Load test ${code}`,
       join_code: code,
       status: "lobby",
-      lobby_minutes: Math.min(30, Math.max(1, Math.ceil(leadSeconds / 60))),
       starts_at: new Date(startsAt).toISOString(),
       schedule,
       joining_locked: false,

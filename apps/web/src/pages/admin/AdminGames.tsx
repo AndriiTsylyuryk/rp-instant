@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button } from "@mui/material";
 import { Play } from "lucide-react";
-import { COUNTDOWN_MS, hasCountdownStarted } from "@rp/shared";
+import { isStarting, START_DELAY_MS } from "@rp/shared";
 import { listGames, startGameNow } from "../../api/admin";
 import type { AdminGameSummary, GamesOverview } from "../../api/admin";
 import chevronDown from "../../assets/icons/chevron-down.svg";
@@ -62,8 +62,8 @@ const STEPS = [
     text: "Copy the big screen link and open it in the browser that feeds the stadium screen. No big screen? Share the game PIN so fans can join.",
   },
   {
-    title: "Start the countdown",
-    text: "Press “Start the countdown” to open the game with a 3-minute countdown. Scheduled games start on their own.",
+    title: "Start the game",
+    text: "Press “Start” to begin the game. Scheduled games start on their own.",
   },
 ];
 
@@ -135,9 +135,8 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
   const { weekday, day, month } = dayParts(game.date);
   const startsAt = game.startsAt;
   const draft = game.status === "draft";
-  // The countdown has begun or the quiz is on: the game is no longer edited or started from here.
-  const running =
-    !draft && (game.status === "live" || hasCountdownStarted(startsAt, now));
+  // The game is starting or on: it is no longer edited or started from here.
+  const running = !draft && (game.status === "live" || isStarting(startsAt, now));
   const live =
     running && (game.status === "live" || (startsAt !== null && startsAt <= now));
   const variant = next ? "contained" : "outlined";
@@ -150,7 +149,7 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
   if (running) {
     mode = live
       ? { icon: playCircle, title: "Live now" }
-      : { icon: clock, title: "Countdown running" };
+      : { icon: clock, title: "Starting" };
   } else if (startsAt === null) {
     mode = { icon: playCircle, title: "Manual start", note: "You press start when ready" };
   } else {
@@ -196,16 +195,16 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
             variant={variant}
             disabled={busy}
             onClick={() => onStart(game)}
-            aria-label={`Start the countdown for ${name}`}
+            aria-label={`Start ${name}`}
           >
             <Play size={15} fill="currentColor" strokeWidth={0} />
-            Start the countdown
+            Start
           </ActionButton>
         ) : (
           <Scheduled>
             <Pill>
               <img src={clockSmall} alt="" width={15} height={15} />
-              Starts automatically at {formatTime(startsAt - COUNTDOWN_MS)}
+              Starts automatically at {formatTime(startsAt)}
             </Pill>
             <TextButton
               type="button"
@@ -321,7 +320,7 @@ export default function AdminGames() {
   async function start(game: AdminGameSummary) {
     if (
       !window.confirm(
-        "Start the 3-minute countdown now? Players and the big screen will see it.",
+        `Start the game now? The first question goes live in ${START_DELAY_MS / 1000} seconds on every phone and the big screen.`,
       )
     ) {
       return;

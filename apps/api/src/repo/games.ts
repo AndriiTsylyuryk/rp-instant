@@ -18,7 +18,6 @@ type GameRow = {
   ended_at: string | null;
   schedule: Schedule | null;
   joining_locked: boolean;
-  lobby_minutes: number | null;
   sponsor_name: string | null;
   sponsor_logo: string | null;
 };
@@ -38,7 +37,6 @@ export type Game = {
   endedAt: number | null;
   schedule: Schedule | null;
   joiningLocked: boolean;
-  lobbyMinutes: number | null;
   sponsor: {
     name: string | null;
     logoUrl: string | null;
@@ -65,7 +63,6 @@ function toGame(row: GameRow): Game {
     endedAt: row.ended_at ? new Date(row.ended_at).getTime() : null,
     schedule: row.schedule,
     joiningLocked: row.joining_locked,
-    lobbyMinutes: row.lobby_minutes || null,
     sponsor:
       row.sponsor_name || row.sponsor_logo
         ? {

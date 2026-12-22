@@ -1,6 +1,5 @@
 import type { FastifyInstance } from "fastify";
 import type {} from "@fastify/cookie";
-import { hasCountdownStarted } from "@rp/shared";
 import {
   createParticipant,
   getParticipantByToken,
@@ -64,9 +63,6 @@ export async function playRoutes(app: FastifyInstance) {
     if (game.joiningLocked) {
       return reply.code(403).send({ error: "joining_locked" });
     }
-    if (game.status === "lobby" && !hasCountdownStarted(game.startsAt, Date.now())) {
-      return reply.code(403).send({ error: "not_open_yet" });
-    }
 
     return { title: game.title, sponsor: game.sponsor };
   });
@@ -97,9 +93,6 @@ export async function playRoutes(app: FastifyInstance) {
     }
     if (game.joiningLocked) {
       return reply.code(403).send({ error: "joining_locked" });
-    }
-    if (game.status === "lobby" && !hasCountdownStarted(game.startsAt, Date.now())) {
-      return reply.code(403).send({ error: "not_open_yet" });
     }
 
     const authToken = req.cookies[AUTH_COOKIE];

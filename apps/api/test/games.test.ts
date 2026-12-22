@@ -40,7 +40,6 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     ended_at: "",
     schedule: null,
     joining_locked: false,
-    lobby_minutes: 5,
     sponsor_name: null,
     sponsor_logo: null,
     ...overrides,
@@ -85,7 +84,6 @@ describe("getGameByCode", () => {
       endedAt: null,
       schedule: null,
       joiningLocked: false,
-      lobbyMinutes: 5,
       sponsor: null,
     });
   });

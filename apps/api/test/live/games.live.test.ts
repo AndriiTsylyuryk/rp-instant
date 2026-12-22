@@ -22,7 +22,6 @@ describeLive("getGameByCode against a live PocketBase", () => {
       title: "Live field names test",
       join_code: joinCode,
       status: "lobby",
-      lobby_minutes: 5,
       starts_at: startsAt,
       joining_locked: false,
     });
@@ -72,7 +71,6 @@ describeLive("the venue of a game is its club's, against a live PocketBase", () 
       title: "Live venue test",
       join_code: code,
       status: "lobby",
-      lobby_minutes: 5,
       starts_at: "2026-03-04T05:06:07.000Z",
       joining_locked: false,
     });

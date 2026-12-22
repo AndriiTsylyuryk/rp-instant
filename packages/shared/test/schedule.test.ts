@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  COUNTDOWN_MS,
   PAUSE_MS,
   QUESTION_TIME_S,
   REVEAL_MS,
+  START_DELAY_MS,
   TOP_MS,
 } from "../src/constants.js";
-import { buildSchedule, getPhaseAt, hasCountdownStarted } from "../src/schedule.js";
+import { buildSchedule, getPhaseAt, isStarting } from "../src/schedule.js";
 
 const QUESTION_MS = QUESTION_TIME_S * 1000;
 
@@ -187,16 +187,17 @@ describe("getPhaseAt", () => {
   });
 });
 
-describe("hasCountdownStarted", () => {
+describe("isStarting", () => {
   const startsAt = 1_000_000;
 
-  it("is false for a game without a start time", () => {
-    expect(hasCountdownStarted(null, startsAt)).toBe(false);
+  it("is false for a game waiting for a manual start", () => {
+    expect(isStarting(null, startsAt)).toBe(false);
   });
 
-  it("starts exactly COUNTDOWN_MS before the game", () => {
-    expect(hasCountdownStarted(startsAt, startsAt - COUNTDOWN_MS - 1)).toBe(false);
-    expect(hasCountdownStarted(startsAt, startsAt - COUNTDOWN_MS)).toBe(true);
-    expect(hasCountdownStarted(startsAt, startsAt + 1)).toBe(true);
+  it("begins exactly START_DELAY_MS before the start and stays on after it", () => {
+    expect(START_DELAY_MS).toBe(10_000);
+    expect(isStarting(startsAt, startsAt - START_DELAY_MS - 1)).toBe(false);
+    expect(isStarting(startsAt, startsAt - START_DELAY_MS)).toBe(true);
+    expect(isStarting(startsAt, startsAt + 1)).toBe(true);
   });
 });

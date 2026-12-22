@@ -1,8 +1,8 @@
 import {
-  COUNTDOWN_MS,
   PAUSE_MS,
   QUESTION_TIME_S,
   REVEAL_MS,
+  START_DELAY_MS,
 } from "./constants.js";
 import { Phase, Schedule } from "./types.js";
 
@@ -37,11 +37,9 @@ export function buildSchedule(
   };
 }
 
-export function hasCountdownStarted(
-  startsAt: number | null,
-  now: number,
-): boolean {
-  return startsAt !== null && now >= startsAt - COUNTDOWN_MS;
+/** The game starts within START_DELAY_MS, or has started; false while it waits for a manual start. */
+export function isStarting(startsAt: number | null, now: number): boolean {
+  return startsAt !== null && now >= startsAt - START_DELAY_MS;
 }
 
 export function getPhaseAt(

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
-import { COUNTDOWN_MS, ServerClock, type Schedule } from "@rp/shared";
+import { ServerClock, type Schedule } from "@rp/shared";
 import type { PublicState } from "../api/game";
 import { ApiError } from "../api/http";
 
@@ -128,22 +128,6 @@ export function useGameSocket<S extends PublicState>(
     );
     return () => clearTimeout(timer);
   }, [wake, now, estimate]);
-
-  // ...and when the countdown begins: the big screen swaps the game info for the PIN and QR.
-  const countdownAt =
-    state &&
-    typeof state.phase !== "string" &&
-    state.phase.type === "lobby" &&
-    state.game.startsAt !== null
-      ? state.game.startsAt - COUNTDOWN_MS
-      : null;
-  useEffect(() => {
-    if (countdownAt === null) return;
-    const left = countdownAt - estimate();
-    if (left < 0) return;
-    const timer = setTimeout(() => setNow(estimate()), left + 1);
-    return () => clearTimeout(timer);
-  }, [countdownAt, estimate]);
 
   return { state, error, answer };
 }
