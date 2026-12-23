@@ -34,7 +34,6 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     title: "Derby",
     join_code: "AB12",
     status: "lobby",
-    locale: "et",
     starts_at: "2026-01-01T12:00:00.000Z",
     manual_start: false,
     ended_at: "",
@@ -179,6 +178,11 @@ describe("toGame mapping (via getGameByCode)", () => {
 
     const without = await mapRow({ expand: { club: { stadium: null } } });
     expect(without?.stadium).toBe("");
+  });
+
+  it("takes the language from the club's Settings, Estonian unless it is English", async () => {
+    expect((await mapRow({ expand: { club: { stadium: null, locale: "en" } } }))?.locale).toBe("en");
+    expect((await mapRow({ expand: { club: { stadium: null, locale: "" } } }))?.locale).toBe("et");
   });
 
   it("gives a game the manager starts by hand no start time, whatever starts_at holds", async () => {

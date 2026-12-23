@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { listBank, TOPICS } from "../api/admin";
 import type { BankItem, Page, Topic } from "../api/admin";
+import { useT } from "../i18n";
 import { describeAdminError } from "../lib/adminErrors";
 import { Modal } from "./Modal";
 
@@ -14,6 +15,8 @@ type Props = {
 const PER_PAGE = 8;
 
 export function BankPickerModal({ excludeIds, onAdd, onClose }: Props) {
+  const { admin } = useT();
+  const t = admin.picker;
   const [page, setPage] = useState(1);
   const [topic, setTopic] = useState<Topic | "">("");
   const [query, setQuery] = useState("");
@@ -60,7 +63,7 @@ export function BankPickerModal({ excludeIds, onAdd, onClose }: Props) {
   }
 
   return (
-    <Modal title="Pick from the question bank" onClose={onClose}>
+    <Modal title={t.title} onClose={onClose}>
       <form className="toolbar" onSubmit={onSearch}>
         <select
           value={topic}
@@ -69,24 +72,24 @@ export function BankPickerModal({ excludeIds, onAdd, onClose }: Props) {
             setTopic(e.target.value as Topic | "");
           }}
         >
-          <option value="">All topics</option>
-          {TOPICS.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          <option value="">{t.allTopics}</option>
+          {TOPICS.map((value) => (
+            <option key={value} value={value}>
+              {admin.topics[value]}
             </option>
           ))}
         </select>
         <input
-          placeholder="Search…"
+          placeholder={t.search}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <button className="btn">Search</button>
+        <button className="btn">{t.searchButton}</button>
       </form>
 
       {error && <p role="alert">{error}</p>}
-      {!data && !error && <p>Loading…</p>}
-      {data && data.items.length === 0 && <p>No questions found.</p>}
+      {!data && !error && <p>{t.loading}</p>}
+      {data && data.items.length === 0 && <p>{t.none}</p>}
 
       <ul className="pick-list">
         {data?.items.map((item) => {
@@ -103,9 +106,9 @@ export function BankPickerModal({ excludeIds, onAdd, onClose }: Props) {
                 <strong>{item.text}</strong>
                 <span className="muted">
                   {" "}
-                  · {item.topic ?? "no topic"} · answer:{" "}
+                  · {item.topic ? admin.topics[item.topic] : t.noTopic} · {t.answer}{" "}
                   {item.options[item.correctOption]}
-                  {already ? " · already added" : ""}
+                  {already ? t.alreadyAdded : ""}
                 </span>
               </label>
             </li>
@@ -120,7 +123,7 @@ export function BankPickerModal({ excludeIds, onAdd, onClose }: Props) {
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
           >
-            Previous
+            {t.previous}
           </button>
           <span>
             {data.page} / {data.totalPages}
@@ -130,21 +133,21 @@ export function BankPickerModal({ excludeIds, onAdd, onClose }: Props) {
             disabled={page >= data.totalPages}
             onClick={() => setPage(page + 1)}
           >
-            Next
+            {admin.next}
           </button>
         </div>
       )}
 
       <div className="modal-actions">
         <button className="btn" onClick={onClose}>
-          Cancel
+          {admin.cancel}
         </button>
         <button
           className="btn primary"
           disabled={selected.size === 0}
           onClick={() => onAdd([...selected.values()])}
         >
-          Add selected ({selected.size})
+          {t.addSelected(selected.size)}
         </button>
       </div>
     </Modal>

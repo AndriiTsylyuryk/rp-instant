@@ -236,7 +236,7 @@ describe("games", () => {
     expect(mocks.listClubGames).toHaveBeenCalledWith("club_1");
   });
 
-  it("creates a draft with the club's locale by default", async () => {
+  it("creates a draft of the club", async () => {
     mocks.getClub.mockResolvedValue({ id: "club_1", name: "Flora", stadium: "Lilleküla", locale: "et" });
     mocks.createDraftGame.mockResolvedValue(makeGame());
 
@@ -250,7 +250,6 @@ describe("games", () => {
     expect(res.statusCode).toBe(200);
     expect(mocks.createDraftGame).toHaveBeenCalledWith({
       clubId: "club_1",
-      locale: "et",
       title: "Derby",
       homeTeam: "Flora",
       opponent: "Levadia",
@@ -280,7 +279,6 @@ describe("games", () => {
     expect(res.statusCode).toBe(200);
     expect(mocks.createDraftGame).toHaveBeenCalledWith({
       clubId: "club_1",
-      locale: "et",
       title: "Derby",
       homeTeam: "Flora",
       opponent: "Levadia",

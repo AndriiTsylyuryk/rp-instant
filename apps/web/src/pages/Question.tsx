@@ -4,6 +4,7 @@ import { BASE_POINTS, QUESTION_TIME_S, type Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
 import { isApiError } from "../api/http";
 import { GameTimer } from "../components/GameTimer";
+import { useT } from "../i18n";
 import { describeAnswerError } from "../lib/errorMessages";
 import { formatPoints, optionLetter } from "../lib/format";
 import {
@@ -39,18 +40,19 @@ type BarProps = {
 
 /** Question number, nickname and score above a question and its reveal. */
 export function GameBar({ state, schedule, index, score, gained }: BarProps) {
+  const t = useT();
   const promo = state.question?.kind === "promo";
   const quiz = schedule?.questions.filter((q) => q.kind === "quiz");
   const number = quiz
-    ? `Q${quiz.filter((q) => q.index <= index).length}/${quiz.length}`
-    : `Q${index + 1}`;
+    ? `${t.game.q}${quiz.filter((q) => q.index <= index).length}/${quiz.length}`
+    : `${t.game.q}${index + 1}`;
 
   return (
     <Bar>
-      {promo ? <WarmUp>WARM-UP</WarmUp> : <span>{number}</span>}
+      {promo ? <WarmUp>{t.game.warmUp}</WarmUp> : <span>{number}</span>}
       <span>{state.me.nickname}</span>
       {promo ? (
-        <span>no points</span>
+        <span>{t.game.noPoints}</span>
       ) : (
         <Score data-gained={gained || undefined}>{formatPoints(score)}</Score>
       )}
@@ -61,11 +63,12 @@ export function GameBar({ state, schedule, index, score, gained }: BarProps) {
 /** One live question: a quiz one (rows) or a sponsor warm-up (tiles, no points). */
 export function Question({ state, schedule, index, answer }: Props) {
   const question = state.question;
+  const t = useT();
   const [picked, setPicked] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!question) return <p>Loading question…</p>;
+  if (!question) return <p>{t.game.loadingQuestion}</p>;
 
   const promo = question.kind === "promo";
   const quizNext = schedule?.questions[index + 1]?.kind === "quiz";
@@ -122,7 +125,7 @@ export function Question({ state, schedule, index, answer }: Props) {
               {text}
               <small>
                 {optionLetter(i)}
-                {picked === i && " · your pick"}
+                {picked === i && t.game.yourPick}
               </small>
             </Tile>
           ))}
@@ -145,20 +148,19 @@ export function Question({ state, schedule, index, answer }: Props) {
 
       {promo && saved && (
         <Status role="status">
-          <p>{quizNext ? "Thanks! Real questions next." : "Thanks!"}</p>
+          <p>{quizNext ? t.game.thanksNext : t.game.thanks}</p>
         </Status>
       )}
       {error && <Alert severity="error">{error}</Alert>}
 
       {promo ? (
         <Footer>
-          <SponsorBadge>Sponsor round · warm-up</SponsorBadge>
+          <SponsorBadge>{t.game.sponsorRound}</SponsorBadge>
         </Footer>
       ) : (
         picked === null && (
           <Footer>
-            Up to {formatPoints(BASE_POINTS * (question.doublePoints ? 2 : 1))}{" "}
-            points. Faster is more.
+            {t.game.upTo(formatPoints(BASE_POINTS * (question.doublePoints ? 2 : 1)))}
           </Footer>
         )
       )}

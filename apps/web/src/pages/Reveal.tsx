@@ -1,5 +1,6 @@
 import type { Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
+import { useT } from "../i18n";
 import { formatPoints, optionLetter } from "../lib/format";
 import { Leaderboard } from "./Leaderboard";
 import { GameBar } from "./Question";
@@ -20,10 +21,11 @@ type Props = {
 /** The pause after a question: the right answer, the points and the leaders. */
 export function Reveal({ state, schedule, index }: Props) {
   const { question, reveal, me } = state;
+  const t = useT();
   // This player's answer to this question; null if it gave none.
   const answered = state.last?.index === index ? state.last : null;
 
-  if (!question) return <p>Loading…</p>;
+  if (!question) return <p>{t.loading}</p>;
 
   const score = me.score;
   const promo = question.kind === "promo";
@@ -46,7 +48,7 @@ export function Reveal({ state, schedule, index }: Props) {
           <h1>{question.text}</h1>
         </Card>
         <Status>
-          {next[0]?.kind === "quiz" ? "Thanks! Real questions next." : "Thanks!"}
+          {next[0]?.kind === "quiz" ? t.game.thanksNext : t.game.thanks}
         </Status>
       </Root>
     );
@@ -75,11 +77,7 @@ export function Reveal({ state, schedule, index }: Props) {
                 {question.options[option]}
                 <span
                   role="img"
-                  aria-label={
-                    option === correct
-                      ? "Correct answer"
-                      : "Your answer, wrong"
-                  }
+                  aria-label={option === correct ? t.game.correct : t.game.yourWrong}
                 >
                   {option === correct ? "✓" : "✕"}
                 </span>
@@ -95,7 +93,7 @@ export function Reveal({ state, schedule, index }: Props) {
       )}
 
       <Leaderboard
-        title="Live leaderboard"
+        title={t.game.liveLeaderboard}
         top={state.top}
         me={{ rank: me.rank, nickname: me.nickname, score }}
         size={wrong === null ? 5 : 4}

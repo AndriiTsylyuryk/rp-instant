@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import type { Viewer } from "@rp/shared";
+import { useT } from "../i18n";
 import { useAuth } from "./useAuth";
 
 type Role = Extract<Viewer["kind"], "fan" | "manager">;
@@ -14,9 +15,10 @@ type Props = {
 export function RequireRole({ roles, redirectTo = "/login", children }: Props) {
   const { viewer, loading } = useAuth();
   const location = useLocation();
+  const t = useT();
 
   if (loading || !viewer) {
-    return <div className="page center">Loading…</div>;
+    return <div className="page center">{t.loading}</div>;
   }
 
   if ((roles as string[]).includes(viewer.kind)) {
@@ -30,7 +32,7 @@ export function RequireRole({ roles, redirectTo = "/login", children }: Props) {
   return (
     <div className="page center">
       <h1>403</h1>
-      <p>You do not have access to this page.</p>
+      <p>{t.noAccess}</p>
     </div>
   );
 }

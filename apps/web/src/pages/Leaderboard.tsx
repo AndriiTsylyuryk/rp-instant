@@ -1,4 +1,5 @@
 import type { LeaderboardRow } from "@rp/shared";
+import { useT } from "../i18n";
 import { formatPoints, pad2 } from "../lib/format";
 import {
   Avatar,
@@ -23,6 +24,7 @@ type Props = {
 
 /** The leaders and, if not among them, this player in the last row. */
 export function Leaderboard({ title, top, me, size, final }: Props) {
+  const t = useT();
   const listed = top.slice(0, size);
   const rows = listed.some((row) => row.nickname === me.nickname)
     ? listed
@@ -42,11 +44,11 @@ export function Leaderboard({ title, top, me, size, final }: Props) {
             <Avatar aria-hidden>{row.nickname[0]}</Avatar>
             <Name>
               {row.nickname}
-              {row.nickname === me.nickname && " (you)"}
+              {row.nickname === me.nickname && t.game.you}
             </Name>
             {row.rank === 1 && (
               <Leader data-winner={final || undefined}>
-                {final ? "Winner" : "Leader"}
+                {final ? t.winner : t.game.leader}
               </Leader>
             )}
             <Points>{formatPoints(row.score)}</Points>

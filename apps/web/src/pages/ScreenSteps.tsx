@@ -4,6 +4,7 @@ import { RankRows } from "../components/RankRows";
 import { ScreenFrame } from "../components/ScreenFrame";
 import { ScreenQuestion } from "../components/ScreenQuestion";
 import { SITE_DOMAIN } from "../lib/contact";
+import { useT } from "../i18n";
 import { formatPoints } from "../lib/format";
 import {
   Check,
@@ -23,11 +24,12 @@ const LONG_NICKNAME = 12;
  */
 export function ScreenReveal({ state, index }: { state: ScreenState; index: number }) {
   const { question, reveal } = state;
+  const t = useT();
   const shares = reveal?.counts ? answerShares(reveal.counts) : null;
   const total = reveal?.counts?.reduce((sum, n) => sum + n, 0);
 
   return (
-    <ScreenFrame meta={total ? `${total} answers in` : undefined}>
+    <ScreenFrame meta={total ? t.screen.answersIn(total) : undefined}>
       <ScreenQuestion
         index={index}
         count={state.questionCount}
@@ -50,18 +52,19 @@ export function ScreenGameOver({
   step: ScreenStep | null;
   top: LeaderboardRow[];
 }) {
+  const t = useT();
   const type = step === null || top.length === 0 ? "ad" : step.type;
 
   if (type === "winner") {
     return (
-      <ScreenFrame meta="Final">
+      <ScreenFrame meta={t.screen.final}>
         <WinnerBody>
-          <Label>Quiz winner</Label>
-          <Headline>Winner</Headline>
+          <Label>{t.screen.quizWinner}</Label>
+          <Headline>{t.winner}</Headline>
           <h2 data-long={top[0].nickname.length > LONG_NICKNAME || undefined}>
             {top[0].nickname}
           </h2>
-          <p>{formatPoints(top[0].score)} points</p>
+          <p>{t.points(formatPoints(top[0].score))}</p>
           <RankRows rows={top} List={Podium} />
         </WinnerBody>
       </ScreenFrame>
@@ -73,12 +76,12 @@ export function ScreenGameOver({
       <ScreenFrame>
         <Closing>
           <div>
-            <Headline>Keep your points.</Headline>
-            <p>Complete sign-up on your phone to save your scores and track your progress.</p>
+            <Headline>{t.screen.keepPoints}</Headline>
+            <p>{t.screen.keepPointsText}</p>
           </div>
           <div>
             <hr />
-            <small>No betting, no real money, no gambling — just the fun of playing along together.</small>
+            <small>{t.screen.noBetting}</small>
           </div>
         </Closing>
       </ScreenFrame>
@@ -86,15 +89,15 @@ export function ScreenGameOver({
   }
 
   return (
-    <ScreenFrame meta="For clubs">
+    <ScreenFrame meta={t.forClubs}>
       <Closing>
         <Headline>
-          Want this game
+          {t.screen.wantThis}
           <br />
-          at your venue?
+          {t.screen.atYourVenue}
         </Headline>
         <div>
-          <Label>Sign up at</Label>
+          <Label>{t.screen.signUpAt}</Label>
           <strong>{SITE_DOMAIN}</strong>
         </div>
       </Closing>

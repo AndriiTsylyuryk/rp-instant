@@ -1,3 +1,4 @@
+import { dateLocale } from "../i18n";
 import { pad2 } from "./format";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
@@ -22,10 +23,10 @@ export function defaultStart(): number {
 }
 
 export function formatDateTime(ms: number | null): string {
-  return ms === null ? "" : new Date(ms).toLocaleString();
+  return ms === null ? "" : new Date(ms).toLocaleString(dateLocale());
 }
 
-/** The time of day only, as the browser's language writes it: "20:45", or "08:45 PM". */
+/** The time of day only, as the chosen language writes it: "20:45". */
 export function formatTime(ms: number): string {
-  return new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  return new Date(ms).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" });
 }

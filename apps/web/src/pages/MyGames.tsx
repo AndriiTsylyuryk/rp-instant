@@ -2,15 +2,17 @@ import { Button, Skeleton, Table, TableBody, TableCell, TableRow, Typography } f
 import { HistoryBox } from "../components/RecentGames.styles";
 import { Empty } from "./MyGames.styles";
 import { useMyGames } from "../hooks/useMyGames";
+import { useT } from "../i18n";
 import { formatDay, formatPoints, ordinal } from "../lib/format";
 
 /** The account menu's "Your games": every game the fan has played. */
 export default function MyGames() {
   const { items, busy, error, hasMore, loadMore } = useMyGames();
+  const t = useT();
 
   return (
     <section>
-      <Typography variant="h1">Your games.</Typography>
+      <Typography variant="h1">{t.me.title}</Typography>
       {items.length === 0 && !busy && !error && (
         <Empty>
           <HistoryBox aria-hidden>
@@ -24,13 +26,13 @@ export default function MyGames() {
               </div>
             ))}
           </HistoryBox>
-          <strong>No games yet.</strong>
-          <p>Scan the QR on the big screen at your next match. Your games land here.</p>
+          <strong>{t.me.noGames}</strong>
+          <p>{t.me.emptyText}</p>
         </Empty>
       )}
       {items.length > 0 && (
         <HistoryBox>
-          <Table aria-label="Your games">
+          <Table aria-label={t.menu.yourGames}>
             <TableBody>
               {items.map((g) => (
                 <TableRow key={`${g.gameId}:${g.nickname}`}>
@@ -38,12 +40,12 @@ export default function MyGames() {
                     <strong>{g.title}</strong>
                     <small>
                       {g.playedAt && formatDay(Date.parse(g.playedAt))}
-                      {g.status !== "ended" && ` · ${g.status}`}
+                      {g.status !== "ended" && ` · ${t.me.status[g.status]}`}
                     </small>
                   </TableCell>
                   <TableCell>
                     <strong>{g.rank !== null ? ordinal(g.rank) : "–"}</strong>
-                    <small>{formatPoints(g.score)} pts</small>
+                    <small>{t.me.pts(formatPoints(g.score))}</small>
                   </TableCell>
                 </TableRow>
               ))}
@@ -51,10 +53,10 @@ export default function MyGames() {
           </Table>
         </HistoryBox>
       )}
-      {error && <p role="alert">Could not load games.</p>}
+      {error && <p role="alert">{t.me.loadFailed}</p>}
       {hasMore && (
         <Button loading={busy} onClick={() => void loadMore()}>
-          Load more
+          {t.me.loadMore}
         </Button>
       )}
     </section>

@@ -1,27 +1,32 @@
+import { dateLocale } from "../i18n";
+
+// The dates and places below follow the chosen language; a component that shows them also reads `useT`,
+// so it draws them again when the language changes.
+
 export function formatDay(ms: number | null): string {
   return ms === null
     ? ""
-    : new Date(ms).toLocaleDateString(undefined, {
+    : new Date(ms).toLocaleDateString(dateLocale(), {
       day: "numeric",
       month: "short",
     });
 }
 
-/** A day as the parts of a date block: "Sat", "05", "Dec", the words in the browser's language. */
+/** A day as the parts of a date block: "Sat", "05", "Dec", the words in the chosen language. */
 export function dayParts(ms: number): { weekday: string; day: string; month: string } {
   const date = new Date(ms);
   return {
-    weekday: date.toLocaleDateString(undefined, { weekday: "short" }),
+    weekday: date.toLocaleDateString(dateLocale(), { weekday: "short" }),
     day: pad2(date.getDate()),
-    month: date.toLocaleDateString(undefined, { month: "short" }),
+    month: date.toLocaleDateString(dateLocale(), { month: "short" }),
   };
 }
 
-/** "12 Sep", or with the weekday, in the browser's language; "—" when there is no date. */
+/** "12 Sep", or with the weekday, in the chosen language; "—" when there is no date. */
 export function dayLabel(ms: number | null, weekday = false): string {
   return ms === null
     ? "—"
-    : new Date(ms).toLocaleDateString(undefined, {
+    : new Date(ms).toLocaleDateString(dateLocale(), {
       weekday: weekday ? "short" : undefined,
       day: "2-digit",
       month: "short",
@@ -52,11 +57,16 @@ const SUFFIX: Record<string, string> = {
   other: "th",
 };
 
+/** 18 -> "18th", in Estonian "18.". */
 export function ordinal(n: number | null): string {
-  return n === null
-    ? ""
-    : `${n}${SUFFIX[new Intl.PluralRules("en", { type: "ordinal" }).select(n)]}`;
+  if (n === null) return "";
+  if (dateLocale() === "et") return `${n}.`;
+  return `${n}${SUFFIX[new Intl.PluralRules("en", { type: "ordinal" }).select(n)]}`;
 }
+
+/** 5.14 -> "5.1", in Estonian "5,1". */
+export const formatDecimal = (n: number, digits = 1): string =>
+  n.toLocaleString(dateLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 /** 1750 -> "1 750". */
 export function formatPoints(n: number): string {

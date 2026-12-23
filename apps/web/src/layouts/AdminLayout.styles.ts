@@ -69,8 +69,16 @@ export const NavTab = styled(Tab)({
   },
 }) as typeof Tab;
 
-export const AvatarButton = styled(ButtonBase)({
+/** EN | ET and the account button, at the right end of the first row. */
+export const HeaderEnd = styled("div")(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  gap: 14,
   marginLeft: "auto",
+  [theme.breakpoints.up("md")]: { gap: 28 },
+}));
+
+export const AvatarButton = styled(ButtonBase)({
   width: 34,
   height: 34,
   borderRadius: "50%",

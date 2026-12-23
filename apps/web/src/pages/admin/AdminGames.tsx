@@ -13,6 +13,7 @@ import copyIcon from "../../assets/icons/copy.svg";
 import playCircle from "../../assets/icons/play-circle.svg";
 import { useAuth } from "../../auth/useAuth";
 import { Toast } from "../../components/Toast.styles";
+import { useT } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatTime } from "../../lib/datetime";
 import { dayLabel, dayParts, formatDuration, gameName, pad2 } from "../../lib/format";
@@ -52,21 +53,6 @@ import {
 /** Set while the manager has folded the "How it works" steps away. */
 const STEPS_HIDDEN_KEY = "rp-instant:hide-steps";
 
-const STEPS = [
-  {
-    title: "Create a game",
-    text: "Press “Create a game”, add the match details and pick the questions.",
-  },
-  {
-    title: "Put it on the big screen",
-    text: "Copy the big screen link and open it in the browser that feeds the stadium screen. No big screen? Share the game PIN so fans can join.",
-  },
-  {
-    title: "Start the game",
-    text: "Press “Start” to begin the game. Scheduled games start on their own.",
-  },
-];
-
 function readStepsHidden(): boolean {
   try {
     return localStorage.getItem(STEPS_HIDDEN_KEY) === "1";
@@ -76,6 +62,7 @@ function readStepsHidden(): boolean {
 }
 
 function HowItWorks() {
+  const t = useT().admin.dashboard;
   const [hidden, setHidden] = useState(readStepsHidden);
 
   function toggle() {
@@ -92,20 +79,20 @@ function HowItWorks() {
   return (
     <Steps>
       <StepsHead>
-        <h2>How it works</h2>
+        <h2>{t.howItWorks}</h2>
         <StepsToggle
           type="button"
           onClick={toggle}
           aria-expanded={!hidden}
           aria-controls="how-it-works-steps"
         >
-          {hidden ? "Show steps" : "Hide steps"}
+          {hidden ? t.showSteps : t.hideSteps}
           <img src={chevronDown} alt="" width={12} height={12} />
         </StepsToggle>
       </StepsHead>
       {!hidden && (
         <StepList id="how-it-works-steps" role="list">
-          {STEPS.map((step, i) => (
+          {t.steps.map((step, i) => (
             <li key={step.title}>
               <b>{pad2(i + 1)}</b>
               <div>
@@ -131,6 +118,8 @@ type UpcomingProps = {
 };
 
 function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps) {
+  const { admin } = useT();
+  const t = admin.dashboard;
   const name = gameName(game);
   const { weekday, day, month } = dayParts(game.date);
   const startsAt = game.startsAt;
@@ -148,18 +137,18 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
   let mode: { icon: string; title: string; note?: string };
   if (running) {
     mode = live
-      ? { icon: playCircle, title: "Live now" }
-      : { icon: clock, title: "Starting" };
+      ? { icon: playCircle, title: t.liveNow }
+      : { icon: clock, title: t.starting };
   } else if (startsAt === null) {
-    mode = { icon: playCircle, title: "Manual start", note: "You press start when ready" };
+    mode = { icon: playCircle, title: t.manualStart, note: t.manualNote };
   } else {
-    mode = { icon: clock, title: "Scheduled start" };
+    mode = { icon: clock, title: t.scheduledStart };
   }
 
   const meta =
     game.questionCount === null || game.durationMs === null
-      ? "Not published yet"
-      : `${game.questionCount} ${game.questionCount === 1 ? "question" : "questions"} · about ${formatDuration(game.durationMs)}`;
+      ? t.notPublished
+      : `${admin.questionCount(game.questionCount)} · ${admin.about(formatDuration(game.durationMs))}`;
 
   let actions: ReactNode;
   if (draft) {
@@ -168,9 +157,9 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
         component={Link}
         to={href}
         variant={variant}
-        aria-label={`Continue setup of ${name}`}
+        aria-label={t.continueSetupOf(name)}
       >
-        Continue setup
+        {t.continueSetup}
       </ActionButton>
     );
   } else if (running) {
@@ -179,40 +168,40 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
         component={Link}
         to={href}
         variant={variant}
-        aria-label={`Open ${name}`}
+        aria-label={t.openOf(name)}
       >
-        Open game
+        {t.openGame}
       </ActionButton>
     );
   } else {
     actions = (
       <>
-        <TextLink to={`/admin/games/${game.id}/edit`} aria-label={`Edit ${name}`}>
-          Edit
+        <TextLink to={`/admin/games/${game.id}/edit`} aria-label={t.editOf(name)}>
+          {t.edit}
         </TextLink>
         {startsAt === null ? (
           <ActionButton
             variant={variant}
             disabled={busy}
             onClick={() => onStart(game)}
-            aria-label={`Start ${name}`}
+            aria-label={t.startOf(name)}
           >
             <Play size={15} fill="currentColor" strokeWidth={0} />
-            Start
+            {t.start}
           </ActionButton>
         ) : (
           <Scheduled>
             <Pill>
               <img src={clockSmall} alt="" width={15} height={15} />
-              Starts automatically at {formatTime(startsAt)}
+              {t.startsAutomatically(formatTime(startsAt))}
             </Pill>
             <TextButton
               type="button"
               disabled={busy}
               onClick={() => onStart(game)}
-              aria-label={`Start ${name} now instead`}
+              aria-label={t.startNowInsteadOf(name)}
             >
-              Start now instead
+              {t.startNowInstead}
             </TextButton>
           </Scheduled>
         )}
@@ -245,19 +234,19 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
         <Share>
           <Chip
             type="button"
-            onClick={() => onCopy(game.code, "Game PIN")}
-            aria-label={`Copy game PIN ${pin}`}
+            onClick={() => onCopy(game.code, admin.gamePin)}
+            aria-label={t.copyPin(pin)}
           >
-            <span>Game PIN</span>
+            <span>{admin.gamePin}</span>
             <strong>{pin}</strong>
             <img src={copyIcon} alt="" width={14} height={14} />
           </Chip>
           <Chip
             type="button"
-            onClick={() => onCopy(`${window.location.origin}${screenPath}`, "Big screen link")}
-            aria-label="Copy the big screen link"
+            onClick={() => onCopy(`${window.location.origin}${screenPath}`, t.bigScreenLink)}
+            aria-label={t.copyScreenLink}
           >
-            <span>Big screen</span>
+            <span>{admin.bigScreen}</span>
             <strong>
               {window.location.host}
               {screenPath}
@@ -271,16 +260,17 @@ function UpcomingItem({ game, next, now, busy, onStart, onCopy }: UpcomingProps)
 }
 
 function PreviousItem({ game }: { game: AdminGameSummary }) {
+  const t = useT().admin.dashboard;
   const name = gameName(game);
   const ended = game.status === "ended";
-  const link = ended ? "Results" : "Open";
+  const link = ended ? t.results : t.open;
 
   return (
     <PastItem>
       <h3>{name}</h3>
       <PastDate>{dayLabel(game.date, true)}</PastDate>
       <PastPlayed>
-        {!ended ? "Cancelled" : game.played !== null && `${game.played} played`}
+        {!ended ? t.cancelled : game.played !== null && t.played(game.played)}
       </PastPlayed>
       <PastLink to={`/admin/games/${game.id}`} aria-label={`${link}: ${name}`}>
         {link}
@@ -295,6 +285,8 @@ function PreviousItem({ game }: { game: AdminGameSummary }) {
  */
 export default function AdminGames() {
   const { viewer } = useAuth();
+  const { admin } = useT();
+  const t = admin.dashboard;
   const firstName = (viewer?.kind === "manager" ? viewer.manager.name : "").split(" ")[0];
   const [data, setData] = useState<GamesOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -318,13 +310,7 @@ export default function AdminGames() {
   }, [load]);
 
   async function start(game: AdminGameSummary) {
-    if (
-      !window.confirm(
-        `Start the game now? The first question goes live in ${START_DELAY_MS / 1000} seconds on every phone and the big screen.`,
-      )
-    ) {
-      return;
-    }
+    if (!window.confirm(admin.startConfirm(START_DELAY_MS / 1000))) return;
     setBusyId(game.id);
     setError(null);
     try {
@@ -340,9 +326,9 @@ export default function AdminGames() {
   async function copy(text: string, what: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setToast({ open: true, text: `${what} copied` });
+      setToast({ open: true, text: admin.copied(what) });
     } catch {
-      setToast({ open: true, text: "Could not copy to the clipboard" });
+      setToast({ open: true, text: admin.copyFailed });
     }
   }
 
@@ -352,10 +338,10 @@ export default function AdminGames() {
   return (
     <Page>
       <Head>
-        <Title>{firstName ? `Welcome back, ${firstName}.` : "Welcome back."}</Title>
+        <Title>{t.welcomeBack(firstName)}</Title>
         <CreateButton component={Link} to="/admin/games/new" variant="contained">
           <span aria-hidden>+</span>
-          Create a game
+          {t.createGame}
         </CreateButton>
       </Head>
 
@@ -366,7 +352,7 @@ export default function AdminGames() {
           severity="error"
           action={
             <Button color="inherit" size="small" onClick={() => void load()}>
-              Try again
+              {admin.tryAgain}
             </Button>
           }
         >
@@ -378,10 +364,10 @@ export default function AdminGames() {
         <>
           <Card>
             <CardHead>
-              <h2>Upcoming · {upcoming.length}</h2>
+              <h2>{t.upcoming(upcoming.length)}</h2>
             </CardHead>
             {upcoming.length === 0 ? (
-              <Note>No games coming up. Press “Create a game” to plan one.</Note>
+              <Note>{t.noUpcoming}</Note>
             ) : (
               <List role="list">
                 {upcoming.map((game, i) => (
@@ -402,8 +388,8 @@ export default function AdminGames() {
           {previous.length > 0 && (
             <Card>
               <CardHead>
-                <h2>Previous · {data.previousTotal}</h2>
-                <HeadLink to="/admin/analytics">All results in Analytics</HeadLink>
+                <h2>{t.previous(data.previousTotal)}</h2>
+                <HeadLink to="/admin/analytics">{t.allResults}</HeadLink>
               </CardHead>
               <List role="list">
                 {previous.map((game) => (
@@ -414,7 +400,7 @@ export default function AdminGames() {
           )}
         </>
       ) : (
-        !error && <Note role="status">Loading games…</Note>
+        !error && <Note role="status">{t.loading}</Note>
       )}
 
       <Toast

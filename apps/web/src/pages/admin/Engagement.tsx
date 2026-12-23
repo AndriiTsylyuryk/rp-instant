@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from "react";
+import { useT } from "../../i18n";
 import { Bar, Card, Field, Hint, Label, Note, Row, Score, Title } from "./Engagement.styles";
 
 /**
@@ -14,26 +15,25 @@ export default function Engagement({
   attendance: number | null;
   onSave: (attendance: number) => void;
 }) {
+  const t = useT().admin.engagement;
   // More players than people in the arena is possible (the PIN works from the sofa): the bar stops at full.
   const share = attendance ? (played / attendance) * 100 : 0;
 
   return (
     <Card>
-      <Title>Engagement</Title>
+      <Title>{t.title}</Title>
       {attendance !== null && (
         <>
           <Score>
-            {Math.round(share)}%<span>of the arena played the quiz</span>
+            {Math.round(share)}%<span>{t.ofArena}</span>
           </Score>
-          <Bar variant="determinate" aria-label="Engagement" value={Math.min(100, share)} />
-          <Note>
-            {played} played · {Math.max(0, attendance - played)} did not
-          </Note>
+          <Bar variant="determinate" aria-label={t.title} value={Math.min(100, share)} />
+          <Note>{t.playedDidNot(played, Math.max(0, attendance - played))}</Note>
         </>
       )}
       <Row>
         <Label>
-          Attendance
+          {t.attendance}
           <Field
             defaultValue={attendance ?? ""}
             onBlur={(e) => {
@@ -53,7 +53,7 @@ export default function Engagement({
             }}
           />
         </Label>
-        <Hint>People in the arena. Change it any time, the score updates on its own.</Hint>
+        <Hint>{t.hint}</Hint>
       </Row>
     </Card>
   );

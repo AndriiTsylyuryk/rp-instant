@@ -17,7 +17,6 @@ export function PinBoxes({ value, invalid, inputRef, ...input }: Props) {
         {...input}
         ref={inputRef}
         value={value}
-        aria-label="Game PIN"
         aria-invalid={invalid}
         inputMode="numeric"
         autoComplete="off"

@@ -184,7 +184,6 @@ export async function adminRoutes(app: FastifyInstance) {
 
     const game = await createDraftGame({
       clubId,
-      locale: club.locale,
       title: body.title,
       homeTeam: body.homeTeam,
       opponent: body.opponent,

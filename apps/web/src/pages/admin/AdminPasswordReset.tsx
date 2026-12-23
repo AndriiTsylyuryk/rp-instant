@@ -9,15 +9,16 @@ import { isApiError } from "../../api/http";
 import { requestPasswordResetApi, resetPasswordApi } from "../../api/auth";
 import { AuthPage } from "../../components/AuthPage";
 import { Card, ErrorIcon, Field, Stack } from "../../components/fanScreen.styles";
+import { ruleText, useT } from "../../i18n";
 import { describeAuthError } from "../../lib/errorMessages";
 
-const EmailFields = z.object({ email: z.email("Enter a valid email.") });
+const EmailFields = z.object({ email: z.email() });
 
 const PasswordFields = z
   .object({ password: NewPassword, repeat: z.string() })
   .refine((v) => v.password === v.repeat, {
     path: ["repeat"],
-    message: "The passwords do not match.",
+    message: "passwords_differ",
   });
 
 /** "Forgot password?" of the manager cabinet: asks for the email, then, from the link in it, for the new password. */
@@ -30,6 +31,7 @@ export default function AdminPasswordReset() {
 
 /** Step 1: the address of the account. The answer is the same whether or not it has one. */
 function EmailForm() {
+  const t = useT();
   const {
     register,
     handleSubmit,
@@ -51,13 +53,11 @@ function EmailForm() {
   if (sentTo) {
     return (
       <Stack>
-        <Typography variant="h1">Check your email.</Typography>
+        <Typography variant="h1">{t.auth.checkEmail}</Typography>
         <Card as="section">
-          <p>
-            If {sentTo} has an account, we sent a link to set a new password. It expires after a short while.
-          </p>
+          <p>{t.admin.reset.ifAccount(sentTo)}</p>
           <Button size="medium" component={Link} to="/admin/login">
-            Back to log in
+            {t.auth.backToLogIn}
           </Button>
         </Card>
       </Stack>
@@ -67,29 +67,29 @@ function EmailForm() {
   const { ref, ...email } = register("email");
   return (
     <Stack>
-      <Typography variant="h1">Reset your password.</Typography>
+      <Typography variant="h1">{t.admin.reset.title}</Typography>
       {error && (
         <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
           {error}
         </Alert>
       )}
       <Card onSubmit={(e) => void onSubmit(e)} noValidate>
-        <p>Enter the email of your account and we will send you a link to set a new password.</p>
+        <p>{t.admin.reset.text}</p>
         <Field
           type="email"
           autoComplete="email"
           {...email}
           inputRef={ref}
           error={!!errors.email}
-          helperText={errors.email?.message}
-          placeholder="Email"
-          slotProps={{ htmlInput: { "aria-label": "Email" } }}
+          helperText={errors.email && t.auth.emailRule}
+          placeholder={t.email}
+          slotProps={{ htmlInput: { "aria-label": t.email } }}
         />
         <Button type="submit" variant="contained" loading={isSubmitting}>
-          Send link
+          {t.admin.reset.send}
         </Button>
         <Button size="medium" component={Link} to="/admin/login">
-          Back to log in
+          {t.auth.backToLogIn}
         </Button>
       </Card>
     </Stack>
@@ -98,6 +98,7 @@ function EmailForm() {
 
 /** Step 2: the link of the email brings the token. Signing in again is on purpose: the reset signs every device out. */
 function NewPasswordForm({ token }: { token: string }) {
+  const t = useT();
   const {
     register,
     handleSubmit,
@@ -121,11 +122,11 @@ function NewPasswordForm({ token }: { token: string }) {
   if (done) {
     return (
       <Stack>
-        <Typography variant="h1">Password updated.</Typography>
+        <Typography variant="h1">{t.admin.reset.updated}</Typography>
         <Card as="section">
-          <p>Log in with your new password.</p>
+          <p>{t.admin.reset.logInNew}</p>
           <Button variant="contained" component={Link} to="/admin/login">
-            Log in
+            {t.logIn}
           </Button>
         </Card>
       </Stack>
@@ -135,11 +136,11 @@ function NewPasswordForm({ token }: { token: string }) {
   if (expired) {
     return (
       <Stack>
-        <Typography variant="h1">This link does not work.</Typography>
+        <Typography variant="h1">{t.admin.reset.broken}</Typography>
         <Card as="section">
-          <p>It has expired or was used already. Ask for a new one.</p>
+          <p>{t.admin.reset.brokenText}</p>
           <Button variant="contained" component={Link} to="/admin/reset-password">
-            Send a new link
+            {t.admin.reset.sendNew}
           </Button>
         </Card>
       </Stack>
@@ -153,7 +154,7 @@ function NewPasswordForm({ token }: { token: string }) {
       ...props,
       inputRef: ref,
       error: !!errors[name],
-      helperText: errors[name]?.message,
+      helperText: ruleText(t, errors[name]?.message),
       placeholder: label,
       slotProps: { htmlInput: { "aria-label": label } },
     };
@@ -161,17 +162,17 @@ function NewPasswordForm({ token }: { token: string }) {
 
   return (
     <Stack>
-      <Typography variant="h1">Set a new password.</Typography>
+      <Typography variant="h1">{t.admin.reset.setNew}</Typography>
       {error && (
         <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
           {error}
         </Alert>
       )}
       <Card onSubmit={(e) => void onSubmit(e)} noValidate>
-        <Field type="password" autoComplete="new-password" {...field("password", "New password")} />
-        <Field type="password" autoComplete="new-password" {...field("repeat", "Repeat new password")} />
+        <Field type="password" autoComplete="new-password" {...field("password", t.admin.reset.newPassword)} />
+        <Field type="password" autoComplete="new-password" {...field("repeat", t.admin.reset.repeat)} />
         <Button type="submit" variant="contained" loading={isSubmitting}>
-          Update password
+          {t.admin.reset.update}
         </Button>
       </Card>
     </Stack>

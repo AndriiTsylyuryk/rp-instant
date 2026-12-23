@@ -10,20 +10,6 @@ export type GameStatus = "draft" | "lobby" | "live" | "ended" | "cancelled";
 export type Topic = "club" | "history" | "players" | "opponents";
 export type Origin = "manual" | "ai" | "saved_from_game";
 
-export const SPORT_LABELS: Record<Sport, string> = {
-  football: "Football",
-  basketball: "Basketball",
-  volleyball: "Volleyball",
-  handball: "Handball",
-  floorball: "Floorball",
-  ice_hockey: "Ice hockey",
-};
-
-export const LOCALE_LABELS: Record<Locale, string> = {
-  et: "Estonian",
-  en: "English",
-};
-
 export const TOPICS: Topic[] = ["club", "history", "players", "opponents"];
 export const DEFAULT_QUESTIONS = 10;
 
