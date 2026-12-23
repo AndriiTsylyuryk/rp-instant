@@ -139,8 +139,7 @@ export const et: Strings = {
     lead: (points) =>
       `Registreeru, et tänased **${points} punkti** alles jääksid ja **näeksid järgmisel korral kõiki oma mänge ühes kohas**.`,
     save: "Salvesta mu tulemus",
-    clubTitle: "Tahad RP Instanti oma mängudele?", // check
-    clubLead: "Korralda oma vaheaja viktoriin. Tasuta pilootprojekt, lepingut pole vaja.", // check
+    clubLink: "Haldad klubi? Too RoundPicks oma mängudele",
     skipFailed: "Vahele jätmine ei õnnestunud. Proovi uuesti.", // check
     notNow: "Mitte praegu",
   },

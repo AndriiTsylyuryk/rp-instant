@@ -1,6 +1,7 @@
 import { Button } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { colors, fonts } from "../theme/theme";
+import { Link } from "react-router-dom";
+import { colors } from "../theme/theme";
 
 export const Root = styled("div")({
   display: "flex",
@@ -17,41 +18,19 @@ export const Lead = styled("p")({
   "& strong": { color: colors.ink },
 });
 
-export const ClubCard = styled("section")({
-  marginTop: "auto",
-  padding: "18px 20px",
-  borderRadius: 16,
-  backgroundColor: colors.ink,
-  backgroundImage:
-    "radial-gradient(circle 110px at calc(100% - 20px) 10px, #0f6467, #0b4448 45%, transparent 72%)",
-  color: "#c5d2d3",
-  fontSize: "0.8125rem",
-  "& h2": {
-    margin: "8px 0 6px",
-    fontFamily: fonts.heading,
-    fontSize: "1.25rem",
-    fontWeight: 700,
-    color: colors.white,
-  },
-  "& p": { marginBottom: 14 },
-});
-
-export const Eyebrow = styled("span")({
-  fontFamily: fonts.mono,
-  fontSize: "0.625rem",
-  letterSpacing: "0.2em",
-  textTransform: "uppercase",
-  color: colors.lime,
-});
-
-export const ClubButton = styled(Button)({
-  backgroundColor: colors.white,
-  backgroundImage: "none",
-  color: colors.ink,
-  "&:hover": { backgroundColor: colors.lime },
-});
-
 export const NotNow = styled(Button)({
   marginTop: 12,
   color: colors.muted,
+});
+
+/** The small link for clubs, at the bottom of the screen. */
+export const ClubLink = styled(Link)({
+  marginTop: "auto",
+  paddingTop: 12,
+  alignSelf: "center",
+  textAlign: "center",
+  fontSize: "0.8125rem",
+  fontWeight: 600,
+  color: colors.muted,
+  "&:hover": { color: colors.ink },
 });

@@ -140,8 +140,7 @@ export const en = {
     lead: (points: string) =>
       `Sign up to keep tonight's **${points} points** and **see all your games in one place** next time you play.`,
     save: "Save my score",
-    clubTitle: "Want RP Instant at your games?",
-    clubLead: "Run your own halftime quiz. Free pilot, no contract.",
+    clubLink: "Running a club? Get RoundPicks at your games",
     skipFailed: "Could not skip. Try again.",
     notNow: "Not now",
   },

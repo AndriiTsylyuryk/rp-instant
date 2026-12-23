@@ -3,11 +3,10 @@ import { Alert, Button, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { skipLogin } from "../api/game";
 import { useAuth } from "../auth/useAuth";
-import { CONTACT_EMAIL } from "../lib/contact";
 import { Bold } from "../i18n/Bold";
 import { useT } from "../i18n";
 import { formatPoints } from "../lib/format";
-import { ClubButton, ClubCard, Eyebrow, Lead, NotNow, Root } from "./SaveScore.styles";
+import { ClubLink, Lead, NotNow, Root } from "./SaveScore.styles";
 
 type Props = {
   score: number;
@@ -53,25 +52,17 @@ export function SaveScore({ score, onSkip }: Props) {
         {t.save.save} <span aria-hidden>&nbsp;→</span>
       </Button>
 
-      <ClubCard>
-        <Eyebrow>{t.forClubs}</Eyebrow>
-        <h2>{t.save.clubTitle}</h2>
-        <p>{t.save.clubLead}</p>
-        <ClubButton
-          size="small"
-          variant="contained"
-          href={`mailto:${CONTACT_EMAIL}`}
-        >
-          {t.getInTouch} <span aria-hidden>&nbsp;→</span>
-        </ClubButton>
-      </ClubCard>
-
       {error && <Alert severity="error">{t.save.skipFailed}</Alert>}
       {canSkip && (
         <NotNow loading={skipping} onClick={() => void skip()}>
           {t.save.notNow}
         </NotNow>
       )}
+
+      {/* A new tab, so the fan keeps this screen and can still save the score. */}
+      <ClubLink to="/clubs" target="_blank" rel="noopener">
+        {t.save.clubLink} <span aria-hidden>→</span>
+      </ClubLink>
     </Root>
   );
 }
