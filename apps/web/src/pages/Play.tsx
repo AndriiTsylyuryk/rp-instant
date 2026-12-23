@@ -5,9 +5,11 @@ import { Lobby } from "./Lobby";
 import { Question } from "./Question";
 import { Reveal } from "./Reveal";
 import { useGameSocket } from "../hooks/useGameSocket";
+import { useT } from "../i18n";
 
 export default function Play() {
   const { state, error, answer } = useGameSocket<PlayStateResponse>(null);
+  const t = useT();
 
   // No session, or its game is gone: back to the start.
   if (error) {
@@ -16,7 +18,7 @@ export default function Play() {
 
   // The player's own part comes right after the game's state.
   if (!state?.me) {
-    return <p>Loading…</p>;
+    return <p>{t.loading}</p>;
   }
 
   const { phase } = state;

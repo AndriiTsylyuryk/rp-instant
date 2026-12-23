@@ -35,6 +35,7 @@ import { AiDraftModal } from "../../components/AiDraftModal";
 import { BankPickerModal } from "../../components/BankPickerModal";
 import { QuestionModal } from "../../components/QuestionModal";
 import { Toast } from "../../components/Toast.styles";
+import { ruleText, useT } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
 import {
   defaultStart,
@@ -91,13 +92,12 @@ function toDraft(q: AdminQuestion): QuestionDraft {
   };
 }
 
-const STEPS = ["Game", "Questions"];
-
 /** The two steps of the wizard; a finished step takes you back to it when `onBack` is given. */
 function Steps({ current, onBack }: { current: Step; onBack?: () => void }) {
+  const t = useT().admin.wizard;
   return (
     <Stepper>
-      {STEPS.map((label, i) => {
+      {[t.stepGame, t.stepQuestions].map((label, i) => {
         const done = i + 1 < current;
         const content = (
           <>
@@ -139,6 +139,7 @@ export default function GameWizard() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>(params.get("step") === "2" ? 2 : 1);
   const [now] = useState(() => Date.now());
+  const t = useT().admin.wizard;
 
   useEffect(() => {
     let cancelled = false;
@@ -165,7 +166,7 @@ export default function GameWizard() {
     };
   }, [id]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p>{t.loading}</p>;
   if (loadError || !club) return <p role="alert">{loadError}</p>;
 
   // Drafts, and published games that are not starting yet, can be edited (same rule as the
@@ -227,9 +228,9 @@ const DetailsFields = GameDetails.extend({
   date: z.string(),
   time: z.string(),
 })
-  .refine((v) => v.date !== "", { message: "Pick a date.", path: ["date"] })
+  .refine((v) => v.date !== "", { message: "date_required", path: ["date"] })
   .refine((v) => v.start === "manual" || v.time !== "", {
-    message: "Pick a start time.",
+    message: "time_required",
     path: ["time"],
   });
 type DetailsInput = z.input<typeof DetailsFields>;
@@ -246,6 +247,8 @@ function DetailsStep({
   onSaved: (game: AdminGame) => void;
   onDeleted: () => void;
 }) {
+  const tt = useT();
+  const t = tt.admin.wizard;
   // The form holds when the game starts; a game started by hand has only its planned day.
   const initial = toLocalInput(!game ? defaultStart() : (game.startsAt ?? game.date));
   const {
@@ -269,14 +272,7 @@ function DetailsStep({
   const [deleting, setDeleting] = useState(false);
 
   async function remove() {
-    if (
-      !game ||
-      !window.confirm(
-        "Delete this game? It is removed with its questions and the fans who joined it, and the PIN stops working. This cannot be undone.",
-      )
-    ) {
-      return;
-    }
+    if (!game || !window.confirm(t.deleteConfirm)) return;
     setServerError(null);
     setDeleting(true);
     try {
@@ -310,12 +306,14 @@ function DetailsStep({
     }
   });
 
-  const fieldError =
+  const fieldError = ruleText(
+    tt,
     errors.title?.message ??
-    errors.homeTeam?.message ??
-    errors.opponent?.message ??
-    errors.date?.message ??
-    errors.time?.message;
+      errors.homeTeam?.message ??
+      errors.opponent?.message ??
+      errors.date?.message ??
+      errors.time?.message,
+  );
 
   /** RHF props for an MUI text field: ref and the error state. */
   function field(name: "title" | "homeTeam" | "opponent" | "date" | "time") {
@@ -326,26 +324,26 @@ function DetailsStep({
   return (
     <>
       <Steps current={1} />
-      <h1>{!game ? "New game." : game.status === "draft" ? "Set up game." : "Edit game."}</h1>
+      <h1>{!game ? t.newGame : game.status === "draft" ? t.setUp : t.editGame}</h1>
       <Card onSubmit={onSubmit} noValidate>
         <Caption>
-          Game title
+          {t.gameTitle}
           <TextField {...field("title")} slotProps={{ htmlInput: { maxLength: 80 } }} />
         </Caption>
         <Caption data-half>
-          Home
+          {t.home}
           <TextField {...field("homeTeam")} slotProps={{ htmlInput: { maxLength: 60 } }} />
         </Caption>
         <Caption data-half>
-          Opponent
+          {t.opponent}
           <TextField {...field("opponent")} slotProps={{ htmlInput: { maxLength: 60 } }} />
         </Caption>
         <Caption data-half>
-          Date
+          {t.date}
           <TextField type="date" {...field("date")} />
         </Caption>
         <Segments data-half>
-          <span id="start-mode">Start</span>
+          <span id="start-mode">{t.start}</span>
           <Controller
             control={control}
             name="start"
@@ -356,22 +354,20 @@ function DetailsStep({
                 aria-labelledby="start-mode"
                 onChange={(_, next) => next && onChange(next)}
               >
-                <ToggleButton value="time">At a set time</ToggleButton>
-                <ToggleButton value="manual">Manually</ToggleButton>
+                <ToggleButton value="time">{t.atSetTime}</ToggleButton>
+                <ToggleButton value="manual">{t.manually}</ToggleButton>
               </ToggleButtonGroup>
             )}
           />
         </Segments>
         {!manual && (
           <Caption data-half>
-            Game starts at
+            {t.startsAt}
             <TextField type="time" {...field("time")} />
           </Caption>
         )}
         <Hint>
-          {manual
-            ? "You press start on game night. The big screen shows the game PIN and QR code as soon as you open it."
-            : `The game starts on the big screen at ${time || "the time you pick"}. Fans can join with the PIN or QR code before that.`}
+          {manual ? t.manualHint : t.timeHint(time)}
         </Hint>
 
         {(fieldError ?? serverError) && (
@@ -387,14 +383,14 @@ function DetailsStep({
               disabled={deleting || isSubmitting}
               onClick={() => void remove()}
             >
-              Delete game
+              {t.deleteGame}
             </DeleteButton>
           )}
           <Button variant="outlined" component={Link} to="/admin/games">
-            Cancel
+            {tt.admin.cancel}
           </Button>
           <Button type="submit" variant="contained" loading={isSubmitting} disabled={deleting}>
-            Next: questions →
+            {t.nextQuestions}
           </Button>
         </Actions>
       </Card>
@@ -423,6 +419,8 @@ function QuestionsStep({
   onBack: () => void;
   onSaved: () => void;
 }) {
+  const { admin } = useT();
+  const t = admin.wizard;
   const [modal, setModal] = useState<ModalState>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -516,7 +514,7 @@ function QuestionsStep({
           disabled={questions.length === 0}
           onClick={() => void save()}
         >
-          Save game
+          {t.saveGame}
         </Button>
       </StepRow>
       <Heading>
@@ -524,9 +522,9 @@ function QuestionsStep({
           <Eyebrow>
             {game.title} · vs {game.opponent}
           </Eyebrow>
-          <h1>Questions.</h1>
+          <h1>{t.questions}</h1>
         </div>
-        <p>{QUESTION_TIME_S} seconds per question</p>
+        <p>{t.perQuestion(QUESTION_TIME_S)}</p>
       </Heading>
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -538,21 +536,21 @@ function QuestionsStep({
         <Tools>
           <ToolCard>
             <div>
-              <h2>Write your own</h2>
-              <p>Type a question and four answers.</p>
+              <h2>{t.writeOwn}</h2>
+              <p>{t.writeOwnText}</p>
             </div>
             <Button
               variant="outlined"
               disabled={full}
               onClick={() => setModal({ kind: "edit", index: null })}
             >
-              + Write a question
+              {t.writeQuestion}
             </Button>
           </ToolCard>
           <ToolCard>
             <div>
-              <h2>Draft with AI</h2>
-              <p>Pick a topic. Keep the drafts you like.</p>
+              <h2>{t.draftAi}</h2>
+              <p>{t.draftAiText}</p>
             </div>
             <Button
               variant="contained"
@@ -561,20 +559,20 @@ function QuestionsStep({
               onClick={() => setModal({ kind: "ai" })}
             >
               <img src={sparkle} alt="" />
-              &nbsp;Draft with AI&nbsp;→
+              &nbsp;{t.draftAi}&nbsp;→
             </Button>
           </ToolCard>
           <ToolCard>
             <div>
-              <h2>Question bank</h2>
-              <p>Saved questions from past games.</p>
+              <h2>{t.bank}</h2>
+              <p>{t.bankText}</p>
             </div>
             <Button
               variant="outlined"
               disabled={full}
               onClick={() => setModal({ kind: "bank-pick" })}
             >
-              Pick from the bank →
+              {t.pickFromBank}
             </Button>
           </ToolCard>
         </Tools>
@@ -582,14 +580,14 @@ function QuestionsStep({
         <Panel>
           <PanelHead>
             <h2>
-              {questions.length} {questions.length === 1 ? "question" : "questions"}
-              {quizMs > 0 && <span> · about {formatDuration(quizMs)}</span>}
+              {admin.questionCount(questions.length)}
+              {quizMs > 0 && <span> · {admin.about(formatDuration(quizMs))}</span>}
             </h2>
             {draftState && (
               <p role="status">
-                {draftState === "saving" && "Saving draft…"}
-                {draftState === "saved" && "Draft saved."}
-                {draftState === "error" && "Could not save the draft. Check the connection."}
+                {draftState === "saving" && t.savingDraft}
+                {draftState === "saved" && t.draftSaved}
+                {draftState === "error" && t.draftFailed}
               </p>
             )}
           </PanelHead>
@@ -600,25 +598,25 @@ function QuestionsStep({
                 <p>{q.text}</p>
                 <RowTools>
                   {q.bankId ? (
-                    <Tag>Bank</Tag>
+                    <Tag>{t.bankTag}</Tag>
                   ) : (
                     <BankButton
                       size="small"
                       disabled={!!banking}
-                      aria-label={`Save question ${i + 1} to the bank`}
+                      aria-label={t.saveToBankOf(i + 1)}
                       onClick={() => void saveToBank(q)}
                     >
-                      + Save to bank
+                      {t.saveToBank}
                     </BankButton>
                   )}
                   <EditButton
-                    aria-label={`Edit question ${i + 1}`}
+                    aria-label={t.editOf(i + 1)}
                     onClick={() => setModal({ kind: "edit", index: i })}
                   >
                     <Pencil size={16} />
                   </EditButton>
                   <RemoveButton
-                    aria-label={`Remove question ${i + 1}`}
+                    aria-label={t.removeOf(i + 1)}
                     onClick={() => setQuestions(questions.filter((_, j) => j !== i))}
                   >
                     ✕
@@ -629,18 +627,18 @@ function QuestionsStep({
             {Array.from({ length: emptySlots }, (_, i) => (
               <Row key={`empty-${i}`} data-empty>
                 <span>{pad2(questions.length + i + 1)}</span>
-                <p>Empty slot</p>
+                <p>{t.emptySlot}</p>
               </Row>
             ))}
           </Rows>
-          <PanelNote>AI can get facts wrong. Read every question before the game.</PanelNote>
+          <PanelNote>{t.aiWarning}</PanelNote>
         </Panel>
       </Workspace>
 
       {modal?.kind === "edit" && (
         <QuestionModal
-          title={modal.index === null ? "New question." : "Edit question."}
-          eyebrow={`Question ${pad2(modal.index === null ? questions.length + 1 : modal.index + 1)}`}
+          title={modal.index === null ? t.newQuestion : t.editQuestion}
+          eyebrow={t.questionNo(pad2(modal.index === null ? questions.length + 1 : modal.index + 1))}
           initial={editing}
           onClose={() => setModal(null)}
           onSave={(question) => {
@@ -701,7 +699,7 @@ function QuestionsStep({
         autoHideDuration={3000}
         onClose={() => setSaved(false)}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        message="Saved to the question bank"
+        message={t.savedToBank}
       />
     </>
   );

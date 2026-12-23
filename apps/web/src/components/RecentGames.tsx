@@ -1,10 +1,12 @@
 import { Button, Table, TableBody, TableCell, TableRow } from "@mui/material";
 import { useMyGames } from "../hooks/useMyGames";
+import { useT } from "../i18n";
 import { formatDay, formatPoints, ordinal } from "../lib/format";
 import { Eyebrow, HistoryBox, Place, Points, Tonight } from "./RecentGames.styles";
 
 export function RecentGames() {
   const { items, busy, error, hasMore, loadMore } = useMyGames();
+  const t = useT();
 
   const latest = items[0];
   const today = latest?.playedAt
@@ -16,27 +18,27 @@ export function RecentGames() {
       {latest && (
         <Tonight>
           <Eyebrow>
-            {today ? "Tonight" : "Last game"} · {latest.title}
+            {today ? t.me.tonight : t.me.lastGame} · {latest.title}
           </Eyebrow>
           <div>
             {latest.rank !== null && latest.players !== null && (
               <div>
                 <Place>{ordinal(latest.rank)}</Place>
-                <small>of {latest.players} players</small>
+                <small>{t.me.ofPlayers(latest.players)}</small>
               </div>
             )}
             <div>
               <Points>{formatPoints(latest.score)}</Points>
-              <small>points</small>
+              <small>{t.me.points}</small>
             </div>
           </div>
         </Tonight>
       )}
 
-      <Eyebrow style={{ paddingTop: 22 }}>History</Eyebrow>
-      {items.length === 0 && !busy && !error && <p>No games yet.</p>}
+      <Eyebrow style={{ paddingTop: 22 }}>{t.me.history}</Eyebrow>
+      {items.length === 0 && !busy && !error && <p>{t.me.noGames}</p>}
       <HistoryBox>
-        <Table aria-label="History">
+        <Table aria-label={t.me.history}>
           <TableBody>
             {items.map((g) => (
               <TableRow key={`${g.gameId}:${g.nickname}`}>
@@ -44,7 +46,7 @@ export function RecentGames() {
                   <strong>{g.title}</strong>
                   <small>
                     {g.playedAt && formatDay(Date.parse(g.playedAt))}
-                    {g.status !== "ended" && ` · ${g.status}`}
+                    {g.status !== "ended" && ` · ${t.me.status[g.status]}`}
                   </small>
                 </TableCell>
                 <TableCell>
@@ -56,10 +58,10 @@ export function RecentGames() {
           </TableBody>
         </Table>
       </HistoryBox>
-      {error && <p role="alert">Could not load games.</p>}
+      {error && <p role="alert">{t.me.loadFailed}</p>}
       {hasMore && (
         <Button loading={busy} onClick={() => void loadMore()}>
-          Load more
+          {t.me.loadMore}
         </Button>
       )}
     </div>

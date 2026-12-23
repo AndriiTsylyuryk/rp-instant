@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { RequireRole } from "./auth/RequireRole";
+import { useT } from "./i18n";
 import { PlayerLayout } from "./layouts/PlayerLayout";
 import { ScreenLayout } from "./layouts/ScreenLayout";
 import JoinName from "./pages/JoinName";
@@ -39,8 +40,9 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const t = useT();
   return (
-    <Suspense fallback={<div className="page center">Loading…</div>}>
+    <Suspense fallback={<div className="page center">{t.loading}</div>}>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Landing />} />

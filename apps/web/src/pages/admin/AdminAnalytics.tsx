@@ -5,8 +5,9 @@ import { getAnalytics, getGameQuestions } from "../../api/admin";
 import type { Analytics, AnalyticsGame, QuestionStat } from "../../api/admin";
 import calendar from "../../assets/icons/calendar.svg";
 import chevron from "../../assets/icons/chevron-down-muted.svg";
+import { dateLocale, useT } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
-import { dayLabel, formatDay, pad2 } from "../../lib/format";
+import { dayLabel, formatDay, formatDecimal, pad2 } from "../../lib/format";
 import { Figure } from "./GameDetail.styles";
 import {
   AddLink,
@@ -48,10 +49,10 @@ import {
 const DAY = 24 * 60 * 60 * 1000;
 const PER_PAGE = 10;
 const PRESETS = [
-  { label: "30 days", days: 30 },
-  { label: "90 days", days: 90 },
-  { label: "All time", days: 3650 },
-];
+  { label: "days30", days: 30 },
+  { label: "days90", days: 90 },
+  { label: "allTime", days: 3650 },
+] as const;
 
 const toInput = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 /** The last `days` days up to today, as the values of the date fields. */
@@ -60,34 +61,37 @@ const startOfDay = (value: string) => new Date(`${value}T00:00:00`).getTime();
 const endOfDay = (value: string) => new Date(`${value}T23:59:59.999`).getTime();
 const avgRight = (g: AnalyticsGame) =>
   g.played && g.questionCount
-    ? `${((g.rightTotal / g.played)).toFixed(1)} / ${g.questionCount}`
+    ? `${formatDecimal(g.rightTotal / g.played)} / ${g.questionCount}`
     : "—";
 /** The share of the arena that played, as the game page shows it. */
 const engagement = (played: number, attendance: number) => `${Math.round((played / attendance) * 100)}%`;
-/** A count the way the browser's language writes it: 1,316 or 1 316. */
-const count = (n: number) => n.toLocaleString();
+/** A count the way the chosen language writes it: 1,316 or 1 316. */
+const count = (n: number) => n.toLocaleString(dateLocale());
 const percent = (q: QuestionStat) =>
   q.answered ? Math.round((q.right / q.answered) * 100) : 0;
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-const monthFormat = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
+const dateFormat = () => new Intl.DateTimeFormat(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
+const monthFormat = () => new Intl.DateTimeFormat(dateLocale(), { month: "short", year: "numeric" });
 
 // A stable ref: runs when the chart appears, so the newest games are the ones in view.
 const showNewest = (el: HTMLElement | null) => {
   if (el) el.scrollLeft = el.scrollWidth;
 };
 
-/** "10 Oct – 21 Nov 2026", as the browser's language writes a range. */
-function rangeLabel(from: string, to: string): string {
-  if (!from || !to) return "Pick dates"; // a cleared date field
+/** "10 Oct – 21 Nov 2026", as the chosen language writes a range; `empty` for a cleared date field. */
+function rangeLabel(from: string, to: string, empty: string): string {
+  if (!from || !to) return empty;
   const a = startOfDay(from);
   const b = startOfDay(to);
-  return a <= b ? dateFormat.formatRange(a, b) : `${dateFormat.format(a)} – ${dateFormat.format(b)}`;
+  const format = dateFormat();
+  return a <= b ? format.formatRange(a, b) : `${format.format(a)} – ${format.format(b)}`;
 }
 
 /** Keyed by the game, so another game starts from "loading" and never shows the last one's answers. */
 function QuestionsTab({ game, ready }: { game: AnalyticsGame | undefined; ready: boolean }) {
   const gameId = game?.gameId;
+  const tt = useT();
+  const t = tt.admin.analytics;
   const [questions, setQuestions] = useState<QuestionStat[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,7 +109,7 @@ function QuestionsTab({ game, ready }: { game: AnalyticsGame | undefined; ready:
   if (!game) {
     return (
       <Card>
-        <Note role={ready ? undefined : "status"}>{ready ? "No games in this period." : "Loading games…"}</Note>
+        <Note role={ready ? undefined : "status"}>{ready ? t.noGames : t.loadingGames}</Note>
       </Card>
     );
   }
@@ -120,17 +124,18 @@ function QuestionsTab({ game, ready }: { game: AnalyticsGame | undefined; ready:
       {hardest && easiest && (
         <Extremes>
           {[
-            { q: hardest, name: "Hardest", dark: true },
-            { q: easiest, name: "Easiest", dark: false },
+            { q: hardest, name: t.hardest, dark: true },
+            { q: easiest, name: t.easiest, dark: false },
           ].map(({ q, name, dark }) => (
             <Extreme key={name} data-dark={dark || undefined}>
               <strong>{percent(q)}%</strong>
               <div>
                 <span>
-                  {name} · Q{pad2(q.position)}
+                  {name} · {tt.game.q}
+                  {pad2(q.position)}
                 </span>
                 <p>{q.text}</p>
-                <small>got it right</small>
+                <small>{t.gotRight}</small>
               </div>
             </Extreme>
           ))}
@@ -138,11 +143,11 @@ function QuestionsTab({ game, ready }: { game: AnalyticsGame | undefined; ready:
       )}
       <Card>
         <AnswersHead>
-          <h2>Right answers · vs {game.opponent}</h2>
-          <span>{count(game.played)} players</span>
+          <h2>{t.rightAnswers(game.opponent)}</h2>
+          <span>{t.players(game.played, count(game.played))}</span>
         </AnswersHead>
-        {!questions && <Note role="status">Loading questions…</Note>}
-        {questions?.length === 0 && <Note>No questions in this game.</Note>}
+        {!questions && <Note role="status">{t.loadingQuestions}</Note>}
+        {questions?.length === 0 && <Note>{t.noQuestions}</Note>}
         {questions && questions.length > 0 && (
           <Answers>
             {questions.map((q) => (
@@ -158,12 +163,14 @@ function QuestionsTab({ game, ready }: { game: AnalyticsGame | undefined; ready:
           </Answers>
         )}
       </Card>
-      <Hint>◆ Questions under 30% right are worth rewording before you use them again.</Hint>
+      <Hint>{t.reword}</Hint>
     </>
   );
 }
 
 export default function AdminAnalytics() {
+  const { admin } = useT();
+  const t = admin.analytics;
   const [tab, setTab] = useState(0);
   const [from, setFrom] = useState(() => lastDays(90).from);
   const [to, setTo] = useState(() => lastDays(90).to);
@@ -197,7 +204,7 @@ export default function AdminAnalytics() {
       engagement: arena ? engagement(counted.reduce((s, g) => s + g.played, 0), arena) : null,
       counted: counted.length,
       signedUp: games.reduce((s, g) => s + g.signedUp, 0),
-      avgRight: played && questions ? `${(right / played).toFixed(1)} / ${(questions / games.length).toFixed(0)}` : "—",
+      avgRight: played && questions ? `${formatDecimal(right / played)} / ${Math.round(questions / games.length)}` : "—",
     };
   }, [games]);
   const first = games[0];
@@ -215,12 +222,12 @@ export default function AdminAnalytics() {
     <AnalyticsPage>
       <Head>
         <Heading>
-          <Eyebrow>{data && `${games.length} ${games.length === 1 ? "game" : "games"}`}</Eyebrow>
-          <Title>Analytics.</Title>
+          <Eyebrow>{data && admin.gameCount(games.length)}</Eyebrow>
+          <Title>{t.title}</Title>
         </Heading>
         <Filters>
           {tab === 2 && picked ? (
-            <GamePicker aria-label="Game" value={picked.gameId} onChange={(e) => setGameId(e.target.value)}>
+            <GamePicker aria-label={t.game} value={picked.gameId} onChange={(e) => setGameId(e.target.value)}>
               {[...games].reverse().map((g) => (
                 <option key={g.gameId} value={g.gameId}>
                   vs {g.opponent} · {dayLabel(g.startsAt, true)}
@@ -236,7 +243,7 @@ export default function AdminAnalytics() {
                 onClick={(e) => setRange(e.currentTarget)}
               >
                 <img src={calendar} alt="" width={16} height={16} />
-                {rangeLabel(from, to)}
+                {rangeLabel(from, to, t.pickDates)}
                 <img src={chevron} alt="" width={16} height={16} />
               </RangeButton>
               <RangePanel
@@ -247,8 +254,8 @@ export default function AdminAnalytics() {
                 transformOrigin={{ vertical: "top", horizontal: "right" }}
               >
                 <RangeFields>
-                  <TextField size="small" type="date" label="From" value={from} onChange={(e) => setFrom(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
-                  <TextField size="small" type="date" label="To" value={to} onChange={(e) => setTo(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
+                  <TextField size="small" type="date" label={t.from} value={from} onChange={(e) => setFrom(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
+                  <TextField size="small" type="date" label={t.to} value={to} onChange={(e) => setTo(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
                   <Presets>
                     {PRESETS.map((p) => (
                       <Button
@@ -261,7 +268,7 @@ export default function AdminAnalytics() {
                           setRange(null);
                         }}
                       >
-                        {p.label}
+                        {t[p.label]}
                       </Button>
                     ))}
                   </Presets>
@@ -274,36 +281,36 @@ export default function AdminAnalytics() {
             onChange={(_, v: number) => setTab(v)}
             variant="scrollable"
             scrollButtons={false}
-            aria-label="Analytics view"
+            aria-label={t.view}
           >
-            <Tab label="By game" />
-            <Tab label="By date" />
-            <Tab label="By question" />
-            <Tab label="By people" />
+            <Tab label={t.byGame} />
+            <Tab label={t.byDate} />
+            <Tab label={t.byQuestion} />
+            <Tab label={t.byPeople} />
           </PillTabs>
         </Filters>
       </Head>
 
       {error && <Alert severity="error">{error}</Alert>}
       {data?.truncated && (
-        <Alert severity="info">Too many games in this period, showing the first 200. Narrow the dates.</Alert>
+        <Alert severity="info">{t.truncated}</Alert>
       )}
 
       {tab === 0 && (data || !error) && (
         <Card>
-          {!data && <Note role="status">Loading games…</Note>}
-          {data && games.length === 0 && <Note>No games in this period.</Note>}
+          {!data && <Note role="status">{t.loadingGames}</Note>}
+          {data && games.length === 0 && <Note>{t.noGames}</Note>}
           {games.length > 0 && (
             <>
               <Table>
                 <thead>
                   <tr>
-                    <th scope="col">Game</th>
-                    <th scope="col">Date</th>
-                    <th scope="col">Played</th>
-                    <th scope="col">Engagement</th>
-                    <th scope="col">Signed up</th>
-                    <th scope="col">Avg right</th>
+                    <th scope="col">{t.game}</th>
+                    <th scope="col">{t.colDate}</th>
+                    <th scope="col">{t.colPlayed}</th>
+                    <th scope="col">{t.colEngagement}</th>
+                    <th scope="col">{t.colSignedUp}</th>
+                    <th scope="col">{t.colAvgRight}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -313,21 +320,21 @@ export default function AdminAnalytics() {
                       <td>{dayLabel(g.startsAt, true)}</td>
                       <td>{count(g.played)}</td>
                       <td>
-                        <Label>Engagement</Label>
+                        <Label>{t.colEngagement}</Label>
                         {g.attendance ? (
                           engagement(g.played, g.attendance)
                         ) : (
                           <>
-                            –<AddLink to={`/admin/games/${g.gameId}`}>Add attendance</AddLink>
+                            –<AddLink to={`/admin/games/${g.gameId}`}>{t.addAttendance}</AddLink>
                           </>
                         )}
                       </td>
                       <td>
-                        <Label>Signed up</Label>
+                        <Label>{t.colSignedUp}</Label>
                         {count(g.signedUp)}
                       </td>
                       <td>
-                        <Label>Avg right</Label>
+                        <Label>{t.colAvgRight}</Label>
                         {avgRight(g)}
                       </td>
                     </tr>
@@ -335,24 +342,20 @@ export default function AdminAnalytics() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td>Total</td>
+                    <td>{t.total}</td>
                     <td />
                     <td>{count(totals.played)}</td>
                     <td>
-                      <Label>Engagement</Label>
+                      <Label>{t.colEngagement}</Label>
                       {totals.engagement ?? "–"}
-                      {totals.engagement && (
-                        <Sub>
-                          {totals.counted} of {games.length} games
-                        </Sub>
-                      )}
+                      {totals.engagement && <Sub>{t.countedOf(totals.counted, games.length)}</Sub>}
                     </td>
                     <td>
-                      <Label>Signed up</Label>
+                      <Label>{t.colSignedUp}</Label>
                       {count(totals.signedUp)}
                     </td>
                     <td>
-                      <Label>Avg right</Label>
+                      <Label>{t.colAvgRight}</Label>
                       {totals.avgRight}
                     </td>
                   </tr>
@@ -361,8 +364,7 @@ export default function AdminAnalytics() {
               {pages > 1 && (
                 <Foot>
                   <p>
-                    Showing {(shownPage - 1) * PER_PAGE + 1}–{(shownPage - 1) * PER_PAGE + rows.length} of{" "}
-                    {games.length} games
+                    {t.showing((shownPage - 1) * PER_PAGE + 1, (shownPage - 1) * PER_PAGE + rows.length, games.length)}
                   </p>
                   <Pager
                     count={pages}
@@ -383,13 +385,13 @@ export default function AdminAnalytics() {
         <ByDate>
           <Chart>
             <ChartHead>
-              <h2>Players per game</h2>
-              {first?.startsAt && last?.startsAt && <span>{monthFormat.formatRange(first.startsAt, last.startsAt)}</span>}
+              <h2>{t.playersPerGame}</h2>
+              {first?.startsAt && last?.startsAt && <span>{monthFormat().formatRange(first.startsAt, last.startsAt)}</span>}
             </ChartHead>
-            {!data && <Note role="status">Loading games…</Note>}
-            {data && games.length === 0 && <Note>No games in this period.</Note>}
+            {!data && <Note role="status">{t.loadingGames}</Note>}
+            {data && games.length === 0 && <Note>{t.noGames}</Note>}
             {games.length > 0 && (
-              <ChartScroll ref={showNewest} tabIndex={0} role="region" aria-label="Players per game">
+              <ChartScroll ref={showNewest} tabIndex={0} role="region" aria-label={t.playersPerGame}>
                 <Bars>
                   {games.map((g, i) => (
                     <li key={g.gameId} data-latest={i === games.length - 1 || undefined}>
@@ -404,11 +406,11 @@ export default function AdminAnalytics() {
           </Chart>
           <Figures>
             <Figure>
-              <dt>Average per game</dt>
+              <dt>{t.averagePerGame}</dt>
               <dd>{games.length ? count(Math.round(totals.played / games.length)) : "—"}</dd>
             </Figure>
             <Figure>
-              <dt>Since first game</dt>
+              <dt>{t.sinceFirst}</dt>
               <dd>
                 {first && last && first.played
                   ? `${last.played >= first.played ? "+" : ""}${Math.round(((last.played - first.played) / first.played) * 100)}%`
@@ -416,7 +418,7 @@ export default function AdminAnalytics() {
               </dd>
             </Figure>
             <Figure>
-              <dt>Best night</dt>
+              <dt>{t.bestNight}</dt>
               <dd>{best ? formatDay(best.startsAt) : "—"}</dd>
             </Figure>
           </Figures>
@@ -429,21 +431,21 @@ export default function AdminAnalytics() {
         <>
           <Totals>
             <Figure>
-              <dt>Played</dt>
+              <dt>{t.colPlayed}</dt>
               <dd>{data ? count(totals.played) : "—"}</dd>
             </Figure>
             <Figure>
-              <dt>Signed up</dt>
+              <dt>{t.colSignedUp}</dt>
               <dd>{data ? count(totals.signedUp) : "—"}</dd>
             </Figure>
             <Figure>
-              <dt>Came back for 2+ games (all time)</dt>
+              <dt>{t.cameBack}</dt>
               <dd>{data ? count(data.cameBack) : "—"}</dd>
             </Figure>
           </Totals>
           <NoteRow>
-            <Hint>◆ Played and signed up cover the selected dates; the return count covers all games.</Hint>
-            <FansLink to="/admin/fans">See every fan →</FansLink>
+            <Hint>{t.peopleHint}</Hint>
+            <FansLink to="/admin/fans">{t.seeEveryFan}</FansLink>
           </NoteRow>
         </>
       )}

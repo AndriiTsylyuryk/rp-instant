@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Button } from "@mui/material";
 import { Nickname } from "@rp/shared";
 import { updateNicknameApi } from "../api/account";
+import { useT } from "../i18n";
 import { describeNicknameError } from "../lib/errorMessages";
 import { Group, Label, SettingsField } from "../pages/Settings.styles";
 
@@ -18,6 +19,7 @@ const Fields = z.object({ nickname: Nickname });
 
 /** The account card: a nickname that can change and the email (read-only). */
 export function NicknameForm({ current, email, onSaved }: Props) {
+  const t = useT();
   const {
     register,
     handleSubmit,
@@ -42,7 +44,7 @@ export function NicknameForm({ current, email, onSaved }: Props) {
     }
   });
 
-  const shown = errors.nickname?.message ?? serverError;
+  const shown = errors.nickname ? t.nicknameRule : serverError;
 
   return (
     <form
@@ -51,7 +53,7 @@ export function NicknameForm({ current, email, onSaved }: Props) {
       style={{ display: "flex", flexDirection: "column", flex: 1 }}
     >
       <Group>
-        <Label htmlFor="nickname">Nickname</Label>
+        <Label htmlFor="nickname">{t.nickname}</Label>
         <SettingsField
           id="nickname"
           {...register("nickname")}
@@ -60,7 +62,7 @@ export function NicknameForm({ current, email, onSaved }: Props) {
           autoComplete="nickname"
           slotProps={{ htmlInput: { maxLength: 20 } }}
         />
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t.email}</Label>
         <SettingsField id="email" value={email} disabled />
       </Group>
       <Button
@@ -70,7 +72,7 @@ export function NicknameForm({ current, email, onSaved }: Props) {
         disabled={typed.trim() === current}
         sx={{ mt: "auto" }}
       >
-        Save changes
+        {t.settings.save}
       </Button>
     </form>
   );

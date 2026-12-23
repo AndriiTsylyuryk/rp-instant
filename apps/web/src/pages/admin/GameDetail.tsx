@@ -5,9 +5,10 @@ import { Play } from "lucide-react";
 import { isStarting, START_DELAY_MS } from "@rp/shared";
 import { endGame, getGame, setAttendance, startGameNow } from "../../api/admin";
 import type { AdminGame, AdminQuestion, GameStats } from "../../api/admin";
+import { useT, type Strings } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
 import { formatTime } from "../../lib/datetime";
-import { dayLabel, formatPoints, gameName, pad2 } from "../../lib/format";
+import { dayLabel, formatDecimal, formatPoints, gameName, pad2 } from "../../lib/format";
 import Engagement from "./Engagement";
 import {
   Board,
@@ -37,7 +38,6 @@ import {
 const POLL_MS = 5000;
 const TOP_SHOWN = 5;
 const START_SECONDS = START_DELAY_MS / 1000;
-const START_CONFIRM = `Start the game now? The first question goes live in ${START_SECONDS} seconds on every phone and the big screen.`;
 
 /** The DB status switches lazily, so show what players actually see. */
 function effectiveStatus(game: AdminGame, now: number): AdminGame["status"] {
@@ -60,29 +60,31 @@ type StageContent = {
 };
 
 /** What the card says before the game, in its last seconds, and while it is live. */
-function stageOf(game: AdminGame, live: boolean, now: number): StageContent {
-  if (live) return { digits: "Live", caption: "the quiz is on" };
+function stageOf(game: AdminGame, live: boolean, now: number, admin: Strings["admin"]): StageContent {
+  const t = admin.detail;
+  const confirm = admin.startConfirm(START_SECONDS);
+  if (live) return { digits: t.live, caption: t.quizOn };
   if (game.startsAt === null) {
     return {
       digits: `${game.code.slice(0, 3)} ${game.code.slice(3)}`,
-      caption: "game PIN, already on the big screen",
-      hint: `The big screen shows the game PIN and QR code, so fans can join now. Press start and the first question goes live ${START_SECONDS} seconds later.`,
-      start: { label: "Start the game", confirm: START_CONFIRM, main: true },
+      caption: t.pinOnScreen,
+      hint: t.manualHint(START_SECONDS),
+      start: { label: t.startTheGame, confirm, main: true },
     };
   }
   if (!isStarting(game.startsAt, now)) {
     const at = formatTime(game.startsAt);
     return {
       digits: at,
-      caption: "game starts automatically",
-      hint: `The big screen shows the game PIN and QR code until then, so fans can join early. At ${at} the first question goes live on its own.`,
-      start: { label: "Start now", confirm: START_CONFIRM, main: false },
+      caption: t.startsAutomatically,
+      hint: t.scheduledHint(at),
+      start: { label: t.startNow, confirm, main: false },
     };
   }
   return {
     digits: formatTime(game.startsAt),
-    caption: "the quiz begins",
-    hint: "The big screen and the phones count the last seconds down.",
+    caption: t.quizBegins,
+    hint: t.lastSeconds,
   };
 }
 
@@ -106,6 +108,9 @@ function ClockText({ text }: { text: string }) {
  */
 export default function GameDetail() {
   const { id = "" } = useParams();
+  const tt = useT();
+  const { admin } = tt;
+  const t = admin.detail;
   const [data, setData] = useState<{
     game: AdminGame;
     questions: AdminQuestion[];
@@ -159,14 +164,14 @@ export default function GameDetail() {
             severity="error"
             action={
               <Button color="inherit" size="small" onClick={() => void load()}>
-                Try again
+                {admin.tryAgain}
               </Button>
             }
           >
             {error}
           </Alert>
         ) : (
-          <Note role="status">Loading game…</Note>
+          <Note role="status">{t.loading}</Note>
         )}
       </Page>
     );
@@ -182,19 +187,19 @@ export default function GameDetail() {
   const stage =
     game.status === "ended" || game.status === "cancelled"
       ? null
-      : stageOf(game, live, now);
+      : stageOf(game, live, now, admin);
   const today = new Date(game.date).toDateString() === new Date(now).toDateString();
   const screenUrl = `${window.location.origin}/screen/${game.screenToken}`;
   const ended = game.status === "ended";
   const date = dayLabel(game.date, true);
   // An ended game is "Quiz finished." under its date and name; the others are named by the game.
-  const eyebrow = ended ? `${date} · ${gameName(game)}` : today ? "Tonight" : date;
+  const eyebrow = ended ? `${date} · ${gameName(game)}` : today ? t.tonight : date;
 
   return (
     <Page data-done={ended || undefined}>
       <Head>
         <Eyebrow>{eyebrow}</Eyebrow>
-        <Title>{ended ? "Quiz finished." : `${gameName(game)}.`}</Title>
+        <Title>{ended ? t.finished : `${gameName(game)}.`}</Title>
       </Head>
 
       {error && <Alert severity="error">{error}</Alert>}
@@ -227,48 +232,45 @@ export default function GameDetail() {
                 color="error"
                 disabled={busy}
                 onClick={() =>
-                  void act(
-                    () => endGame(game.id),
-                    "End the game now? Players will see the final results.",
-                  )
+                  void act(() => endGame(game.id), t.endConfirm)
                 }
               >
-                End game
+                {t.endGame}
               </TextAction>
               <TextAction component="a" href={screenUrl} target="_blank" rel="noopener">
-                Open big screen
+                {admin.openBigScreen}
               </TextAction>
             </Extras>
           </Controls>
         </Stage>
       )}
 
-      {game.status === "cancelled" && <Note>This game was cancelled.</Note>}
+      {game.status === "cancelled" && <Note>{t.cancelled}</Note>}
 
       {ended && (
         <>
           {stats && (
             <Figures>
               <Figure>
-                <dt>Played</dt>
+                <dt>{t.played}</dt>
                 <dd>{stats.played}</dd>
               </Figure>
               <Figure>
-                <dt>New sign-ups</dt>
+                <dt>{t.newSignups}</dt>
                 <dd>{stats.newSignups}</dd>
               </Figure>
               <Figure>
-                <dt>Returning fans</dt>
+                <dt>{t.returning}</dt>
                 <dd>{stats.returningFans}</dd>
               </Figure>
               <Figure>
-                <dt>Anonymous</dt>
+                <dt>{t.anonymous}</dt>
                 <dd>{stats.anonymous}</dd>
               </Figure>
               <Figure>
-                <dt>Avg right</dt>
+                <dt>{t.avgRight}</dt>
                 <dd>
-                  {stats.played > 0 ? (stats.correctAnswers / stats.played).toFixed(1) : "–"} /{" "}
+                  {stats.played > 0 ? formatDecimal(stats.correctAnswers / stats.played) : "–"} /{" "}
                   {questions.length}
                 </dd>
               </Figure>
@@ -278,15 +280,14 @@ export default function GameDetail() {
             {game.finalTop && game.finalTop.length > 0 ? (
               <>
                 <Winner>
-                  <Eyebrow>Winner</Eyebrow>
+                  <Eyebrow>{tt.winner}</Eyebrow>
                   <strong>{game.finalTop[0].nickname}</strong>
                   <p>
-                    {formatPoints(game.finalTop[0].score)} points
-                    {stats?.winnerCorrect != null &&
-                      ` · ${stats.winnerCorrect} of ${questions.length} right`}
+                    {tt.points(formatPoints(game.finalTop[0].score))}
+                    {stats?.winnerCorrect != null && t.winnerRight(stats.winnerCorrect, questions.length)}
                   </p>
                 </Winner>
-                <Board aria-label="Top players">
+                <Board aria-label={t.topPlayers}>
                   {game.finalTop.slice(0, TOP_SHOWN).map((row) => (
                     <li key={row.rank}>
                       <span>{pad2(row.rank)}</span>
@@ -297,7 +298,7 @@ export default function GameDetail() {
                 </Board>
               </>
             ) : (
-              <NoScore>No players scored in this game.</NoScore>
+              <NoScore>{t.noScores}</NoScore>
             )}
             {stats && (
               <Slot>

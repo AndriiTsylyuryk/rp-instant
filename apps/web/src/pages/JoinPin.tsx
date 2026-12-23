@@ -4,6 +4,7 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert } from "@mui/material";
 import { joinGame, lookupGame } from "../api/game";
 import { useAuth } from "../auth/useAuth";
+import { useT } from "../i18n";
 import { describeJoinError } from "../lib/errorMessages";
 import { cleanPin, PIN_LENGTH } from "../lib/pin";
 import { shouldResumeGame } from "../lib/resumeGame";
@@ -19,6 +20,7 @@ export default function JoinPin() {
   const { viewer, refresh } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const t = useT();
 
   const fromLink = (params.get("code") ?? "").trim().toUpperCase();
   const { control, handleSubmit } = useForm({
@@ -78,14 +80,15 @@ export default function JoinPin() {
 
   return (
     <JoinPage>
-      <SiteNav hideActions />
+      <SiteNav hideActions languageToggle />
       <JoinStage>
         <JoinContent>
-          <JoinTitle>Enter your game PIN.</JoinTitle>
-          <Lead>You will find it on the big screen at the game.</Lead>
+          <JoinTitle>{t.join.title}</JoinTitle>
+          <Lead>{t.join.lead}</Lead>
           <PinCard onSubmit={(e) => void onSubmit(e)}>
             <PinBoxes
               {...codeField}
+              aria-label={t.join.pin}
               inputRef={ref}
               onChange={(e) => onChange(cleanPin(e.target.value))}
               invalid={!!error}
@@ -103,7 +106,7 @@ export default function JoinPin() {
               loadingPosition="end"
               endIcon={<span aria-hidden>→</span>}
             >
-              {error ? "Try again" : "Join game"}
+              {error ? t.join.tryAgain : t.join.join}
             </LimeButton>
           </PinCard>
         </JoinContent>

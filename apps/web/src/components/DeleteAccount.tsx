@@ -4,6 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { deleteAccountApi } from "../api/account";
 import { useAuth } from "../auth/useAuth";
+import { useT } from "../i18n";
 import { describeAccountError } from "../lib/errorMessages";
 import { Card, CardTitle, Field, Muted } from "./fanScreen.styles";
 import { GoogleButton } from "./GoogleButton";
@@ -11,6 +12,7 @@ import { GoogleButton } from "./GoogleButton";
 export function DeleteAccount() {
   const { refresh } = useAuth();
   const navigate = useNavigate();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const { register, handleSubmit, control } = useForm({
     defaultValues: { password: "" },
@@ -35,7 +37,7 @@ export function DeleteAccount() {
   if (!open) {
     return (
       <Button color="error" onClick={() => setOpen(true)}>
-        Delete account
+        {t.settings.deleteAccount}
       </Button>
     );
   }
@@ -45,17 +47,13 @@ export function DeleteAccount() {
       sx={{ mt: 2 }}
       onSubmit={(e) => void handleSubmit(({ password }) => run({ password }))(e)}
     >
-      <CardTitle>Delete account</CardTitle>
-      <Muted>
-        Your account and email will be permanently deleted. Nicknames and scores
-        in past games stay in those games' results, no longer linked to you.
-        Confirm with your password or with Google.
-      </Muted>
+      <CardTitle>{t.settings.deleteAccount}</CardTitle>
+      <Muted>{t.settings.deleteText}</Muted>
       <Field
         type="password"
-        placeholder="Password"
+        placeholder={t.password}
         autoComplete="current-password"
-        slotProps={{ htmlInput: { "aria-label": "Password" } }}
+        slotProps={{ htmlInput: { "aria-label": t.password } }}
         {...register("password")}
       />
       <Button
@@ -65,14 +63,14 @@ export function DeleteAccount() {
         loading={busy}
         disabled={password === ""}
       >
-        Delete with password
+        {t.settings.deleteWithPassword}
       </Button>
       <GoogleButton
         onCredential={(credential) => void run({ credential })}
-        onError={() => setError("Google sign-in is unavailable.")}
+        onError={() => setError(t.googleUnavailable)}
       />
       {error && <Alert severity="error">{error}</Alert>}
-      <Button onClick={() => setOpen(false)}>Cancel</Button>
+      <Button onClick={() => setOpen(false)}>{t.cancel}</Button>
     </Card>
   );
 }

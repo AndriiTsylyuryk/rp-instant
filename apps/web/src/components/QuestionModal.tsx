@@ -5,6 +5,7 @@ import { Alert, Button } from "@mui/material";
 import { QUESTION_OPTION_COUNT, QuestionFields } from "@rp/shared";
 import { TOPICS } from "../api/admin";
 import type { QuestionDraft, Topic } from "../api/admin";
+import { ruleText, useT } from "../i18n";
 import { describeAdminError } from "../lib/adminErrors";
 import { Modal } from "./Modal";
 import { Actions, Caps, Field, Group } from "./Modal.styles";
@@ -45,6 +46,9 @@ export function QuestionModal({
   onDelete,
   onClose,
 }: Props) {
+  const tt = useT();
+  const { admin } = tt;
+  const t = admin.question;
   const {
     register,
     control,
@@ -68,11 +72,14 @@ export function QuestionModal({
   const busy = isSubmitting || deleting;
 
   const fieldError =
-    errors.text?.message ??
-    (errors.correctOption ? "Select the correct answer." : undefined) ??
-    errors.options?.message ??
-    errors.options?.root?.message ??
-    errors.options?.find?.((o) => o?.message)?.message;
+    ruleText(tt, errors.text?.message) ??
+    (errors.correctOption ? t.selectCorrect : undefined) ??
+    ruleText(
+      tt,
+      errors.options?.message ??
+        errors.options?.root?.message ??
+        errors.options?.find?.((o) => o?.message)?.message,
+    );
 
   // MUI's TextField takes the DOM node as `inputRef`, not `ref`.
   const input = (name: "text" | `options.${number}`) => {
@@ -114,7 +121,7 @@ export function QuestionModal({
       <Form onSubmit={onSubmit} noValidate>
         {topic !== undefined && (
           <Group>
-            <Caps htmlFor="question-topic">Topic</Caps>
+            <Caps htmlFor="question-topic">{t.topic}</Caps>
             <Field
               id="question-topic"
               select
@@ -122,9 +129,9 @@ export function QuestionModal({
               onChange={(e) => setTopicValue(e.target.value as Topic)}
               slotProps={{ select: { native: true } }}
             >
-              {TOPICS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {TOPICS.map((value) => (
+                <option key={value} value={value}>
+                  {admin.topics[value]}
                 </option>
               ))}
             </Field>
@@ -134,17 +141,17 @@ export function QuestionModal({
         <QuestionField
           multiline
           fullWidth
-          placeholder="Question"
+          placeholder={t.question}
           {...input("text")}
-          slotProps={{ htmlInput: { maxLength: 300, "aria-label": "Question" } }}
+          slotProps={{ htmlInput: { maxLength: 300, "aria-label": t.question } }}
         />
 
         <Group role="group" aria-labelledby="question-answers">
           <AnswersHead>
             <Caps as="span" id="question-answers">
-              Answers · always {QUESTION_OPTION_COUNT}
+              {t.answersAlways(QUESTION_OPTION_COUNT)}
             </Caps>
-            <p>Type in each. Mark one as right.</p>
+            <p>{t.answersHint}</p>
           </AnswersHead>
           {Array.from({ length: QUESTION_OPTION_COUNT }, (_, i) => {
             const letter = String.fromCharCode(65 + i);
@@ -153,20 +160,20 @@ export function QuestionModal({
               <Row key={i} data-right={right || undefined}>
                 <Letter aria-hidden>{letter}</Letter>
                 <Field
-                  placeholder={`Answer ${letter}`}
+                  placeholder={t.answer(letter)}
                   {...input(`options.${i}`)}
                   slotProps={{
-                    htmlInput: { maxLength: 100, "aria-label": `Answer ${letter}` },
+                    htmlInput: { maxLength: 100, "aria-label": t.answer(letter) },
                   }}
                 />
                 {/* Controlled: RHF's radio handling mishandles a numeric value. */}
                 <RightButton
                   variant={right ? "contained" : "outlined"}
                   aria-pressed={right}
-                  aria-label={`Answer ${letter}: ${right ? "right answer" : "mark as right"}`}
+                  aria-label={t.rightAria(letter, right)}
                   onClick={() => setValue("correctOption", i)}
                 >
-                  {right ? "✓ Right answer" : "Mark as right"}
+                  {right ? t.rightAnswer : t.markRight}
                 </RightButton>
               </Row>
             );
@@ -184,11 +191,11 @@ export function QuestionModal({
               disabled={busy}
               onClick={() => void onDeleteClick()}
             >
-              Delete
+              {admin.delete}
             </DeleteButton>
           )}
           <Button variant="outlined" onClick={onClose}>
-            Cancel
+            {admin.cancel}
           </Button>
           <Button
             type="submit"
@@ -196,7 +203,7 @@ export function QuestionModal({
             loading={isSubmitting}
             disabled={busy}
           >
-            Save
+            {admin.save}
           </Button>
         </Actions>
       </Form>

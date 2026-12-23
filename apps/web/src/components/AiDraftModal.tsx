@@ -3,6 +3,7 @@ import { Alert, Button } from "@mui/material";
 import { aiDraftQuestions } from "../api/admin";
 import type { QuestionDraft } from "../api/admin";
 import pencil from "../assets/icons/pencil.svg";
+import { useT } from "../i18n";
 import { describeAdminError } from "../lib/adminErrors";
 import {
   BoxOff,
@@ -30,6 +31,8 @@ type Props = {
 };
 
 export function AiDraftModal({ room, existing, addLabel, onAdd, onClose }: Props) {
+  const { admin } = useT();
+  const t = admin.ai;
   const maxCount = Math.max(1, Math.min(MAX_COUNT, room));
   const [count, setCount] = useState(Math.min(5, maxCount));
   const [drafts, setDrafts] = useState<QuestionDraft[] | null>(null);
@@ -59,9 +62,9 @@ export function AiDraftModal({ room, existing, addLabel, onAdd, onClose }: Props
 
   if (drafts === null) {
     return (
-      <Modal title="Draft questions with AI" onClose={onClose}>
+      <Modal title={t.title} onClose={onClose}>
         <Group>
-          <Caps htmlFor="ai-count">How many questions (1–{maxCount})</Caps>
+          <Caps htmlFor="ai-count">{t.howMany(maxCount)}</Caps>
           <Field
             id="ai-count"
             type="number"
@@ -75,18 +78,14 @@ export function AiDraftModal({ room, existing, addLabel, onAdd, onClose }: Props
             slotProps={{ htmlInput: { min: 1, max: maxCount } }}
           />
         </Group>
-        <Note>
-          Questions are about your club&apos;s sport, in your club&apos;s
-          language. AI can make mistakes: check every question and answer
-          before you use it.
-        </Note>
+        <Note>{t.note}</Note>
         {error && <Alert severity="error">{error}</Alert>}
         <Actions>
           <Button variant="outlined" onClick={onClose}>
-            Cancel
+            {admin.cancel}
           </Button>
           <Button variant="contained" loading={busy} onClick={() => void generate()}>
-            Generate
+            {t.generate}
           </Button>
         </Actions>
       </Modal>
@@ -96,12 +95,12 @@ export function AiDraftModal({ room, existing, addLabel, onAdd, onClose }: Props
   const chosen = drafts.filter((_, i) => picked[i]).slice(0, room);
   const label = addLabel
     ? `${addLabel} (${chosen.length})`
-    : `Add ${chosen.length} ${chosen.length === 1 ? "question" : "questions"}`;
+    : t.add(chosen.length);
 
   return (
     <Modal
-      title="Keep the ones you like."
-      eyebrow={`Draft with AI · ${drafts.length} ${drafts.length === 1 ? "draft" : "drafts"}`}
+      title={t.keep}
+      eyebrow={t.eyebrow(drafts.length)}
       width={720}
       onClose={onClose}
     >
@@ -118,18 +117,18 @@ export function AiDraftModal({ room, existing, addLabel, onAdd, onClose }: Props
               />
               <span>
                 <strong>{q.text}</strong>
-                <small>Right answer: {q.options[q.correctOption]}</small>
+                <small>{t.rightAnswer(q.options[q.correctOption])}</small>
               </span>
             </label>
-            <EditButton aria-label={`Edit: ${q.text}`} onClick={() => setEditing(i)}>
+            <EditButton aria-label={t.editOf(q.text)} onClick={() => setEditing(i)}>
               <img src={pencil} alt="" width={16} height={16} />
             </EditButton>
           </Draft>
         ))}
       </Drafts>
-      {drafts.length === 0 && <Note>No questions left.</Note>}
+      {drafts.length === 0 && <Note>{t.noneLeft}</Note>}
 
-      <Note>◆ AI can get facts wrong. Check the right answers before you add them.</Note>
+      <Note>{t.checkWarning}</Note>
 
       {error && <Alert severity="error">{error}</Alert>}
 
@@ -140,7 +139,7 @@ export function AiDraftModal({ room, existing, addLabel, onAdd, onClose }: Props
           endIcon={<span aria-hidden>↻</span>}
           onClick={() => void generate()}
         >
-          Draft again
+          {t.again}
         </Button>
         <Button
           variant="contained"
@@ -153,7 +152,7 @@ export function AiDraftModal({ room, existing, addLabel, onAdd, onClose }: Props
 
       {editing !== null && (
         <QuestionModal
-          title="Edit question."
+          title={admin.wizard.editQuestion}
           initial={drafts[editing]}
           onClose={() => setEditing(null)}
           onSave={(question) => {

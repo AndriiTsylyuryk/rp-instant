@@ -9,6 +9,7 @@ import { Nickname } from "@rp/shared";
 import type { AuthCollection, Viewer } from "@rp/shared";
 import { isApiError } from "../api/http";
 import { useAuth } from "../auth/useAuth";
+import { useT } from "../i18n";
 import { describeAuthError } from "../lib/errorMessages";
 import {
   completeGoogleSignup,
@@ -22,18 +23,17 @@ import { Card, CardTitle, ErrorIcon, Field, Stack } from "./fanScreen.styles";
 import { GoogleButton } from "./GoogleButton";
 import { Consent as ConsentLabel, Divider } from "./LoginForm.styles";
 
-const Email = z.email("Enter a valid email.");
-const Consent = z
-  .boolean()
-  .refine((v) => v, "Please agree to the processing of personal data.");
+// The messages are the dictionary's, picked by the field (see `fieldError`).
+const Email = z.email();
+const Consent = z.boolean().refine((v) => v);
 
 const LoginFields = z.object({
   email: Email,
-  password: z.string().min(1, "Enter your password."),
+  password: z.string().min(1),
 });
 const SignupFields = z.object({
   email: Email,
-  password: z.string().min(8, "Password must be at least 8 characters.").max(71),
+  password: z.string().min(8).max(71),
   nickname: Nickname,
   consent: Consent,
 });
@@ -67,6 +67,7 @@ export function LoginForm({
   onDone,
 }: Props) {
   const { viewer, setViewer } = useAuth();
+  const t = useT();
   // A guest who played keeps the nickname they chose when they sign up.
   const guestNickname =
     viewer?.kind === "guest" ? viewer.participant.nickname : "";
@@ -179,6 +180,15 @@ export function LoginForm({
     </Alert>
   );
 
+  function fieldError(name: "email" | "nickname" | "password") {
+    const error = errors[name];
+    if (!error) return undefined;
+    if (name === "email") return t.auth.emailRule;
+    if (name === "nickname") return t.nicknameRule;
+    if (mode !== "signup") return t.auth.passwordRequired;
+    return error.type === "too_big" ? t.auth.passwordTooLong : t.auth.passwordRule;
+  }
+
   /** RHF props for an MUI field: ref, error text and accessible name. */
   function field(name: "email" | "nickname" | "password", label: string) {
     const { ref, ...props } = form.register(name);
@@ -186,7 +196,7 @@ export function LoginForm({
       ...props,
       inputRef: ref,
       error: !!errors[name],
-      helperText: errors[name]?.message,
+      helperText: fieldError(name),
       placeholder: label,
       slotProps: { htmlInput: { "aria-label": label } },
     };
@@ -195,19 +205,17 @@ export function LoginForm({
   if (verifyEmail) {
     return (
       <Stack>
-        <Typography variant="h1">Check your email.</Typography>
+        <Typography variant="h1">{t.auth.checkEmail}</Typography>
         {serverError}
         <Card as="section">
-          <p>
-            We sent a verification link to {verifyEmail}. Open it, then log in.
-          </p>
-          {resent && <p role="status">Link sent again.</p>}
+          <p>{t.auth.sentLink(verifyEmail)}</p>
+          {resent && <p role="status">{t.auth.sentAgain}</p>}
           <Button
             variant="outlined"
             loading={busy}
             onClick={() => void onResend()}
           >
-            Resend email
+            {t.auth.resend}
           </Button>
           <Button
             size="medium"
@@ -217,7 +225,7 @@ export function LoginForm({
               setError(null);
             }}
           >
-            Back to log in
+            {t.auth.backToLogIn}
           </Button>
         </Card>
       </Stack>
@@ -228,7 +236,7 @@ export function LoginForm({
     const { ref, ...nickname } = googleForm.register("nickname");
     return (
       <Stack>
-        <Typography variant="h1">Finish signing up.</Typography>
+        <Typography variant="h1">{t.auth.finish}</Typography>
         {serverError}
         <Card onSubmit={(e) => void onCompleteGoogle(e)} noValidate>
           <CardTitle>{pending.email}</CardTitle>
@@ -236,28 +244,28 @@ export function LoginForm({
             {...nickname}
             inputRef={ref}
             error={!!googleErrors.nickname}
-            helperText={googleErrors.nickname?.message}
-            placeholder="Nickname"
+            helperText={googleErrors.nickname && t.nicknameRule}
+            placeholder={t.nickname}
             sx={lockedLook}
             slotProps={{
               htmlInput: {
-                "aria-label": "Nickname",
+                "aria-label": t.nickname,
                 maxLength: 20,
                 readOnly: !!guestNickname,
               },
             }}
           />
           <ConsentLabel>
-            <input type="checkbox" {...googleForm.register("consent")} />I
-            consent to the processing of personal data
+            <input type="checkbox" {...googleForm.register("consent")} />
+            {t.auth.consent}
           </ConsentLabel>
           {googleErrors.consent && (
             <Typography role="alert" color="error" variant="body2">
-              {googleErrors.consent.message}
+              {t.auth.consentRule}
             </Typography>
           )}
           <Button type="submit" variant="contained" loading={busy}>
-            Create account
+            {t.auth.createAccount}
           </Button>
           <Button
             size="medium"
@@ -266,7 +274,7 @@ export function LoginForm({
               setError(null);
             }}
           >
-            Cancel
+            {t.cancel}
           </Button>
         </Card>
       </Stack>
@@ -278,7 +286,7 @@ export function LoginForm({
   return (
     <Stack>
       <Typography variant="h1">
-        {isFan ? "Log in or sign up." : "Admin sign in."}
+        {isFan ? t.auth.fanTitle : t.auth.adminTitle}
       </Typography>
       {serverError}
       <Card onSubmit={(e) => void onSubmit(e)} noValidate>
@@ -286,20 +294,20 @@ export function LoginForm({
           <>
             <GoogleButton
               onCredential={onGoogleCredential}
-              onError={() => setError("Google sign-in is unavailable.")}
+              onError={() => setError(t.googleUnavailable)}
             />
-            <Divider>OR</Divider>
+            <Divider>{t.auth.or}</Divider>
           </>
         )}
 
-        <Field type="email" autoComplete="email" {...field("email", "Email")} />
+        <Field type="email" autoComplete="email" {...field("email", t.email)} />
         {signup && (
           <Field
-            {...field("nickname", "Nickname")}
+            {...field("nickname", t.nickname)}
             sx={lockedLook}
             slotProps={{
               htmlInput: {
-                "aria-label": "Nickname",
+                "aria-label": t.nickname,
                 maxLength: 20,
                 readOnly: !!guestNickname,
               },
@@ -309,23 +317,23 @@ export function LoginForm({
         <Field
           type="password"
           autoComplete={signup ? "new-password" : "current-password"}
-          {...field("password", "Password")}
+          {...field("password", t.password)}
         />
 
         {signup && (
           <ConsentLabel>
-            <input type="checkbox" {...form.register("consent")} />I consent to
-            the processing of personal data
+            <input type="checkbox" {...form.register("consent")} />
+            {t.auth.consent}
           </ConsentLabel>
         )}
         {signup && errors.consent && (
           <Typography role="alert" color="error" variant="body2">
-            {errors.consent.message}
+            {t.auth.consentRule}
           </Typography>
         )}
 
         <Button type="submit" variant="contained" loading={busy}>
-          {signup ? "Sign up" : "Log in"}
+          {signup ? t.auth.signUp : t.logIn}
         </Button>
 
         {isFan && (
@@ -337,12 +345,12 @@ export function LoginForm({
               setMode(signup ? "login" : "signup");
             }}
           >
-            {signup ? "I already have an account" : "Create an account"}
+            {signup ? t.auth.haveAccount : t.createAccount}
           </Button>
         )}
         {!isFan && (
           <Button size="medium" component={Link} to="/admin/reset-password">
-            Forgot password?
+            {t.auth.forgot}
           </Button>
         )}
       </Card>

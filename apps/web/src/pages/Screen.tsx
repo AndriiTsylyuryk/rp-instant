@@ -6,6 +6,7 @@ import { RankRows } from "../components/RankRows";
 import { ScreenFrame } from "../components/ScreenFrame";
 import { ScreenQuestion } from "../components/ScreenQuestion";
 import { useGameSocket } from "../hooks/useGameSocket";
+import { FixedLang, useT } from "../i18n";
 import { screenStepOf, screenWake } from "../lib/screenTimeline";
 import { colors } from "../theme/theme";
 import { QUESTION_TIME_S, START_DELAY_MS } from "@rp/shared";
@@ -30,12 +31,22 @@ export default function Screen() {
   // The screen opens with an unguessable token, not the join code.
   const { token = "" } = useParams();
   const { state, error } = useGameSocket<ScreenState>(token, screenWake);
+  return (
+    // The whole venue reads one language: the club's, set in Settings. Until the game loads, this device's.
+    <FixedLang.Provider value={state?.game.locale ?? null}>
+      <ScreenView state={state} error={error} />
+    </FixedLang.Provider>
+  );
+}
+
+function ScreenView({ state, error }: { state: ScreenState | null; error: unknown }) {
+  const t = useT();
   const step = state ? screenStepOf(state, state.game.schedule) : null;
 
   if (error && !state)
     return (
       <ScreenFrame>
-        <h1>Game not found</h1>
+        <h1>{t.screen.notFound}</h1>
       </ScreenFrame>
     );
   if (!state)
@@ -57,7 +68,7 @@ export default function Screen() {
       // Fans can join from the moment the game is published. The ring counts down to a set
       // start; a game started by hand has none until the manager presses start.
       return (
-        <ScreenFrame meta={`${state.players} playing`}>
+        <ScreenFrame meta={t.screen.playing(state.players)}>
           <Lobby>
             <LobbyInfo>
               <div>
@@ -81,7 +92,7 @@ export default function Screen() {
                 </Countdown>
               )}
               <div>
-                <Label>Game PIN</Label>
+                <Label>{t.join.pin}</Label>
                 <Pin>
                   {state.joinCode.slice(0, 3)} {state.joinCode.slice(3)}
                 </Pin>
@@ -96,11 +107,11 @@ export default function Screen() {
                   marginSize={4}
                   fgColor={colors.ink}
                   bgColor={colors.white}
-                  title="QR code to join the game"
+                  title={t.screen.qrTitle}
                 />
               </QrCard>
               <div>
-                <Label>Or go to</Label>
+                <Label>{t.screen.orGoTo}</Label>
                 <strong>{window.location.host}/join</strong>
               </div>
             </Join>
@@ -135,12 +146,10 @@ export default function Screen() {
       // The first 10 s of a pause show the right answer, the rest the top 5.
       if (step?.type === "reveal") return <ScreenReveal state={state} index={phase.index} />;
       return (
-        <ScreenFrame meta={`${state.players} playing`}>
+        <ScreenFrame meta={t.screen.playing(state.players)}>
           <TopBody>
-            <Label>
-              After question {phase.index + 1} of {state.questionCount}
-            </Label>
-            <Headline>Current top 5</Headline>
+            <Label>{t.screen.afterQuestion(phase.index + 1, state.questionCount)}</Label>
+            <Headline>{t.screen.top5}</Headline>
             <RankRows rows={state.top} List={Rows} />
           </TopBody>
         </ScreenFrame>

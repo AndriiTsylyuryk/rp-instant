@@ -8,11 +8,10 @@ type GameRow = {
   title: string;
   home_team: string | null;
   opponent: string | null;
-  // The venue is the club's (a game has none of its own), read with the game via `expand: "club"`.
-  expand?: { club?: { stadium: string | null } };
+  // The venue and the language are the club's (a game has neither of its own), read with the game via `expand: "club"`.
+  expand?: { club?: { stadium: string | null; locale: string } };
   join_code: string;
   status: "draft" | "lobby" | "live" | "ended" | "cancelled";
-  locale: "et" | "en";
   starts_at: string;
   manual_start: boolean;
   ended_at: string | null;
@@ -31,7 +30,8 @@ export type Game = {
   stadium: string;
   code: string;
   status: GameRow["status"];
-  locale: GameRow["locale"];
+  /** The club's Settings language: the language of its questions and of the big screen. */
+  locale: "et" | "en";
   startsAt: number | null;
   /** When the game was ended (by the schedule, or early by the manager); null while it runs. */
   endedAt: number | null;
@@ -53,7 +53,7 @@ function toGame(row: GameRow): Game {
     stadium: row.expand?.club?.stadium ?? "",
     code: row.join_code,
     status: row.status,
-    locale: row.locale,
+    locale: row.expand?.club?.locale === "en" ? "en" : "et",
     // A game the manager starts by hand has no start time until start-now: its starts_at is only
     // the planned day (for the games list), and must never be read as a time to start at.
     startsAt:

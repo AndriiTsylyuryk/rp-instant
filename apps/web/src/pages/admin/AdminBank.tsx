@@ -13,6 +13,7 @@ import sparkle from "../../assets/sparkle.svg";
 import { AiDraftModal } from "../../components/AiDraftModal";
 import { QuestionModal } from "../../components/QuestionModal";
 import { Toast } from "../../components/Toast.styles";
+import { useT } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
 import { dayLabel } from "../../lib/format";
 import {
@@ -50,6 +51,8 @@ const SEARCH_DELAY_MS = 300;
 
 /** Question bank tab: topic filter, search, create, edit, remove. One page of 10 at a time. */
 export default function AdminBank() {
+  const { admin } = useT();
+  const t = admin.bank;
   const [page, setPage] = useState(1);
   const [topic, setTopic] = useState<Topic | "">("");
   const [query, setQuery] = useState("");
@@ -99,10 +102,10 @@ export default function AdminBank() {
   }, [query]);
 
   async function remove(item: BankItem) {
-    if (!window.confirm("Remove this question from the bank?")) return;
+    if (!window.confirm(t.removeConfirm)) return;
     try {
       await archiveBankItem(item.id);
-      setToast({ open: true, text: "Question removed" });
+      setToast({ open: true, text: t.removed });
       await load();
       // The button that was pressed is gone: keep the keyboard in the card.
       card.current?.focus();
@@ -126,8 +129,7 @@ export default function AdminBank() {
           }),
         ),
       );
-      const count = drafts.length;
-      setToast({ open: true, text: `${count} ${count === 1 ? "question" : "questions"} added` });
+      setToast({ open: true, text: t.added(drafts.length) });
     } catch (err) {
       setError(describeAdminError(err));
     }
@@ -140,16 +142,16 @@ export default function AdminBank() {
     <Page>
       <Head>
         <Heading>
-          <Eyebrow>{data && `${data.totalItems} ${filtered ? "found" : "saved"}`}</Eyebrow>
-          <Title>Question bank.</Title>
+          <Eyebrow>{data && (filtered ? t.found(data.totalItems) : t.saved(data.totalItems))}</Eyebrow>
+          <Title>{t.title}</Title>
         </Heading>
         <Buttons>
           <WriteButton variant="outlined" onClick={() => setModal({ kind: "new" })}>
-            <span aria-hidden>+</span> Write a question
+            <span aria-hidden>+</span> {t.writeQuestion}
           </WriteButton>
           <AiButton variant="contained" onClick={() => setAiOpen(true)}>
             <img src={sparkle} alt="" width={16} height={16} />
-            Draft with AI
+            {t.draftAi}
             <span aria-hidden>→</span>
           </AiButton>
         </Buttons>
@@ -161,7 +163,7 @@ export default function AdminBank() {
           action={
             data ? undefined : (
               <Button color="inherit" size="small" onClick={() => void load()}>
-                Try again
+                {admin.tryAgain}
               </Button>
             )
           }
@@ -172,51 +174,45 @@ export default function AdminBank() {
 
       <Card ref={card} tabIndex={-1}>
         <Toolbar role="search" onSubmit={(e) => e.preventDefault()}>
-          <Filters role="group" aria-label="Topic">
-            {FILTERS.map((t) => (
+          <Filters role="group" aria-label={t.topic}>
+            {FILTERS.map((value) => (
               <Filter
-                key={t || "all"}
+                key={value || "all"}
                 type="button"
-                aria-pressed={topic === t}
+                aria-pressed={topic === value}
                 onClick={() => {
-                  setTopic(t);
+                  setTopic(value);
                   setPage(1);
                 }}
               >
-                {topic === t && <span aria-hidden>✓ </span>}
-                {t || "all"}
+                {topic === value && <span aria-hidden>✓ </span>}
+                {value ? admin.topics[value] : admin.allTopics}
               </Filter>
             ))}
           </Filters>
           <Search
             type="search"
             value={query}
-            placeholder="Search questions"
+            placeholder={t.search}
             onChange={(e) => setQuery(e.target.value)}
-            slotProps={{ input: { "aria-label": "Search questions" } }}
+            slotProps={{ input: { "aria-label": t.search } }}
           />
         </Toolbar>
 
-        {!data && !error && <Note role="status">Loading questions…</Note>}
-        {data && data.items.length === 0 && (
-          <Note>
-            {filtered
-              ? "No questions match."
-              : "No questions yet. Write one, or build a game: every question you save there lands here."}
-          </Note>
-        )}
+        {!data && !error && <Note role="status">{t.loading}</Note>}
+        {data && data.items.length === 0 && <Note>{filtered ? t.noMatch : t.none}</Note>}
 
         {data && data.items.length > 0 && (
           <>
             <Table>
               <thead>
                 <tr>
-                  <th scope="col">Question · right answer</th>
-                  <th scope="col">Topic</th>
-                  <th scope="col">Used</th>
-                  <th scope="col">Last used</th>
+                  <th scope="col">{t.colQuestion}</th>
+                  <th scope="col">{t.colTopic}</th>
+                  <th scope="col">{t.colUsed}</th>
+                  <th scope="col">{t.colLastUsed}</th>
                   <th scope="col">
-                    <Hidden>Actions</Hidden>
+                    <Hidden>{t.actions}</Hidden>
                   </th>
                 </tr>
               </thead>
@@ -226,35 +222,35 @@ export default function AdminBank() {
                     <td>
                       <Question>{item.text}</Question>
                       <Answer>
-                        <Hidden>Right answer: </Hidden>
+                        <Hidden>{t.rightAnswer}</Hidden>
                         <span aria-hidden>✓ </span>
                         {item.options[item.correctOption]}
                       </Answer>
                     </td>
-                    <td>{item.topic ? <TopicPill>{item.topic}</TopicPill> : "—"}</td>
+                    <td>{item.topic ? <TopicPill>{admin.topics[item.topic]}</TopicPill> : "—"}</td>
                     <td>
-                      <Label>Used</Label>
+                      <Label>{t.colUsed}</Label>
                       {item.usedCount}×
                     </td>
                     <td>
-                      <Label>Last used</Label>
+                      <Label>{t.colLastUsed}</Label>
                       {dayLabel(item.lastUsedAt)}
                     </td>
                     <td>
                       <Actions>
                         <EditButton
                           type="button"
-                          aria-label={`Edit: ${item.text}`}
+                          aria-label={t.editOf(item.text)}
                           onClick={() => setModal({ kind: "edit", item })}
                         >
                           <img src={pencil} alt="" width={16} height={16} />
                         </EditButton>
                         <RemoveButton
                           type="button"
-                          aria-label={`Remove: ${item.text}`}
+                          aria-label={t.removeOf(item.text)}
                           onClick={() => void remove(item)}
                         >
-                          Remove
+                          {admin.remove}
                         </RemoveButton>
                       </Actions>
                     </td>
@@ -264,10 +260,7 @@ export default function AdminBank() {
             </Table>
 
             <Foot>
-              <p>
-                {data.totalItems} {data.totalItems === 1 ? "question" : "questions"} · every
-                question you save while building a game lands here
-              </p>
+              <p>{t.foot(data.totalItems)}</p>
               {data.totalPages > 1 && (
                 <Pager
                   count={data.totalPages}
@@ -285,7 +278,7 @@ export default function AdminBank() {
 
       {modal && (
         <QuestionModal
-          title={modal.kind === "new" ? "New bank question." : "Edit question."}
+          title={modal.kind === "new" ? t.newQuestion : t.editQuestion}
           initial={
             modal.kind === "edit"
               ? {
@@ -315,7 +308,7 @@ export default function AdminBank() {
               });
             }
             setModal(null);
-            setToast({ open: true, text: "Question saved" });
+            setToast({ open: true, text: t.questionSaved });
             await load();
           }}
         />
@@ -325,7 +318,7 @@ export default function AdminBank() {
         <AiDraftModal
           room={10} // the most the AI drafts at once
           existing={data?.items.map((item) => item.text) ?? []}
-          addLabel="Add to bank"
+          addLabel={t.addToBank}
           onClose={() => setAiOpen(false)}
           onAdd={(drafts) => void addDrafts(drafts)}
         />
@@ -334,7 +327,7 @@ export default function AdminBank() {
       <Toast
         open={toast.open}
         autoHideDuration={2500}
-        onClose={() => setToast((t) => ({ ...t, open: false }))}
+        onClose={() => setToast((shown) => ({ ...shown, open: false }))}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
         message={toast.text}
       />

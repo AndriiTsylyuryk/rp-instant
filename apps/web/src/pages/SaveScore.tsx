@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { skipLogin } from "../api/game";
 import { useAuth } from "../auth/useAuth";
 import { CONTACT_EMAIL } from "../lib/contact";
+import { Bold } from "../i18n/Bold";
+import { useT } from "../i18n";
 import { formatPoints } from "../lib/format";
 import { ClubButton, ClubCard, Eyebrow, Lead, NotNow, Root } from "./SaveScore.styles";
 
@@ -15,6 +17,7 @@ type Props = {
 /** The step after the final table: a guest is asked to save the score. */
 export function SaveScore({ score, onSkip }: Props) {
   const { viewer, refresh } = useAuth();
+  const t = useT();
   const [skipping, setSkipping] = useState(false);
   const [error, setError] = useState(false);
 
@@ -38,36 +41,35 @@ export function SaveScore({ score, onSkip }: Props) {
 
   return (
     <Root>
-      <Typography variant="h1">Don't lose this score.</Typography>
+      <Typography variant="h1">{t.save.title}</Typography>
       <Lead>
-        Sign up to keep tonight's <strong>{formatPoints(score)} points</strong>{" "}
-        and <strong>see all your games in one place</strong> next time you play.
+        <Bold text={t.save.lead(formatPoints(score))} />
       </Lead>
       <Button
         variant="contained"
         component={Link}
         to={`/login?mode=${guest?.hasAccount ? "login" : "signup"}`}
       >
-        Save my score <span aria-hidden>&nbsp;→</span>
+        {t.save.save} <span aria-hidden>&nbsp;→</span>
       </Button>
 
       <ClubCard>
-        <Eyebrow>For clubs</Eyebrow>
-        <h2>Want RP Instant at your games?</h2>
-        <p>Run your own halftime quiz. Free pilot, no contract.</p>
+        <Eyebrow>{t.forClubs}</Eyebrow>
+        <h2>{t.save.clubTitle}</h2>
+        <p>{t.save.clubLead}</p>
         <ClubButton
           size="small"
           variant="contained"
           href={`mailto:${CONTACT_EMAIL}`}
         >
-          Get in touch <span aria-hidden>&nbsp;→</span>
+          {t.getInTouch} <span aria-hidden>&nbsp;→</span>
         </ClubButton>
       </ClubCard>
 
-      {error && <Alert severity="error">Could not skip. Try again.</Alert>}
+      {error && <Alert severity="error">{t.save.skipFailed}</Alert>}
       {canSkip && (
         <NotNow loading={skipping} onClick={() => void skip()}>
-          Not now
+          {t.save.notNow}
         </NotNow>
       )}
     </Root>

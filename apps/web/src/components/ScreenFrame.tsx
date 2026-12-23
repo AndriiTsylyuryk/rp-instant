@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import logo from "../assets/logo.svg";
+import { useLang } from "../i18n";
 import { Canvas, Label, Stage, Top } from "../pages/Screen.styles";
 
 const W = 1280;
@@ -16,6 +17,7 @@ export function ScreenFrame({
   meta?: ReactNode;
   children: ReactNode;
 }) {
+  const lang = useLang();
   const [scale, setScale] = useState(fit);
   useEffect(() => {
     const onResize = () => setScale(fit());
@@ -24,7 +26,7 @@ export function ScreenFrame({
   }, []);
 
   return (
-    <Stage>
+    <Stage lang={lang}>
       <Canvas style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
         <Top>
           <img src={logo} alt="RoundPicks" width={144} height={34} />

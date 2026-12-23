@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { visuallyHidden } from "@mui/utils"; // ships with @mui/material
 import type { PlayStateResponse } from "../api/game";
 import { useAuth } from "../auth/useAuth";
+import { Bold } from "../i18n/Bold";
+import { useT } from "../i18n";
 import { isAuthCtaVisible } from "../lib/authCta";
 import { formatPoints, ordinal } from "../lib/format";
 import { Actions, Eyebrow, Place, Winner, WinnerName } from "./Final.styles";
@@ -16,6 +18,7 @@ import { SaveScore } from "./SaveScore";
 export function Final({ state }: { state: PlayStateResponse }) {
   const { me, players, top, phase } = state;
   const { viewer } = useAuth();
+  const t = useT();
   const [step, setStep] = useState<"table" | "save" | "skipped">("table");
   const winner = top[0];
   // A guest is asked to save the score; a fan goes straight to the account.
@@ -28,29 +31,27 @@ export function Final({ state }: { state: PlayStateResponse }) {
 
   return (
     <Root>
-      <h1 style={visuallyHidden}>Game over</h1>
+      <h1 style={visuallyHidden}>{t.final.gameOver}</h1>
       <Bar>
-        <WarmUp>FINAL</WarmUp>
+        <WarmUp>{t.final.final}</WarmUp>
         <span>{me.nickname}</span>
         <Score>{formatPoints(me.score)}</Score>
       </Bar>
 
       {winner && (
         <Winner>
-          <Eyebrow>Tonight's winner</Eyebrow>
+          <Eyebrow>{t.final.tonightsWinner}</Eyebrow>
           <WinnerName>{winner.nickname}</WinnerName>
-          <p>
-            {formatPoints(winner.score)} points
-          </p>
+          <p>{t.points(formatPoints(winner.score))}</p>
         </Winner>
       )}
 
       <Place>{ordinal(me.rank)}</Place>
       <Rank>
-        of {players} · <strong>{formatPoints(me.score)}</strong> points
+        <Bold text={t.final.rank(players, formatPoints(me.score))} />
       </Rank>
 
-      <Leaderboard title="Final table" top={top} me={me} size={5} final />
+      <Leaderboard title={t.final.table} top={top} me={me} size={5} final />
 
       {canContinue && step === "table" && (
         <Actions>
@@ -61,7 +62,7 @@ export function Final({ state }: { state: PlayStateResponse }) {
               ? { onClick: () => setStep("save") }
               : { component: Link, to: "/me" })}
           >
-            Continue <span aria-hidden>&nbsp;→</span>
+            {t.final.continue} <span aria-hidden>&nbsp;→</span>
           </Button>
         </Actions>
       )}

@@ -19,6 +19,7 @@ import {
   SuccessIcon,
 } from "../components/fanScreen.styles";
 import { LoginForm } from "../components/LoginForm";
+import { useT } from "../i18n";
 import { describeJoinError } from "../lib/errorMessages";
 import { shouldResumeGame } from "../lib/resumeGame";
 import { AuthScreen } from "./JoinName.styles";
@@ -36,6 +37,7 @@ export default function JoinName() {
   const { viewer, refresh } = useAuth();
   const navigate = useNavigate();
   const state = useLocation().state as NameState;
+  const t = useT();
 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -86,7 +88,7 @@ export default function JoinName() {
 
   // A fan with a nickname: join straight away and show a note instead of the form.
   if (viewer?.kind === "fan" && viewer.fan.nickname.trim() && !error) {
-    return <Muted role="status">Joining the game…</Muted>;
+    return <Muted role="status">{t.join.joining}</Muted>;
   }
 
   const onSubmit = handleSubmit(async ({ nickname }) => {
@@ -123,7 +125,7 @@ export default function JoinName() {
           sx={{ alignSelf: "center", color: "text.secondary" }}
           onClick={() => navigate(-1)}
         >
-          Back
+          {t.back}
         </Button>
       </AuthScreen>
     );
@@ -134,7 +136,7 @@ export default function JoinName() {
   return (
     <Stack>
       <Typography variant="h1" sx={visuallyHidden}>
-        {state?.title ?? "Join game"}
+        {state?.title ?? t.join.join}
       </Typography>
       {error ? (
         <Alert severity="error" icon={<ErrorIcon aria-hidden>✕</ErrorIcon>}>
@@ -146,46 +148,44 @@ export default function JoinName() {
           role="status"
           icon={<SuccessIcon aria-hidden>✓</SuccessIcon>}
         >
-          PIN accepted
+          {t.join.pinAccepted}
         </Alert>
       )}
 
       <Cards>
         <Card onSubmit={(e) => void onSubmit(e)} noValidate>
-          <CardTitle>{isFan ? "Choose a nickname" : "Play as a guest"}</CardTitle>
+          <CardTitle>{isFan ? t.join.chooseNickname : t.join.asGuest}</CardTitle>
           <Field
             {...nicknameField}
             inputRef={ref}
             error={!!errors.nickname}
-            helperText={errors.nickname?.message}
-            placeholder="Nickname (5–20 characters)"
+            helperText={errors.nickname && t.nicknameRule}
+            placeholder={t.join.nicknameHint}
             autoComplete="nickname"
             slotProps={{
-              htmlInput: { "aria-label": "Nickname", maxLength: 20 },
+              htmlInput: { "aria-label": t.nickname, maxLength: 20 },
             }}
           />
           <Button type="submit" variant="outlined" loading={busy}>
-            {isFan ? "Play" : "Play as guest"}
+            {isFan ? t.join.play : t.join.playAsGuest}
           </Button>
         </Card>
 
         {!isFan && (
           <Card as="section">
             <div>
-              <CardTitle>Log in</CardTitle>
-              <Muted sx={{ mt: 0.75 }}>
-                Tonight counts toward the season table.
-              </Muted>
+              <CardTitle>{t.logIn}</CardTitle>
+              <Muted sx={{ mt: 0.75 }}>{t.join.logInLead}</Muted>
             </div>
             <Button
               variant="contained"
               endIcon={<span aria-hidden>→</span>}
               onClick={() => openAuth("login")}
             >
-              Log in
+              {t.logIn}
             </Button>
             <Button size="medium" onClick={() => openAuth("signup")}>
-              Create an account
+              {t.createAccount}
             </Button>
           </Card>
         )}

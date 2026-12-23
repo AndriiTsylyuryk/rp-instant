@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { PublicQuestion } from "@rp/shared";
+import { useT } from "../i18n";
 import { optionLetter } from "../lib/format";
 import { Answers, Headline, Label, QuestionBody, QuestionHead } from "../pages/Screen.styles";
 
@@ -17,13 +18,12 @@ export function ScreenQuestion({
   aside: ReactNode;
   reveal?: { correctOption?: number; shares: number[] | null };
 }) {
+  const t = useT();
   return (
     <QuestionBody>
       <QuestionHead>
         <div>
-          <Label>
-            Question {index + 1} of {count}
-          </Label>
+          <Label>{t.screen.question(index + 1, count)}</Label>
           <Headline>{question?.text}</Headline>
         </div>
         {aside}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import ReactModal from "react-modal";
+import { useT } from "../i18n";
 import { Card, CloseButton, Eyebrow, Header, Overlay, Title } from "./Modal.styles";
 
 ReactModal.setAppElement("#root");
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function Modal({ title, eyebrow, width = 640, onClose, children }: Props) {
+  const t = useT();
   return (
     <ReactModal
       isOpen
@@ -35,7 +37,7 @@ export function Modal({ title, eyebrow, width = 640, onClose, children }: Props)
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <Title>{title}</Title>
         </div>
-        <CloseButton aria-label="Close" onClick={onClose}>
+        <CloseButton aria-label={t.close} onClick={onClose}>
           <span aria-hidden>✕</span>
         </CloseButton>
       </Header>

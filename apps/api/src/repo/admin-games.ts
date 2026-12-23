@@ -226,7 +226,6 @@ async function assertManualStartColumn(): Promise<void> {
 
 export async function createDraftGame(input: {
   clubId: string;
-  locale: "et" | "en";
   title: string;
   homeTeam: string;
   opponent: string;
@@ -238,7 +237,6 @@ export async function createDraftGame(input: {
   const row = await withPb(() =>
     pb.collection("games").create<AdminGameRow>({
       club: input.clubId,
-      locale: input.locale,
       title: input.title,
       home_team: input.homeTeam,
       opponent: input.opponent,

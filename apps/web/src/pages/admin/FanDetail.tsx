@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Alert } from "@mui/material";
 import { getFan } from "../../api/admin";
 import type { FanDetail as Detail } from "../../api/admin";
+import { useT } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
 import { dayLabel, formatPoints, ordinal } from "../../lib/format";
 import {
@@ -22,6 +23,7 @@ import {
 
 export default function FanDetail() {
   const { id = "" } = useParams();
+  const t = useT().admin.fan;
   const [data, setData] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,31 +39,28 @@ export default function FanDetail() {
 
   return (
     <FanPage>
-      <BackLink to="/admin/fans">← All fans</BackLink>
+      <BackLink to="/admin/fans">{t.all}</BackLink>
 
-      {!data && (error ? <Alert severity="error">{error}</Alert> : <Note role="status">Loading fan…</Note>)}
+      {!data && (error ? <Alert severity="error">{error}</Alert> : <Note role="status">{t.loading}</Note>)}
 
       {data && (
         <>
           <Heading>
-            <Eyebrow>
-              Joined {dayLabel(data.fan.joinedAt)} · {data.fan.games}{" "}
-              {data.fan.games === 1 ? "game" : "games"}
-            </Eyebrow>
+            <Eyebrow>{t.joined(dayLabel(data.fan.joinedAt), data.fan.games)}</Eyebrow>
             <Title>{data.fan.nickname}</Title>
           </Heading>
 
           <Stats>
             <Stat>
-              <dt>Overall rank</dt>
+              <dt>{t.rank}</dt>
               <dd>{ordinal(data.fan.rank)}</dd>
             </Stat>
             <Stat>
-              <dt>Overall points</dt>
+              <dt>{t.points}</dt>
               <dd>{formatPoints(data.fan.points)}</dd>
             </Stat>
             <Stat>
-              <dt>Right answers</dt>
+              <dt>{t.right}</dt>
               <dd>
                 {data.fan.right} / {data.fan.questions}
               </dd>
@@ -69,15 +68,15 @@ export default function FanDetail() {
           </Stats>
 
           <Card>
-            <CardTitle>Games played</CardTitle>
+            <CardTitle>{t.games}</CardTitle>
             <Table>
               <thead>
                 <tr>
-                  <th scope="col">Game</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Right</th>
-                  <th scope="col">Points</th>
-                  <th scope="col">Finish</th>
+                  <th scope="col">{t.colGame}</th>
+                  <th scope="col">{t.colDate}</th>
+                  <th scope="col">{t.colRight}</th>
+                  <th scope="col">{t.colPoints}</th>
+                  <th scope="col">{t.colFinish}</th>
                 </tr>
               </thead>
               <tbody>
@@ -85,16 +84,16 @@ export default function FanDetail() {
                   <tr key={game.gameId}>
                     <td>vs {game.opponent}</td>
                     <td>
-                      <Label>Date</Label>
+                      <Label>{t.colDate}</Label>
                       {dayLabel(game.playedAt, true)}
                     </td>
                     <td>
-                      <Label>Right</Label>
+                      <Label>{t.colRight}</Label>
                       {game.right} / {game.questions}
                     </td>
                     <td>{formatPoints(game.points)}</td>
                     <td>
-                      <Label>Finish</Label>
+                      <Label>{t.colFinish}</Label>
                       {game.finish === null ? "—" : ordinal(game.finish)}
                     </td>
                   </tr>

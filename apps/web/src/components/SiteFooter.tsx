@@ -1,5 +1,6 @@
 import { MAILTO } from "../lib/contact";
 import logo from "../assets/logo.svg";
+import { useT } from "../i18n";
 import {
   Footer,
   FooterBottom,
@@ -14,6 +15,7 @@ import {
 
 /** Footer of the public marketing pages. Anchors are absolute so they work from any page. */
 export function SiteFooter() {
+  const t = useT();
   return (
     <Footer>
       <Inner>
@@ -22,24 +24,24 @@ export function SiteFooter() {
             <Logo to="/" aria-label="RoundPicks">
               <img src={logo} alt="" width={119} height={28} />
             </Logo>
-            <p>The game-day quiz for sports fans and clubs.</p>
+            <p>{t.footer.tagline}</p>
           </div>
           <FooterColumns>
             <nav aria-label="RoundPicks">
               <h3>RoundPicks</h3>
-              <TextLink to="/fans">For fans</TextLink>
-              <TextLink to="/clubs">For clubs</TextLink>
-              <TextLink to="/about">About us</TextLink>
-              <TextLink to="/join">Join a game</TextLink>
+              <TextLink to="/fans">{t.nav.forFans}</TextLink>
+              <TextLink to="/clubs">{t.forClubs}</TextLink>
+              <TextLink to="/about">{t.nav.about}</TextLink>
+              <TextLink to="/join">{t.nav.joinGame}</TextLink>
             </nav>
-            <nav aria-label="For clubs">
-              <h3>For clubs</h3>
-              <TextLink to="/admin/login">Club sign in</TextLink>
-              <PlainLink href={MAILTO}>Get in touch</PlainLink>
+            <nav aria-label={t.forClubs}>
+              <h3>{t.forClubs}</h3>
+              <TextLink to="/admin/login">{t.footer.clubSignIn}</TextLink>
+              <PlainLink href={MAILTO}>{t.getInTouch}</PlainLink>
             </nav>
           </FooterColumns>
         </FooterTop>
-        <FooterBottom>© 2026 RoundPicks. Made in Estonia, available globally.</FooterBottom>
+        <FooterBottom>{t.footer.rights}</FooterBottom>
         <Wordmark aria-hidden>RoundPicks</Wordmark>
       </Inner>
     </Footer>

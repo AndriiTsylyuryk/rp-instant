@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import type { Viewer } from "@rp/shared";
 import { fetchViewer, logout } from "../api/auth";
 import { setSessionExpiredHandler } from "../api/http";
+import { useT } from "../i18n";
 import { AuthContext } from "./AuthContext";
 import type { AuthContextValue } from "./AuthContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [failed, setFailed] = useState(false);
+  const t = useT();
 
   const refresh = useCallback(async () => {
     try {
@@ -50,9 +52,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (failed && viewer === null) {
     return (
       <div className="page center">
-        <p>Could not connect to the server.</p>
+        <p>{t.noConnection}</p>
         <button className="btn" onClick={() => void refresh()}>
-          Try again
+          {t.join.tryAgain}
         </button>
       </div>
     );
