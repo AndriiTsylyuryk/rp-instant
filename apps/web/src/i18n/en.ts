@@ -146,6 +146,7 @@ export const en = {
   },
   me: {
     niceOne: (nickname: string) => `Nice one, ${nickname}.`,
+    pinTitle: "Enter your game PIN",
     tonight: "Tonight",
     lastGame: "Last game",
     ofPlayers: (players: number) => `of ${players} players`,

@@ -145,6 +145,7 @@ export const et: Strings = {
   },
   me: {
     niceOne: (nickname) => `Hästi tehtud, ${nickname}.`,
+    pinTitle: "Sisesta mängu PIN",
     tonight: "Täna",
     lastGame: "Viimane mäng", // check
     ofPlayers: (players) => `${players} mängijast`,

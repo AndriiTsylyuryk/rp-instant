@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useController, useForm } from "react-hook-form";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Alert } from "@mui/material";
-import { joinGame, lookupGame } from "../api/game";
 import { useAuth } from "../auth/useAuth";
+import { useJoinGame } from "../hooks/useJoinGame";
 import { useT } from "../i18n";
-import { describeJoinError } from "../lib/errorMessages";
 import { cleanPin, PIN_LENGTH } from "../lib/pin";
 import { shouldResumeGame } from "../lib/resumeGame";
 import { ErrorIcon } from "../components/fanScreen.styles";
@@ -17,8 +16,7 @@ import { JoinContent, JoinPage, JoinStage, JoinTitle, PinCard } from "./JoinPin.
 import { Lead } from "./Landing.styles";
 
 export default function JoinPin() {
-  const { viewer, refresh } = useAuth();
-  const navigate = useNavigate();
+  const { viewer } = useAuth();
   const [params] = useSearchParams();
   const t = useT();
 
@@ -29,39 +27,7 @@ export default function JoinPin() {
   const {
     field: { ref, onChange, ...codeField },
   } = useController({ name: "code", control });
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const check = useCallback(
-    async (value: string, replace: boolean) => {
-      setBusy(true);
-      setError(null);
-      try {
-        const pin = value.trim().toUpperCase();
-        const game = await lookupGame(pin);
-        
-        if (viewer?.kind === "fan") {
-          const nick = viewer.fan.nickname.trim();
-          if (nick) {
-            await joinGame(pin, nick);
-            await refresh();
-            navigate("/play", { replace: true });
-            return;
-          }
-        }
-
-        navigate("/join/name", {
-          state: { code: pin, title: game.title },
-          replace,
-        });
-      } catch (err) {
-        setError(describeJoinError(err));
-      } finally {
-        setBusy(false);
-      }
-    },
-    [navigate, viewer, refresh],
-  );
+  const { join: check, error, busy } = useJoinGame();
 
   useEffect(() => {
     if (fromLink) {

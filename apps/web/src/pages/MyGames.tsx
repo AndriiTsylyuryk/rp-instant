@@ -1,17 +1,19 @@
 import { Button, Skeleton, Table, TableBody, TableCell, TableRow, Typography } from "@mui/material";
+import { PinJoinCard } from "../components/PinJoinCard";
 import { HistoryBox } from "../components/RecentGames.styles";
 import { Empty } from "./MyGames.styles";
 import { useMyGames } from "../hooks/useMyGames";
 import { useT } from "../i18n";
 import { formatDay, formatPoints, ordinal } from "../lib/format";
 
-/** The account menu's "Your games": every game the fan has played. */
+/** The account menu's "Your games": a game to join by its PIN, then every game the fan has played. */
 export default function MyGames() {
   const { items, busy, error, hasMore, loadMore } = useMyGames();
   const t = useT();
 
   return (
     <section>
+      <PinJoinCard />
       <Typography variant="h1">{t.me.title}</Typography>
       {items.length === 0 && !busy && !error && (
         <Empty>
