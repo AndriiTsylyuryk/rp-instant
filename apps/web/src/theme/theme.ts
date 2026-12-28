@@ -47,6 +47,9 @@ export const colors = {
   promoTint: "#fbf3dc",
   promoLine: "#f0dc9c",
   promoInk: "#a47b00",
+  /** Fan screens: a teal link on a white card, and the faint outline of such a card. */
+  tealLink: "#0e7d88",
+  ringSoft: "#0822270a",
   red: "#d4483c",
   redTint: "#feedeb",
   redBorder: "#f5b9b0",

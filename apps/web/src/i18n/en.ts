@@ -140,6 +140,11 @@ export const en = {
       `Sign up to keep tonight's **${points} points** and **see all your games in one place** next time you play.`,
     save: "Save my score",
     clubLink: "Running a club? Get RoundPicks at your games",
+    sisering: {
+      title: "Support your team.",
+      text: "Join Sisering, the Bigbank/Kalev supporters' circle.",
+      link: "Join Sisering",
+    },
     skipFailed: "Could not skip. Try again.",
     notNow: "Not now",
   },

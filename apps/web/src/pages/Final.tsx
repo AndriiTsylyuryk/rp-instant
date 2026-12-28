@@ -26,7 +26,7 @@ export function Final({ state }: { state: PlayStateResponse }) {
   const canContinue = isGuest || viewer?.kind === "fan";
 
   if (isGuest && step === "save") {
-    return <SaveScore score={me.score} onSkip={() => setStep("skipped")} />;
+    return <SaveScore score={me.score} clubId={state.game.clubId} onSkip={() => setStep("skipped")} />;
   }
 
   return (
