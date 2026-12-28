@@ -24,6 +24,7 @@ export type PublicState = {
   top: LeaderboardRow[];
   game: {
     id: string;
+    clubId: string;
     title: string;
     locale: "et" | "en";
     startsAt: number | null;

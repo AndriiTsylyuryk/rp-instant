@@ -445,6 +445,8 @@ function stateOf(live: LiveGame, now: number) {
     top: live.top,
     game: {
       id: game.id,
+      // The phones show a club's own extras by it (the Sisering card of Bigbank Kalev).
+      clubId: game.clubId,
       title: game.title,
       locale: game.locale,
       startsAt: game.startsAt,

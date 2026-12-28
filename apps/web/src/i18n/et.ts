@@ -138,6 +138,11 @@ export const et: Strings = {
       `Registreeru, et tänased **${points} punkti** alles jääksid ja **näeksid järgmisel korral kõiki oma mänge ühes kohas**.`,
     save: "Salvesta mu tulemus",
     clubLink: "Haldad klubi? Too RoundPicks oma mängudele",
+    sisering: {
+      title: "Toeta oma meeskonda.",
+      text: "Liitu Bigbank/Kalevi Siseringiga ja anna klubile hoogu juurde.",
+      link: "Liitu Siseringiga",
+    },
     skipFailed: "Vahele jätmine ei õnnestunud. Proovi uuesti.", // check
     notNow: "Mitte praegu",
   },
