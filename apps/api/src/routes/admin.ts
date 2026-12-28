@@ -2,6 +2,7 @@ import { buildSchedule, isStarting, START_DELAY_MS } from "@rp/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { } from "@fastify/cookie";
 import { generateQuestions } from "../admin/gemini.js";
+import { pickPresetQuestions } from "../admin/preset-questions.js";
 import { withGameLock } from "../admin/game-lock.js";
 import { generateJoinCode } from "../admin/join-code.js";
 import {
@@ -164,12 +165,14 @@ export async function adminRoutes(app: FastifyInstance) {
       const club = await getClub(clubIdOf(req));
       if (!club) throw new AppError(404, "not_found");
       if (!club.sport) throw new AppError(409, "sport_required");
-      const questions = await generateQuestions({
-        sport: club.sport,
-        locale: club.locale,
-        count: body.count,
-        avoid: body.avoid,
-      });
+      const questions =
+        pickPresetQuestions(club.sport, body.count, body.avoid) ??
+        (await generateQuestions({
+          sport: club.sport,
+          locale: club.locale,
+          count: body.count,
+          avoid: body.avoid,
+        }));
       return { questions };
     },
   );

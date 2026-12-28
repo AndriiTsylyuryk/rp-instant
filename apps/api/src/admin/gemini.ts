@@ -1,4 +1,4 @@
-import { QuestionFields } from "@rp/shared";
+import { QuestionFields, shuffle, shuffleAnswers } from "@rp/shared";
 import type { Sport } from "@rp/shared";
 import { AppError } from "../errors.js";
 
@@ -72,14 +72,6 @@ const RESPONSE_SCHEMA = {
   },
 };
 
-function shuffle<T>(items: readonly T[], rng: Rng): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 
 export function buildPlan(count: number, rng: Rng = Math.random) {
   const categories = shuffle(CATEGORIES, rng);
@@ -151,12 +143,7 @@ export function parseQuestions(
     if (seen.has(key)) continue;
     seen.add(key);
 
-    const order = shuffle([0, 1, 2, 3], rng);
-    questions.push({
-      text: parsed.data.text,
-      options: order.map((i) => parsed.data.options[i]),
-      correctOption: order.indexOf(parsed.data.correctOption),
-    });
+    questions.push(shuffleAnswers(parsed.data, rng));
     if (questions.length >= count) break;
   }
 

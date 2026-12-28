@@ -1,0 +1,2810 @@
+{
+  "sport": "basketball",
+  "language": "et",
+  "format": "4 vastusevarianti, correct = õige vastuse indeks (0–3) answers massiivis; review = enne kasutamist üle vaadata",
+  "questions": [
+    {
+      "id": "kp-001",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "easy",
+      "question": "Kes leiutas korvpalli?",
+      "answers": [
+        "Walter Camp",
+        "James Naismith",
+        "William Morgan",
+        "Luther Gulick"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-002",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "easy",
+      "question": "Mis aastal leiutati korvpall?",
+      "answers": [
+        "1871",
+        "1904",
+        "1891",
+        "1923"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-003",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "medium",
+      "question": "Millises USA linnas korvpall leiutati?",
+      "answers": [
+        "Springfield",
+        "Boston",
+        "Chicago",
+        "New York"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-004",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "medium",
+      "question": "Mida kasutati esimestes korvpallimängudes korvina?",
+      "answers": [
+        "Prügikaste",
+        "Kalavõrke",
+        "Pesukorve",
+        "Virsikukorve"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-005",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Mitu mängijat on ühel võistkonnal korraga väljakul?",
+      "answers": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-006",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Kui kõrgel põrandast on korvirõngas?",
+      "answers": [
+        "3,25 m",
+        "2,85 m",
+        "3,05 m",
+        "3,45 m"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-007",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Mitu sekundit kestab rünnak FIBA reeglite järgi?",
+      "answers": [
+        "24",
+        "30",
+        "20",
+        "35"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-008",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Kui kaugel korvist on FIBA kolmepunktijoon?",
+      "answers": [
+        "6,25 m",
+        "6,50 m",
+        "6,75 m",
+        "7,24 m"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-009",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Millal oli korvpall esimest korda olümpiamängude ametlikul kavas?",
+      "answers": [
+        "Pariis 1924",
+        "Berliin 1936",
+        "London 1948",
+        "Amsterdam 1928"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-010",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik tuli 1935. aastal esimeseks korvpalli Euroopa meistriks?",
+      "answers": [
+        "Leedu",
+        "Eesti",
+        "Läti",
+        "Itaalia"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-011",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis korvpalli EM-i 1937. ja 1939. aastal?",
+      "answers": [
+        "Leedu",
+        "Läti",
+        "Eesti",
+        "Prantsusmaa"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-012",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "easy",
+      "question": "Kes oli esimene eestlane, kes mängis NBA-s?",
+      "answers": [
+        "Tiit Sokk",
+        "Gert Kullamäe",
+        "Kristjan Kangur",
+        "Martin Müürsepp"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-013",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline eestlane võitis 1988. aastal NSV Liidu koondisega olümpiakulla?",
+      "answers": [
+        "Tiit Sokk",
+        "Jaak Lipso",
+        "Ilmar Kullam",
+        "Aivar Kuusmaa"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-014",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline Eesti klubi tuli 1991. aastal NSV Liidu meistriks?",
+      "answers": [
+        "Tartu Ülikool",
+        "Tallinna Kalev",
+        "Pärnu",
+        "Rakvere Tarvas"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-015",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Mitmenda koha saavutas Eesti 1993. aasta korvpalli EM-il?",
+      "answers": [
+        "4.",
+        "6.",
+        "9.",
+        "12."
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-016",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "easy",
+      "question": "Milline klubi on võitnud kõige rohkem Euroliiga tiitleid?",
+      "answers": [
+        "CSKA Moskva",
+        "Panathinaikos",
+        "Real Madrid",
+        "Maccabi Tel Aviv"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-017",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2025. aasta Euroliiga Final Fouri?",
+      "answers": [
+        "Monaco",
+        "Anadolu Efes",
+        "Panathinaikos",
+        "Fenerbahçe"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-018",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline Leedu klubi võitis 1999. aastal Euroliiga?",
+      "answers": [
+        "Žalgiris",
+        "Rytas",
+        "Neptūnas",
+        "Šiauliai"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-019",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Kes on NBA kõigi aegade resultatiivseim mängija?",
+      "answers": [
+        "Kareem Abdul-Jabbar",
+        "LeBron James",
+        "Michael Jordan",
+        "Karl Malone"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-020",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Mitu punkti viskas Wilt Chamberlain 1962. aastal ühes NBA mängus?",
+      "answers": [
+        "81",
+        "100",
+        "92",
+        "73"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-021",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "medium",
+      "question": "Mis ametit pidas James Naismith korvpalli leiutamise ajal?",
+      "answers": [
+        "Insener",
+        "Jalgpallitreener",
+        "Kehalise kasvatuse õpetaja",
+        "Ajakirjanik"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-022",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "medium",
+      "question": "Mis riigis sündis korvpalli leiutaja James Naismith?",
+      "answers": [
+        "Iirimaal",
+        "USA-s",
+        "Šotimaal",
+        "Kanadas"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-023",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "medium",
+      "question": "Millise organisatsiooni koolis korvpall leiutati?",
+      "answers": [
+        "YMCA",
+        "Punane Rist",
+        "Harvardi ülikool",
+        "USA armee"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-024",
+      "topic": "History",
+      "category": "Sünnilugu",
+      "difficulty": "medium",
+      "question": "Millise palliga mängiti esimesi korvpallimänge?",
+      "answers": [
+        "Jalgpalliga",
+        "Käsipalliga",
+        "Ragbipalliga",
+        "Võrkpalliga"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-025",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "medium",
+      "question": "Mis aastal asutati FIBA?",
+      "answers": [
+        "1932",
+        "1946",
+        "1924",
+        "1950"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-026",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "hard",
+      "question": "Millises linnas asutati FIBA?",
+      "answers": [
+        "Berliinis",
+        "Roomas",
+        "Pariisis",
+        "Genfis"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-027",
+      "topic": "History",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Mis aastal sai liiga nimeks NBA?",
+      "answers": [
+        "1955",
+        "1946",
+        "1949",
+        "1962"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-028",
+      "topic": "History",
+      "category": "NBA",
+      "difficulty": "hard",
+      "question": "Kes tabas NBA ajaloo esimese kolmepunktiviske?",
+      "answers": [
+        "Rick Barry",
+        "Pete Maravich",
+        "Larry Bird",
+        "Chris Ford"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-029",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Mis aastal võttis FIBA kasutusele kolmepunktiviske?",
+      "answers": [
+        "1967",
+        "1979",
+        "1992",
+        "1984"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-030",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Kui kaugel korvist oli FIBA kolmepunktijoon enne 2010. aastat?",
+      "answers": [
+        "6,75 m",
+        "6,00 m",
+        "6,25 m",
+        "6,50 m"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-031",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "easy",
+      "question": "Millistel olümpiamängudel said NBA mängijad esimest korda osaleda?",
+      "answers": [
+        "Soul 1988",
+        "Atlanta 1996",
+        "Los Angeles 1984",
+        "Barcelona 1992"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-032",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Milline riik kaotas 1936. aasta olümpiafinaalis USA-le?",
+      "answers": [
+        "Kanada",
+        "Mehhiko",
+        "Itaalia",
+        "Poola"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-033",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis aastal toimusid esimesed Eesti meistrivõistlused korvpallis?",
+      "answers": [
+        "1918",
+        "1936",
+        "1946",
+        "1925"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-034",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Kui pikk on veerandaeg FIBA reeglite järgi?",
+      "answers": [
+        "12 minutit",
+        "15 minutit",
+        "10 minutit",
+        "8 minutit"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-035",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Kui pikk on veerandaeg NBA-s?",
+      "answers": [
+        "20 minutit",
+        "15 minutit",
+        "12 minutit",
+        "10 minutit"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-036",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Mitu isiklikku viga toob FIBA mängus kaasa väljakult lahkumise?",
+      "answers": [
+        "4",
+        "7",
+        "6",
+        "5"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-037",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Mitu isiklikku viga toob NBA-s kaasa väljakult lahkumise?",
+      "answers": [
+        "7",
+        "4",
+        "6",
+        "5"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-038",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Mitme sekundiga peab rünnak palli üle keskjoone viima?",
+      "answers": [
+        "8",
+        "5",
+        "10",
+        "12"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-039",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Mitu sekundit on FIBA reeglite järgi aega vabaviske sooritamiseks?",
+      "answers": [
+        "5",
+        "8",
+        "3",
+        "10"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-040",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Kui pikk on lisaaeg korvpallis?",
+      "answers": [
+        "5 minutit",
+        "10 minutit",
+        "12 minutit",
+        "3 minutit"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-041",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Mida tähendab „double-double“?",
+      "answers": [
+        "Kaks kolmest järjest",
+        "10+ kahes näitajas",
+        "Kaks lisaaega",
+        "Kaks viga järjest"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-042",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Kui suur on FIBA korvpalliväljak?",
+      "answers": [
+        "28 × 15 m",
+        "26 × 14 m",
+        "32 × 17 m",
+        "30 × 16 m"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-043",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Mitu mängijat võib FIBA mängus olla võistkonna protokollis?",
+      "answers": [
+        "10",
+        "14",
+        "15",
+        "12"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-044",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Mis suurusega palliga mängivad mehed?",
+      "answers": [
+        "8",
+        "6",
+        "5",
+        "7"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-045",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Kui lai on korvilaud FIBA reeglite järgi?",
+      "answers": [
+        "1,65 m",
+        "1,80 m",
+        "2,00 m",
+        "1,50 m"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-046",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Mitu minutilist vaheaega on võistkonnal FIBA mängu teisel poolajal?",
+      "answers": [
+        "4",
+        "2",
+        "5",
+        "3"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-047",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Mitu sekundit võib tihedalt kaitstud mängija palli hoida?",
+      "answers": [
+        "8",
+        "3",
+        "10",
+        "5"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-048",
+      "topic": "History",
+      "category": "3x3",
+      "difficulty": "medium",
+      "question": "Mitme punktini mängitakse 3x3 korvpallis?",
+      "answers": [
+        "25",
+        "15",
+        "11",
+        "21"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-049",
+      "topic": "History",
+      "category": "3x3",
+      "difficulty": "medium",
+      "question": "Kui pikk on 3x3 korvpalli rünnakuaeg?",
+      "answers": [
+        "24 sekundit",
+        "14 sekundit",
+        "10 sekundit",
+        "12 sekundit"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-050",
+      "topic": "History",
+      "category": "3x3",
+      "difficulty": "medium",
+      "question": "Kui pikk on 3x3 korvpallimäng?",
+      "answers": [
+        "20 minutit",
+        "12 minutit",
+        "10 minutit",
+        "15 minutit"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-051",
+      "topic": "History",
+      "category": "3x3",
+      "difficulty": "medium",
+      "question": "Mitu punkti annab 3x3 korvpallis vise kaarejoone tagant?",
+      "answers": [
+        "2",
+        "1",
+        "4",
+        "3"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-052",
+      "topic": "History",
+      "category": "3x3",
+      "difficulty": "easy",
+      "question": "Milline riik võitis Tokyo olümpial meeste 3x3 korvpalli kulla?",
+      "answers": [
+        "Leedu",
+        "Holland",
+        "Läti",
+        "Serbia"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-053",
+      "topic": "History",
+      "category": "3x3",
+      "difficulty": "medium",
+      "question": "Milline riik võitis Pariisi 2024 olümpial meeste 3x3 korvpalli kulla?",
+      "answers": [
+        "Leedu",
+        "Holland",
+        "Prantsusmaa",
+        "Läti"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-054",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 1972. aasta olümpiakulla dramaatilises finaalis USA vastu?",
+      "answers": [
+        "NSV Liit",
+        "Jugoslaavia",
+        "Itaalia",
+        "Kuuba"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-055",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Mitu olümpiakulda on USA meeste korvpallikoondis võitnud (2024. aasta seisuga)?",
+      "answers": [
+        "17",
+        "19",
+        "15",
+        "12"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-056",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2004. aasta Ateena olümpial meeste korvpalli kulla?",
+      "answers": [
+        "Itaalia",
+        "Leedu",
+        "Argentina",
+        "USA"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-057",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2024. aasta Pariisi olümpial meeste korvpallis hõbeda?",
+      "answers": [
+        "Saksamaa",
+        "Prantsusmaa",
+        "Kanada",
+        "Serbia"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-058",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Kes oli 1992. aasta Dream Teami peatreener?",
+      "answers": [
+        "Phil Jackson",
+        "Mike Krzyzewski",
+        "Pat Riley",
+        "Chuck Daly"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-059",
+      "topic": "Players",
+      "category": "Olümpia",
+      "difficulty": "hard",
+      "question": "Kes oli 1992. aasta Dream Teami ainus ülikoolimängija?",
+      "answers": [
+        "Grant Hill",
+        "Chris Mullin",
+        "Christian Laettner",
+        "Shaquille O'Neal"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-060",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 1992. aasta Barcelona olümpial meeste korvpallis hõbeda?",
+      "answers": [
+        "Horvaatia",
+        "Brasiilia",
+        "Leedu",
+        "Hispaania"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-061",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 1992. aasta Barcelona olümpial meeste korvpallis pronksi?",
+      "answers": [
+        "Horvaatia",
+        "Hispaania",
+        "Brasiilia",
+        "Leedu"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-062",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "hard",
+      "question": "Milline riik kaotas 1988. aasta Souli meeste olümpiafinaalis NSV Liidule?",
+      "answers": [
+        "USA",
+        "Austraalia",
+        "Brasiilia",
+        "Jugoslaavia"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-063",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "hard",
+      "question": "Milline riik võitis 1980. aasta Moskva olümpial meeste korvpalli kulla?",
+      "answers": [
+        "NSV Liit",
+        "Hispaania",
+        "Itaalia",
+        "Jugoslaavia"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-064",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Mitu olümpiakulda järjest võitis USA naiskond aastatel 1996–2024?",
+      "answers": [
+        "8",
+        "5",
+        "6",
+        "7"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-065",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Kes oli 2008. aasta „Redeem Teami“ peatreener?",
+      "answers": [
+        "Steve Kerr",
+        "Mike Krzyzewski",
+        "Gregg Popovich",
+        "Larry Brown"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-066",
+      "topic": "History",
+      "category": "Olümpia",
+      "difficulty": "medium",
+      "question": "Kes oli USA koondise peatreener 2024. aasta olümpiafinaalis?",
+      "answers": [
+        "Mike Krzyzewski",
+        "Gregg Popovich",
+        "Doc Rivers",
+        "Steve Kerr"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-067",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2023. aasta meeste korvpalli MM-i?",
+      "answers": [
+        "Kanada",
+        "Saksamaa",
+        "USA",
+        "Serbia"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-068",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes valiti 2023. aasta MM-i MVP-ks?",
+      "answers": [
+        "Bogdan Bogdanović",
+        "Luka Dončić",
+        "Anthony Edwards",
+        "Dennis Schröder"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-069",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2019. aasta meeste MM-i?",
+      "answers": [
+        "USA",
+        "Prantsusmaa",
+        "Hispaania",
+        "Argentina"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-070",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes valiti 2019. aasta MM-i MVP-ks?",
+      "answers": [
+        "Marc Gasol",
+        "Luis Scola",
+        "Evan Fournier",
+        "Ricky Rubio"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-071",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2006. aasta meeste MM-i?",
+      "answers": [
+        "USA",
+        "Hispaania",
+        "Kreeka",
+        "Argentina"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-072",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "hard",
+      "question": "Mitmenda koha saavutas USA 2002. aasta kodusel MM-il?",
+      "answers": [
+        "6.",
+        "3.",
+        "4.",
+        "2."
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-073",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2002. aasta meeste MM-i Indianapolises?",
+      "answers": [
+        "USA",
+        "Saksamaa",
+        "Jugoslaavia",
+        "Argentina"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-074",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Millised riigid korraldasid 2023. aasta meeste MM-i?",
+      "answers": [
+        "Austraalia, Uus-Meremaa, Jaapan",
+        "Katar, AÜE, Saudi Araabia",
+        "Filipiinid, Jaapan, Indoneesia",
+        "Hiina, Jaapan, Lõuna-Korea"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-075",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Milline riik korraldab 2027. aasta meeste MM-i?",
+      "answers": [
+        "Saudi Araabia",
+        "Hiina",
+        "Katar",
+        "Saksamaa"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-076",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2014. aasta meeste MM-i Hispaanias?",
+      "answers": [
+        "Hispaania",
+        "Serbia",
+        "Prantsusmaa",
+        "USA"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-077",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis EuroBasket 2025?",
+      "answers": [
+        "Kreeka",
+        "Türgi",
+        "Soome",
+        "Saksamaa"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-078",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kes valiti EuroBasket 2025 MVP-ks?",
+      "answers": [
+        "Luka Dončić",
+        "Alperen Şengün",
+        "Giannis Antetokounmpo",
+        "Dennis Schröder"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-079",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "easy",
+      "question": "Millises linnas peeti EuroBasket 2025 finaal?",
+      "answers": [
+        "Katowices",
+        "Tamperes",
+        "Riias",
+        "Limassolis"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-080",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis EuroBasket 2022?",
+      "answers": [
+        "Saksamaa",
+        "Prantsusmaa",
+        "Poola",
+        "Hispaania"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-081",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "hard",
+      "question": "Kes valiti EuroBasket 2022 MVP-ks?",
+      "answers": [
+        "Rudy Gobert",
+        "Lorenzo Brown",
+        "Willy Hernangómez",
+        "Dennis Schröder"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-082",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis EuroBasket 2017?",
+      "answers": [
+        "Hispaania",
+        "Serbia",
+        "Sloveenia",
+        "Venemaa"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-083",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kes valiti EuroBasket 2017 MVP-ks?",
+      "answers": [
+        "Bogdan Bogdanović",
+        "Goran Dragić",
+        "Pau Gasol",
+        "Luka Dončić"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-084",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis EuroBasket 2015?",
+      "answers": [
+        "Prantsusmaa",
+        "Hispaania",
+        "Serbia",
+        "Leedu"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-085",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis EuroBasket 2013?",
+      "answers": [
+        "Horvaatia",
+        "Leedu",
+        "Hispaania",
+        "Prantsusmaa"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-086",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "easy",
+      "question": "Milline riik on võitnud kõige rohkem meeste korvpalli EM-tiitleid?",
+      "answers": [
+        "Jugoslaavia",
+        "Leedu",
+        "NSV Liit",
+        "Hispaania"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-087",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "hard",
+      "question": "Milline riik korraldas ja võitis 1993. aasta meeste EM-i?",
+      "answers": [
+        "Itaalia",
+        "Kreeka",
+        "Horvaatia",
+        "Saksamaa"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-088",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Kes oli teine eestlane, kes mängis NBA-s?",
+      "answers": [
+        "Kregor Hermet",
+        "Siim-Sander Vene",
+        "Kristian Kullamäe",
+        "Henri Drell"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-089",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Millise NBA klubi eest tegi Henri Drell debüüdi?",
+      "answers": [
+        "Portland Trail Blazers",
+        "Chicago Bulls",
+        "Miami Heat",
+        "Utah Jazz"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-090",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline NBA klubi valis Martin Müürseppa 1996. aasta draftis?",
+      "answers": [
+        "Utah Jazz",
+        "Phoenix Suns",
+        "Miami Heat",
+        "Dallas Mavericks"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-091",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Millise NBA tähe eest vahetati Martin Müürsepp 1998. aastal Phoenixi?",
+      "answers": [
+        "Dirk Nowitzki",
+        "Steve Nash",
+        "Michael Finley",
+        "Jason Kidd"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-092",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Mitu NBA mängu pidas Martin Müürsepp?",
+      "answers": [
+        "154",
+        "12",
+        "83",
+        "241"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-093",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis aastal mängis taasiseseisvunud Eesti esimest korda EM-i finaalturniiril?",
+      "answers": [
+        "1993",
+        "1997",
+        "1995",
+        "1991"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-094",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Millises linnas mängis Eesti EuroBasket 2015 alagrupimängud?",
+      "answers": [
+        "Helsingis",
+        "Riias",
+        "Kaunases",
+        "Tallinnas"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-095",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "easy",
+      "question": "Mis on Tartu Ülikooli korvpallimeeskonna praegune nimesponsor?",
+      "answers": [
+        "Bigbank",
+        "Maks & Moorits",
+        "Rock",
+        "Delta"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-096",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis nime all mängis Tartu Ülikooli korvpallimeeskond aastatel 2001–2011?",
+      "answers": [
+        "Tartu Ülikool/Saku",
+        "Tartu Ülikool/Rock",
+        "Tartu Ülikool/Delta",
+        "SK Polaris"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-097",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis nime all mängib BC Kalev alates 2026. aastast?",
+      "answers": [
+        "Kalev/Olybet",
+        "Bigbank/Kalev",
+        "Kalev/Tallink",
+        "Kalev/Cramo"
+      ],
+      "correct": 1,
+      "review": "Värske nimemuutus (2026), kontrolli enne kasutamist"
+    },
+    {
+      "id": "kp-098",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "easy",
+      "question": "Milline oli BC Kalevi nimesponsor aastatel 2005–2026?",
+      "answers": [
+        "Cramo",
+        "Rock",
+        "Ehitustööriist",
+        "Bigbank"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-099",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Mis nime all alustas BC Kalev 1998. aastal?",
+      "answers": [
+        "Ehitustööriist",
+        "Kalev/Cramo",
+        "BC Tallinn",
+        "Canon ENM"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-100",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis hooaja 2021/22 Eesti meistritiitli?",
+      "answers": [
+        "Pärnu Sadam",
+        "Kalev/Cramo",
+        "Rapla",
+        "Tartu Ülikool"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-101",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis hooaja 2025/26 Eesti meistritiitli?",
+      "answers": [
+        "Viimsi",
+        "Kalev/Cramo",
+        "Tartu Ülikool Maks & Moorits",
+        "Pärnu Sadam"
+      ],
+      "correct": 2,
+      "review": "Värske tulemus (2026)"
+    },
+    {
+      "id": "kp-102",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline klubi on võitnud kõige rohkem Eesti meistritiitleid?",
+      "answers": [
+        "Rapla",
+        "Kalev/Cramo",
+        "Pärnu Sadam",
+        "Tartu Ülikool"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-103",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "easy",
+      "question": "Mis on Tartu Ülikooli korvpallimeeskonna kodusaal?",
+      "answers": [
+        "Unibet Arena",
+        "A. Le Coq Arena",
+        "Tartu Ülikooli spordihoone",
+        "Kalevi spordihall"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-104",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Millise olümpiamedali võitis Ilmar Kullam 1952. aastal Helsingis?",
+      "answers": [
+        "Pronks",
+        "Hõbe",
+        "Ei võitnud medalit",
+        "Kuld"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-105",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Millistel olümpiamängudel võitis Jaak Lipso hõbemedali?",
+      "answers": [
+        "Tokyo 1964",
+        "Rooma 1960",
+        "München 1972",
+        "Mehhiko 1968"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-106",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mitu Eesti meistritiitlit võitis Kalev/Cramo hooaegadel 2010/11–2013/14?",
+      "answers": [
+        "1",
+        "4",
+        "2",
+        "3"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-107",
+      "topic": "Club",
+      "category": "Eesti-Läti liiga",
+      "difficulty": "medium",
+      "question": "Mis aastal alustas Eesti-Läti korvpalliliiga?",
+      "answers": [
+        "2020",
+        "2012",
+        "2018",
+        "2015"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-108",
+      "topic": "Club",
+      "category": "Eesti-Läti liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis Eesti-Läti liiga esimese hooaja 2018/19?",
+      "answers": [
+        "BK Ventspils",
+        "Tartu Ülikool",
+        "VEF Rīga",
+        "Kalev/Cramo"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-109",
+      "topic": "Club",
+      "category": "Eesti-Läti liiga",
+      "difficulty": "medium",
+      "question": "Milline Eesti klubi võitis Eesti-Läti liiga hooajal 2020/21?",
+      "answers": [
+        "Pärnu Sadam",
+        "Tartu Ülikool",
+        "Kalev/Cramo",
+        "Viimsi"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-110",
+      "topic": "Club",
+      "category": "Eesti-Läti liiga",
+      "difficulty": "medium",
+      "question": "Milline Ukraina klubi võitis Eesti-Läti liiga 2023. ja 2024. aastal?",
+      "answers": [
+        "Khimik",
+        "Prometey",
+        "Budivelnyk",
+        "Dnipro"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-111",
+      "topic": "Club",
+      "category": "Eesti-Läti liiga",
+      "difficulty": "medium",
+      "question": "Mis juhtus Eesti-Läti liiga hooajaga 2019/20?",
+      "answers": [
+        "Katkestati, meistrit ei selgunud",
+        "Võitis Kalev/Cramo",
+        "Võitis VEF Rīga",
+        "Võitis BK Ventspils"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-112",
+      "topic": "Club",
+      "category": "Eesti-Läti liiga",
+      "difficulty": "hard",
+      "question": "Milline klubi alistas 2025/26 Eesti-Läti liiga finaalis Tartu Ülikooli?",
+      "answers": [
+        "VEF Rīga",
+        "Valmiera Glass VIA",
+        "Rīgas Zeļļi",
+        "Kalev/Cramo"
+      ],
+      "correct": 1,
+      "review": "Värske tulemus (2026)"
+    },
+    {
+      "id": "kp-113",
+      "topic": "Club",
+      "category": "Eesti-Läti liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis Eesti-Läti liiga hooaegadel 2021/22 ja 2024/25?",
+      "answers": [
+        "VEF Rīga",
+        "BK Ventspils",
+        "Prometey",
+        "Kalev/Cramo"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-114",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis 2025. aasta NBA finaalseeria?",
+      "answers": [
+        "Boston Celtics",
+        "Denver Nuggets",
+        "Oklahoma City Thunder",
+        "Indiana Pacers"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-115",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes valiti 2025. aasta NBA finaalseeria MVP-ks?",
+      "answers": [
+        "Tyrese Haliburton",
+        "Jalen Williams",
+        "Shai Gilgeous-Alexander",
+        "Pascal Siakam"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-116",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis 2024. aasta NBA finaalseeria?",
+      "answers": [
+        "Boston Celtics",
+        "Denver Nuggets",
+        "Miami Heat",
+        "Dallas Mavericks"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-117",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis 2023. aasta NBA finaalseeria?",
+      "answers": [
+        "Boston Celtics",
+        "Golden State Warriors",
+        "Denver Nuggets",
+        "Miami Heat"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-118",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Mitu NBA meistritiitlit võitis Michael Jordan?",
+      "answers": [
+        "4",
+        "6",
+        "5",
+        "7"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-119",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Mitu NBA meistritiitlit võitis Bill Russell mängijana?",
+      "answers": [
+        "8",
+        "11",
+        "9",
+        "13"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-120",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Milline klubi valis 2003. aasta draftis LeBron Jamesi esimese numbriga?",
+      "answers": [
+        "Cleveland Cavaliers",
+        "Detroit Pistons",
+        "Los Angeles Lakers",
+        "Miami Heat"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-121",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes valiti 1984. aasta NBA draftis esimesena?",
+      "answers": [
+        "Hakeem Olajuwon",
+        "Michael Jordan",
+        "Charles Barkley",
+        "Sam Bowie"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-122",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Milliseid särginumbreid kandis Kobe Bryant?",
+      "answers": [
+        "33 ja 34",
+        "8 ja 24",
+        "3 ja 32",
+        "23 ja 45"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-123",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Mitu punkti viskas Kobe Bryant 2006. aastal Toronto vastu?",
+      "answers": [
+        "64",
+        "81",
+        "100",
+        "73"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-124",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Kes on tabanud NBA ajaloos kõige rohkem kolmepunktiviskeid?",
+      "answers": [
+        "Klay Thompson",
+        "Ray Allen",
+        "James Harden",
+        "Stephen Curry"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-125",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes on võitnud kõige rohkem NBA põhihooaja MVP tiitleid?",
+      "answers": [
+        "Kareem Abdul-Jabbar",
+        "Bill Russell",
+        "LeBron James",
+        "Michael Jordan"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-126",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes oli esimene eurooplane, kes valiti NBA põhihooaja MVP-ks?",
+      "answers": [
+        "Tony Parker",
+        "Nikola Jokić",
+        "Dirk Nowitzki",
+        "Pau Gasol"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-127",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Milline klubi valis 2023. aasta draftis esimesena Victor Wembanyama?",
+      "answers": [
+        "San Antonio Spurs",
+        "Portland Trail Blazers",
+        "Charlotte Hornets",
+        "Houston Rockets"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-128",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Milline NBA klubi kandis varem nime Seattle SuperSonics?",
+      "answers": [
+        "Oklahoma City Thunder",
+        "Memphis Grizzlies",
+        "New Orleans Pelicans",
+        "Sacramento Kings"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-129",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Millises linnas mängisid Lakers enne Los Angelesse kolimist?",
+      "answers": [
+        "San Diego",
+        "Detroit",
+        "Chicago",
+        "Minneapolis"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-130",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Milline on praegu ainus Kanada klubi NBA-s?",
+      "answers": [
+        "Montreal Royals",
+        "Calgary Flames",
+        "Vancouver Grizzlies",
+        "Toronto Raptors"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-131",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2016. aasta NBA finaali, olles seeriat 1:3 kaotanud?",
+      "answers": [
+        "Cleveland Cavaliers",
+        "Golden State Warriors",
+        "Miami Heat",
+        "San Antonio Spurs"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-132",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis hooajal 2015/16 rekordilised 73 põhihooaja mängu?",
+      "answers": [
+        "Los Angeles Lakers",
+        "Chicago Bulls",
+        "Golden State Warriors",
+        "Boston Celtics"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-133",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes on andnud NBA ajaloos kõige rohkem resultatiivseid sööte?",
+      "answers": [
+        "John Stockton",
+        "Magic Johnson",
+        "Jason Kidd",
+        "Chris Paul"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-134",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes on võtnud NBA ajaloos kõige rohkem lauapalle?",
+      "answers": [
+        "Wilt Chamberlain",
+        "Bill Russell",
+        "Kareem Abdul-Jabbar",
+        "Dennis Rodman"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-135",
+      "topic": "History",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Mis on NBA meistrikarika nimi?",
+      "answers": [
+        "Larry O'Brien Trophy",
+        "Naismith Trophy",
+        "Stanley Cup",
+        "Maurice Podoloff Trophy"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-136",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Kelle hüüdnimi on „The Greek Freak“?",
+      "answers": [
+        "Luka Dončić",
+        "Giannis Antetokounmpo",
+        "Nikola Jokić",
+        "Kostas Antetokounmpo"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-137",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kelle hüüdnimi on „The Answer“?",
+      "answers": [
+        "Tim Duncan",
+        "Allen Iverson",
+        "Kobe Bryant",
+        "Vince Carter"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-138",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Kelle hüüdnimi oli „Black Mamba“?",
+      "answers": [
+        "Kobe Bryant",
+        "Michael Jordan",
+        "Shaquille O'Neal",
+        "Kevin Durant"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-139",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Millisesse klubisse vahetati Luka Dončić 2025. aasta veebruaris?",
+      "answers": [
+        "New York Knicks",
+        "Miami Heat",
+        "Golden State Warriors",
+        "Los Angeles Lakers"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-140",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "hard",
+      "question": "Milline klubi valis 1996. aasta draftis Kobe Bryanti?",
+      "answers": [
+        "New Jersey Nets",
+        "Philadelphia 76ers",
+        "Charlotte Hornets",
+        "Los Angeles Lakers"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-141",
+      "topic": "Club",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2023. aastal esimese NBA Cupi?",
+      "answers": [
+        "Indiana Pacers",
+        "Milwaukee Bucks",
+        "Los Angeles Lakers",
+        "Boston Celtics"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-142",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "hard",
+      "question": "Mitmenda numbriga valiti Nikola Jokić 2014. aasta NBA draftis?",
+      "answers": [
+        "41.",
+        "13.",
+        "27.",
+        "1."
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-143",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Millise riigi koondises mängib Giannis Antetokounmpo?",
+      "answers": [
+        "Prantsusmaa",
+        "Kreeka",
+        "Nigeeria",
+        "Itaalia"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-144",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes viskas 2021. aasta NBA finaali otsustavas mängus 50 punkti?",
+      "answers": [
+        "Chris Paul",
+        "Giannis Antetokounmpo",
+        "Khris Middleton",
+        "Devin Booker"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-145",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Milline Hiina korvpallur valiti 2002. aasta NBA draftis esimesena?",
+      "answers": [
+        "Yao Ming",
+        "Yi Jianlian",
+        "Zhou Qi",
+        "Wang Zhizhi"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-146",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Milline kanadalane valiti NBA MVP-ks 2005. ja 2006. aastal?",
+      "answers": [
+        "Jamal Murray",
+        "Tristan Thompson",
+        "Andrew Wiggins",
+        "Steve Nash"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-147",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes valiti 2025. aasta NBA põhihooaja MVP-ks?",
+      "answers": [
+        "Jayson Tatum",
+        "Shai Gilgeous-Alexander",
+        "Giannis Antetokounmpo",
+        "Nikola Jokić"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-148",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "medium",
+      "question": "Kes oli 2024. aasta NBA finaalseeria MVP?",
+      "answers": [
+        "Jayson Tatum",
+        "Luka Dončić",
+        "Jaylen Brown",
+        "Kristaps Porziņģis"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-149",
+      "topic": "Players",
+      "category": "NBA",
+      "difficulty": "easy",
+      "question": "Millises klubis mängis Dirk Nowitzki kogu oma NBA karjääri?",
+      "answers": [
+        "San Antonio Spurs",
+        "Houston Rockets",
+        "Milwaukee Bucks",
+        "Dallas Mavericks"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-150",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis 2024. aasta Euroliiga Final Fouri?",
+      "answers": [
+        "Olympiacos",
+        "Panathinaikos",
+        "Fenerbahçe",
+        "Real Madrid"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-151",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Millises linnas peeti 2025. aasta Euroliiga Final Four?",
+      "answers": [
+        "Abu Dhabis",
+        "Ateenas",
+        "Dubais",
+        "Madridis"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-152",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2023. aasta Euroliiga Final Fouri?",
+      "answers": [
+        "Olympiacos",
+        "Barcelona",
+        "Real Madrid",
+        "Monaco"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-153",
+      "topic": "Players",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Kes viskas 2023. aasta Euroliiga finaalis Real Madridi võiduviske?",
+      "answers": [
+        "Walter Tavares",
+        "Sergio Llull",
+        "Mario Hezonja",
+        "Facundo Campazzo"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-154",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline Türgi klubi võitis Euroliiga 2021. ja 2022. aastal?",
+      "answers": [
+        "Galatasaray",
+        "Fenerbahçe",
+        "Anadolu Efes",
+        "Beşiktaş"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-155",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis Euroliiga 2012. ja 2013. aastal?",
+      "answers": [
+        "CSKA Moskva",
+        "Panathinaikos",
+        "Real Madrid",
+        "Olympiacos"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-156",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline Iisraeli klubi võitis 2014. aasta Euroliiga?",
+      "answers": [
+        "Maccabi Tel Aviv",
+        "Maccabi Haifa",
+        "Hapoel Tel Aviv",
+        "Hapoel Jerusalem"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-157",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Mitu korda on Barcelona Euroliiga võitnud (2025. aasta seisuga)?",
+      "answers": [
+        "4",
+        "2",
+        "1",
+        "6"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-158",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Mis aastal võitis Fenerbahçe esimest korda Euroliiga?",
+      "answers": [
+        "2017",
+        "2012",
+        "2021",
+        "2010"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-159",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline treener on võitnud kõige rohkem Euroliiga tiitleid?",
+      "answers": [
+        "Pablo Laso",
+        "Ettore Messina",
+        "Željko Obradović",
+        "Dimitris Itoudis"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-160",
+      "topic": "Players",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Kelle hüüdnimi on „Kill Bill“?",
+      "answers": [
+        "Kostas Sloukas",
+        "Dimitris Diamantidis",
+        "Nick Calathes",
+        "Vassilis Spanoulis"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-161",
+      "topic": "Players",
+      "category": "Euroliiga",
+      "difficulty": "hard",
+      "question": "Kes on võitnud Euroliiga nii Olympiacose, Fenerbahçe kui ka Panathinaikosega?",
+      "answers": [
+        "Dimitris Diamantidis",
+        "Vassilis Spanoulis",
+        "Theo Papaloukas",
+        "Kostas Sloukas"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-162",
+      "topic": "Players",
+      "category": "Euroliiga",
+      "difficulty": "hard",
+      "question": "Kes võitis mängijana Euroliiga Barcelona, Maccabi ja Panathinaikosega?",
+      "answers": [
+        "Ramūnas Šiškauskas",
+        "Juan Carlos Navarro",
+        "Anthony Parker",
+        "Šarūnas Jasikevičius"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-163",
+      "topic": "Players",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Kes võitis 2018. aastal Real Madridiga Euroliiga ja valiti hooaja MVP-ks?",
+      "answers": [
+        "Rudy Fernández",
+        "Luka Dončić",
+        "Sergio Llull",
+        "Facundo Campazzo"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-164",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Mitu korda on CSKA Moskva Euroopa meistriks tulnud (Euroliiga koos eelkäijaga)?",
+      "answers": [
+        "11",
+        "8",
+        "5",
+        "3"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-165",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "hard",
+      "question": "Milline klubi võitis 2019. aasta Euroliiga Vitorias?",
+      "answers": [
+        "Anadolu Efes",
+        "CSKA Moskva",
+        "Fenerbahçe",
+        "Real Madrid"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-166",
+      "topic": "Players",
+      "category": "Euroliiga",
+      "difficulty": "hard",
+      "question": "Kes valiti 2025. aasta Euroliiga Final Fouri MVP-ks?",
+      "answers": [
+        "Mike James",
+        "Wade Baldwin",
+        "Kendrick Nunn",
+        "Nigel Hayes-Davis"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-167",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Mis aastal peatati Venemaa klubide osalemine Euroliigas?",
+      "answers": [
+        "2020",
+        "2023",
+        "2014",
+        "2022"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-168",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Mis on Žalgirise kodusaali nimi?",
+      "answers": [
+        "Žalgirio Arena",
+        "Cido Arena",
+        "Siemens Arena",
+        "Avia Solutions Group Arena"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-169",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline Saksa jalgpalliklubi omab ka Euroliigas mängivat korvpallimeeskonda?",
+      "answers": [
+        "Schalke 04",
+        "Hamburger SV",
+        "Bayern München",
+        "Borussia Dortmund"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-170",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Millise moemaja nimi on Olimpia Milano ametlikus nimes?",
+      "answers": [
+        "Versace",
+        "Armani",
+        "Prada",
+        "Gucci"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-171",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "easy",
+      "question": "Milline klubi on Partizani vastane Belgradi „igaveses derbis“?",
+      "answers": [
+        "Cedevita Olimpija",
+        "Budućnost",
+        "Mega Basket",
+        "Crvena zvezda"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-172",
+      "topic": "Club",
+      "category": "Euroliiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis Euroliiga 2009. ja 2011. aastal?",
+      "answers": [
+        "Panathinaikos",
+        "Barcelona",
+        "Olympiacos",
+        "CSKA Moskva"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-173",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2024. aasta EuroCupi finaali?",
+      "answers": [
+        "Bourg-en-Bresse",
+        "Gran Canaria",
+        "Paris Basketball",
+        "Monaco"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-174",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "hard",
+      "question": "Milline klubi võitis 2025. aasta EuroCupi finaali?",
+      "answers": [
+        "Hapoel Jerusalem",
+        "Bahçeşehir",
+        "Hapoel Tel Aviv",
+        "Paris Basketball"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-175",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "medium",
+      "question": "Mitu korda on Valencia EuroCupi võitnud?",
+      "answers": [
+        "1",
+        "4",
+        "2",
+        "6"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-176",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "medium",
+      "question": "Milline Leedu klubi on EuroCupi võitnud kaks korda?",
+      "answers": [
+        "Žalgiris",
+        "Neptūnas",
+        "Lietuvos rytas",
+        "Juventus Utena"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-177",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "medium",
+      "question": "Milline Itaalia klubi võitis 2022. aasta EuroCupi finaali?",
+      "answers": [
+        "Dinamo Sassari",
+        "Reyer Venezia",
+        "Virtus Bologna",
+        "Olimpia Milano"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-178",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "medium",
+      "question": "Milline Hispaania klubi võitis 2023. aasta EuroCupi finaali?",
+      "answers": [
+        "Joventut",
+        "Unicaja",
+        "Gran Canaria",
+        "Valencia"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-179",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2021. aasta EuroCupi finaali?",
+      "answers": [
+        "Joventut",
+        "Lokomotiv Kuban",
+        "Virtus Bologna",
+        "Monaco"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-180",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "easy",
+      "question": "Mida saab EuroCupi võitja lisaks karikale?",
+      "answers": [
+        "Õiguse mängida Euroliigas",
+        "Koha NBA Cupil",
+        "Vabastuse liigamaksust",
+        "Koha FIBA MM-il"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-181",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2024. aasta FIBA Meistrite liiga (BCL) finaali?",
+      "answers": [
+        "Telekom Baskets Bonn",
+        "Tenerife",
+        "Unicaja",
+        "AEK Ateena"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-182",
+      "topic": "Club",
+      "category": "EuroCup",
+      "difficulty": "hard",
+      "question": "Milline Türgi klubi võitis 2016. aasta EuroCupi finaali?",
+      "answers": [
+        "Galatasaray",
+        "Beşiktaş",
+        "Fenerbahçe",
+        "Darüşşafaka"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-183",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millises NBA klubis mängis Arvydas Sabonis?",
+      "answers": [
+        "Indiana Pacers",
+        "Boston Celtics",
+        "Sacramento Kings",
+        "Portland Trail Blazers"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-184",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millise NBA klubi mängija oli Dražen Petrović oma surma ajal 1993. aastal?",
+      "answers": [
+        "Utah Jazz",
+        "Portland Trail Blazers",
+        "Chicago Bulls",
+        "New Jersey Nets"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-185",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Milline horvaat võitis Chicago Bullsiga kolm NBA meistritiitlit?",
+      "answers": [
+        "Dino Rađa",
+        "Mario Hezonja",
+        "Toni Kukoč",
+        "Dražen Petrović"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-186",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millise klubiga võitis Pau Gasol kaks NBA meistritiitlit?",
+      "answers": [
+        "Memphis Grizzlies",
+        "Los Angeles Lakers",
+        "San Antonio Spurs",
+        "Chicago Bulls"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-187",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Mis riigist on pärit Manu Ginóbili?",
+      "answers": [
+        "Argentina",
+        "Brasiilia",
+        "Itaalia",
+        "Hispaania"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-188",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kelle hüüdnimi oli „La Bomba“?",
+      "answers": [
+        "Juan Carlos Navarro",
+        "Ricky Rubio",
+        "Sergio Rodríguez",
+        "Rudy Fernández"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-189",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Millise Läti mängija hüüdnimi on „The Unicorn“?",
+      "answers": [
+        "Kristaps Porziņģis",
+        "Dāvis Bertāns",
+        "Rolands Šmits",
+        "Jānis Timma"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-190",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Milline Läti korvpallur võitis 2024. aastal NBA meistritiitli?",
+      "answers": [
+        "Kristaps Porziņģis",
+        "Rodions Kurucs",
+        "Anžejs Pasečņiks",
+        "Dāvis Bertāns"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-191",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Mis riigist on pärit Dikembe Mutombo?",
+      "answers": [
+        "Senegal",
+        "Kongo DV",
+        "Kamerun",
+        "Nigeeria"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-192",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Mis riigist on pärit Shai Gilgeous-Alexander?",
+      "answers": [
+        "USA",
+        "Austraalia",
+        "Jamaica",
+        "Kanada"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "kp-193",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millise riigi koondises mängib Domantas Sabonis?",
+      "answers": [
+        "Läti",
+        "Leedu",
+        "USA",
+        "Serbia"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-194",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millise riigi koondises mängis Tony Parker?",
+      "answers": [
+        "Itaalia",
+        "Hispaania",
+        "Prantsusmaa",
+        "Kanada"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-195",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "hard",
+      "question": "Kes võitis NBA aasta kaitsemängija auhinna 2018., 2019., 2021. ja 2024. aastal?",
+      "answers": [
+        "Giannis Antetokounmpo",
+        "Victor Wembanyama",
+        "Rudy Gobert",
+        "Joakim Noah"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-196",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kelle hüüdnimi on „Joker“?",
+      "answers": [
+        "Luka Dončić",
+        "Nikola Jokić",
+        "Nikola Vučević",
+        "Bogdan Bogdanović"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "kp-197",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Milline Leedu keskmängija alustas NBA karjääri Toronto Raptorsis?",
+      "answers": [
+        "Žydrūnas Ilgauskas",
+        "Domantas Sabonis",
+        "Jonas Valančiūnas",
+        "Arvydas Sabonis"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "kp-198",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Milline Leedu keskmängija mängis pikalt Cleveland Cavaliersis LeBron Jamesi kõrval?",
+      "answers": [
+        "Žydrūnas Ilgauskas",
+        "Arvydas Sabonis",
+        "Darius Songaila",
+        "Jonas Valančiūnas"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-199",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "easy",
+      "question": "Mis on Harlem Globetrotters?",
+      "answers": [
+        "Show-korvpalli meeskond",
+        "NBA klubi",
+        "Ülikoolimeeskond",
+        "Euroliiga klubi"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "kp-200",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "medium",
+      "question": "Mis on „March Madness“?",
+      "answers": [
+        "All-Star nädalavahetus",
+        "NBA play-off",
+        "NBA draft",
+        "NCAA ülikoolide turniir"
+      ],
+      "correct": 3
+    }
+  ]
+}

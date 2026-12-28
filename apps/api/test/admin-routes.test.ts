@@ -1094,7 +1094,7 @@ describe("AI question drafts", () => {
     });
 
   it("drafts questions for the club's sport and language", async () => {
-    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Kalev", locale: "et", sport: "basketball" });
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Kalev", locale: "et", sport: "volleyball" });
     mocks.generateQuestions.mockResolvedValue([body(1)]);
 
     const res = await ask({ count: 3, avoid: ["  Old   question? "] });
@@ -1102,11 +1102,24 @@ describe("AI question drafts", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ questions: [body(1)] });
     expect(mocks.generateQuestions).toHaveBeenCalledWith({
-      sport: "basketball",
+      sport: "volleyball",
       locale: "et",
       count: 3,
       avoid: ["Old question?"],
     });
+  });
+
+  it("hands out the ready-made questions of a sport that has them, without the model", async () => {
+    mocks.getClub.mockResolvedValue({ id: "club_1", name: "Kalev", locale: "en", sport: "basketball" });
+
+    const res = await ask({ count: 4, avoid: ["kes leiutas korvpalli?"] });
+
+    expect(res.statusCode).toBe(200);
+    const { questions } = res.json() as { questions: Array<{ text: string; options: string[] }> };
+    expect(questions).toHaveLength(4);
+    expect(questions.map((q) => q.text)).not.toContain("Kes leiutas korvpalli?");
+    expect(questions.every((q) => q.options.length === 4)).toBe(true);
+    expect(mocks.generateQuestions).not.toHaveBeenCalled();
   });
 
   it("asks the manager to pick a sport first", async () => {

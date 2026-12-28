@@ -1,0 +1,2816 @@
+{
+  "sport": "football",
+  "language": "et",
+  "format": "4 vastusevarianti, correct = õige vastuse indeks (0–3) answers massiivis; review = enne kasutamist üle vaadata",
+  "questions": [
+    {
+      "id": "jp-001",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "medium",
+      "question": "Mis aastal asutati Inglise Jalgpalliliit (FA)?",
+      "answers": [
+        "1904",
+        "1857",
+        "1863",
+        "1888"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-002",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "hard",
+      "question": "Millist klubi peab FIFA maailma vanimaks jalgpalliklubiks?",
+      "answers": [
+        "Sheffield FC",
+        "Notts County",
+        "Queen's Park",
+        "Arsenal"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-003",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "medium",
+      "question": "Mis aastal asutati FIFA?",
+      "answers": [
+        "1954",
+        "1930",
+        "1904",
+        "1921"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-004",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "hard",
+      "question": "Millises linnas asutati FIFA?",
+      "answers": [
+        "Zürichis",
+        "Genfis",
+        "Pariisis",
+        "Londonis"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-005",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "medium",
+      "question": "Mis aastal asutati UEFA?",
+      "answers": [
+        "1904",
+        "1960",
+        "1930",
+        "1954"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-006",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "easy",
+      "question": "Millises riigis peeti esimene jalgpalli MM 1930. aastal?",
+      "answers": [
+        "Argentinas",
+        "Itaalias",
+        "Uruguays",
+        "Brasiilias"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-007",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "medium",
+      "question": "Milline riik võitis esimese jalgpalli MM-i 1930. aastal?",
+      "answers": [
+        "Uruguay",
+        "Brasiilia",
+        "Argentina",
+        "Itaalia"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-008",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "hard",
+      "question": "Milline riik võitis esimese jalgpalli EM-i 1960. aastal?",
+      "answers": [
+        "Jugoslaavia",
+        "Hispaania",
+        "Prantsusmaa",
+        "NSV Liit"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-009",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "medium",
+      "question": "Millisel MM-il võeti kasutusele kollane ja punane kaart?",
+      "answers": [
+        "1970 Mehhiko",
+        "1974 Lääne-Saksamaa",
+        "1966 Inglismaa",
+        "1982 Hispaania"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-010",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "easy",
+      "question": "Millisel MM-il kasutati esimest korda VAR-i?",
+      "answers": [
+        "2022 Katar",
+        "2018 Venemaa",
+        "2010 LAV",
+        "2014 Brasiilia"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-011",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "hard",
+      "question": "Mis aastal keelati väravavahil tagasisöödu kätte võtmine?",
+      "answers": [
+        "1982",
+        "1974",
+        "2000",
+        "1992"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-012",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "hard",
+      "question": "Millisest MM-ist alates anti alagrupis võidu eest 3 punkti?",
+      "answers": [
+        "1998",
+        "1990",
+        "1994",
+        "1982"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-013",
+      "topic": "History",
+      "category": "Ajalugu",
+      "difficulty": "hard",
+      "question": "Mis aastal võeti jalgpallis kasutusele penalti?",
+      "answers": [
+        "1891",
+        "1863",
+        "1904",
+        "1920"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-014",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Mitu mängijat on jalgpallis ühel võistkonnal korraga väljakul?",
+      "answers": [
+        "12",
+        "9",
+        "10",
+        "11"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-015",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Kui pikk on jalgpallimängu poolaeg?",
+      "answers": [
+        "45 minutit",
+        "50 minutit",
+        "30 minutit",
+        "40 minutit"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-016",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Kui pikk on jalgpalli lisaaeg (pikendus)?",
+      "answers": [
+        "2 × 20 minutit",
+        "2 × 10 minutit",
+        "2 × 15 minutit",
+        "2 × 5 minutit"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-017",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Kui kaugel väravajoonest on penaltipunkt?",
+      "answers": [
+        "13 m",
+        "9,15 m",
+        "11 m",
+        "16,5 m"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-018",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Kui lai on jalgpallivärav?",
+      "answers": [
+        "7,00 m",
+        "6,80 m",
+        "7,32 m",
+        "7,50 m"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-019",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Kui kõrge on jalgpallivärav?",
+      "answers": [
+        "2,24 m",
+        "2,64 m",
+        "2,44 m",
+        "2,50 m"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-020",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Kui kaugel pallist peab müür vabalöögi ajal olema?",
+      "answers": [
+        "10 m",
+        "9,15 m",
+        "8 m",
+        "11 m"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-021",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Mitu vahetust tohib võistkond teha tippvõistluste tavaajal?",
+      "answers": [
+        "3",
+        "4",
+        "6",
+        "5"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-022",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Millisest olukorrast ei saa tekkida suluseisu?",
+      "answers": [
+        "Vabalöögist",
+        "Söödust",
+        "Nurgalöögist",
+        "Tagasipõrkest"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-023",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "medium",
+      "question": "Kas otse auti visest löödud värav loeb?",
+      "answers": [
+        "Ei",
+        "Ainult karistusalast",
+        "Jah, alati",
+        "Ainult lisaajal"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-024",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Mitu mängijat peab võistkonnal vähemalt väljakul olema, et mäng jätkuks?",
+      "answers": [
+        "9",
+        "8",
+        "7",
+        "6"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-025",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "easy",
+      "question": "Mis on kübaratrikk?",
+      "answers": [
+        "Kolm väravat ühes mängus",
+        "Kolm kollast kaarti",
+        "Kolm söötu järjest",
+        "Kolm võitu järjest"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-026",
+      "topic": "History",
+      "category": "Reeglid",
+      "difficulty": "hard",
+      "question": "Kui suur on keskringi raadius?",
+      "answers": [
+        "7,32 m",
+        "9,15 m",
+        "11 m",
+        "10 m"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-027",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2026. aasta jalgpalli MM-i?",
+      "answers": [
+        "Hispaania",
+        "Argentina",
+        "Prantsusmaa",
+        "Inglismaa"
+      ],
+      "correct": 0,
+      "review": "Värske tulemus (juuli 2026)"
+    },
+    {
+      "id": "jp-028",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes lõi 2026. aasta MM-finaalis ainsa värava?",
+      "answers": [
+        "Lamine Yamal",
+        "Mikel Oyarzabal",
+        "Ferran Torres",
+        "Nico Williams"
+      ],
+      "correct": 2,
+      "review": "Värske tulemus (juuli 2026)"
+    },
+    {
+      "id": "jp-029",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes valiti 2026. aasta MM-i parimaks mängijaks (Kuldne Pall)?",
+      "answers": [
+        "Lionel Messi",
+        "Rodri",
+        "Lamine Yamal",
+        "Kylian Mbappé"
+      ],
+      "correct": 1,
+      "review": "Värske tulemus (juuli 2026)"
+    },
+    {
+      "id": "jp-030",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes võitis 2026. aasta MM-il Kuldse Saapa?",
+      "answers": [
+        "Kylian Mbappé",
+        "Harry Kane",
+        "Erling Haaland",
+        "Lionel Messi"
+      ],
+      "correct": 0,
+      "review": "Värske tulemus (juuli 2026)"
+    },
+    {
+      "id": "jp-031",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Millised riigid korraldasid 2026. aasta MM-i?",
+      "answers": [
+        "Kanada, USA, Brasiilia",
+        "USA, Mehhiko, Kuuba",
+        "USA, Mehhiko, Costa Rica",
+        "USA, Kanada, Mehhiko"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-032",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Mitu võistkonda osales 2026. aasta MM-il?",
+      "answers": [
+        "32",
+        "64",
+        "48",
+        "40"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-033",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2022. aasta MM-i?",
+      "answers": [
+        "Prantsusmaa",
+        "Maroko",
+        "Horvaatia",
+        "Argentina"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-034",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes lõi 2022. aasta MM-finaalis kübaratriki?",
+      "answers": [
+        "Julián Álvarez",
+        "Lionel Messi",
+        "Kylian Mbappé",
+        "Ángel Di María"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-035",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Milline Aafrika riik jõudis 2022. aasta MM-il poolfinaali?",
+      "answers": [
+        "Maroko",
+        "Senegal",
+        "Kamerun",
+        "Ghana"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-036",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2018. aasta MM-i?",
+      "answers": [
+        "Prantsusmaa",
+        "Horvaatia",
+        "Belgia",
+        "Inglismaa"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-037",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes valiti 2018. aasta MM-i parimaks mängijaks?",
+      "answers": [
+        "Eden Hazard",
+        "Antoine Griezmann",
+        "Kylian Mbappé",
+        "Luka Modrić"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-038",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2014. aasta MM-i?",
+      "answers": [
+        "Brasiilia",
+        "Saksamaa",
+        "Holland",
+        "Argentina"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-039",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes lõi 2014. aasta MM-finaalis võiduvärava?",
+      "answers": [
+        "Thomas Müller",
+        "Miroslav Klose",
+        "Mario Götze",
+        "André Schürrle"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-040",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Mis oli 2014. aasta MM-i poolfinaali Brasiilia – Saksamaa lõppskoor?",
+      "answers": [
+        "1:7",
+        "1:4",
+        "2:6",
+        "0:5"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-041",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes lõi 2010. aasta MM-finaalis Hispaania võiduvärava?",
+      "answers": [
+        "Andrés Iniesta",
+        "Fernando Torres",
+        "David Villa",
+        "Xavi"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-042",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2006. aasta MM-i?",
+      "answers": [
+        "Itaalia",
+        "Portugal",
+        "Saksamaa",
+        "Prantsusmaa"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-043",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Keda lõi Zinedine Zidane 2006. aasta MM-finaalis peaga rindu?",
+      "answers": [
+        "Andrea Pirlo",
+        "Gianluigi Buffon",
+        "Fabio Cannavaro",
+        "Marco Materazzi"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-044",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "hard",
+      "question": "Mitu väravat lõi Brasiilia Ronaldo 2002. aasta MM-il?",
+      "answers": [
+        "6",
+        "10",
+        "8",
+        "5"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-045",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik on võitnud kõige rohkem meeste jalgpalli MM-tiitleid?",
+      "answers": [
+        "Itaalia",
+        "Brasiilia",
+        "Saksamaa",
+        "Argentina"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-046",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Kes lõi 1986. aasta MM-il „Jumala käe“ värava?",
+      "answers": [
+        "Michel Platini",
+        "Gary Lineker",
+        "Diego Maradona",
+        "Pelé"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-047",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Millise riigi vastu lõi Maradona „Jumala käe“ värava?",
+      "answers": [
+        "Inglismaa",
+        "Itaalia",
+        "Lääne-Saksamaa",
+        "Belgia"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-048",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Mitu MM-tiitlit võitis Pelé?",
+      "answers": [
+        "1",
+        "2",
+        "4",
+        "3"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-049",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 1966. aasta MM-i kodus?",
+      "answers": [
+        "Inglismaa",
+        "Portugal",
+        "Lääne-Saksamaa",
+        "Brasiilia"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-050",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "hard",
+      "question": "Kes lõi 1966. aasta MM-finaalis kübaratriki?",
+      "answers": [
+        "Bobby Charlton",
+        "Martin Peters",
+        "Jimmy Greaves",
+        "Geoff Hurst"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-051",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "hard",
+      "question": "Milline riik alistas 1950. aasta MM-i otsustavas mängus Maracanãl Brasiilia?",
+      "answers": [
+        "Uruguay",
+        "Hispaania",
+        "Argentina",
+        "Rootsi"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-052",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "hard",
+      "question": "Kes lõi 1958. aasta MM-il rekordilised 13 väravat?",
+      "answers": [
+        "Gerd Müller",
+        "Just Fontaine",
+        "Pelé",
+        "Eusébio"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-053",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Milline riik korraldab 2034. aasta MM-i?",
+      "answers": [
+        "Hiina",
+        "Austraalia",
+        "Katar",
+        "Saudi Araabia"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-054",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Millised kolm riiki on 2030. aasta MM-i peakorraldajad?",
+      "answers": [
+        "Inglismaa, Iirimaa, Šotimaa",
+        "Hispaania, Itaalia, Maroko",
+        "Portugal, Prantsusmaa, Maroko",
+        "Hispaania, Portugal, Maroko"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-055",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Mitu meeste jalgpalli MM-tiitlit on Hispaania võitnud?",
+      "answers": [
+        "2",
+        "4",
+        "3",
+        "1"
+      ],
+      "correct": 0,
+      "review": "Muutus 2026 (teine tiitel)"
+    },
+    {
+      "id": "jp-056",
+      "topic": "Players",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Kes lõi 1998. aasta MM-finaalis Prantsusmaa eest kaks väravat?",
+      "answers": [
+        "Zinedine Zidane",
+        "Emmanuel Petit",
+        "Thierry Henry",
+        "Youri Djorkaeff"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-057",
+      "topic": "History",
+      "category": "MM",
+      "difficulty": "medium",
+      "question": "Milline riik kaotas 1994. aasta MM-finaali penaltiseerias Brasiiliale?",
+      "answers": [
+        "Holland",
+        "Rootsi",
+        "Itaalia",
+        "Saksamaa"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-058",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis Euro 2024?",
+      "answers": [
+        "Inglismaa",
+        "Hispaania",
+        "Prantsusmaa",
+        "Holland"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-059",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kes lõi Euro 2024 finaalis Hispaania võiduvärava?",
+      "answers": [
+        "Mikel Oyarzabal",
+        "Nico Williams",
+        "Dani Olmo",
+        "Lamine Yamal"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-060",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kes on EM-finaalturniiride kõigi aegade noorim väravalööja?",
+      "answers": [
+        "Jude Bellingham",
+        "Wayne Rooney",
+        "Lamine Yamal",
+        "Pedri"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-061",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis 2021. aastal peetud Euro 2020?",
+      "answers": [
+        "Itaalia",
+        "Hispaania",
+        "Inglismaa",
+        "Taani"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-062",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "easy",
+      "question": "Milline riik võitis Euro 2016?",
+      "answers": [
+        "Prantsusmaa",
+        "Wales",
+        "Saksamaa",
+        "Portugal"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-063",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kes lõi Euro 2016 finaalis Portugali võiduvärava?",
+      "answers": [
+        "Éder",
+        "Cristiano Ronaldo",
+        "Nani",
+        "Ricardo Quaresma"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-064",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik võitis üllatuslikult Euro 2004?",
+      "answers": [
+        "Portugal",
+        "Holland",
+        "Kreeka",
+        "Tšehhi"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-065",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "hard",
+      "question": "Milline riik võitis Euro 1992, olles turniirile pääsenud Jugoslaavia asemel?",
+      "answers": [
+        "Holland",
+        "Rootsi",
+        "Taani",
+        "Saksamaa"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-066",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Milline riik on võitnud kõige rohkem meeste jalgpalli EM-tiitleid?",
+      "answers": [
+        "Prantsusmaa",
+        "Saksamaa",
+        "Itaalia",
+        "Hispaania"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-067",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kes on EM-finaalturniiride kõigi aegade parim väravalööja?",
+      "answers": [
+        "Michel Platini",
+        "Antoine Griezmann",
+        "Cristiano Ronaldo",
+        "Alan Shearer"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-068",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "hard",
+      "question": "Kes lõi Euro 1996 finaalis kuldvärava?",
+      "answers": [
+        "Matthias Sammer",
+        "Jürgen Klinsmann",
+        "Oliver Bierhoff",
+        "Andreas Möller"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-069",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "hard",
+      "question": "Kes lõi Euro 2000 finaalis kuldvärava?",
+      "answers": [
+        "David Trezeguet",
+        "Thierry Henry",
+        "Sylvain Wiltord",
+        "Zinedine Zidane"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-070",
+      "topic": "Players",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kelle järgi on nimetatud kerge kiibiga löödud penalti?",
+      "answers": [
+        "Antonín Panenka",
+        "Pavel Nedvěd",
+        "Andrea Pirlo",
+        "Johan Cruyff"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-071",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Kes korraldavad Euro 2028?",
+      "answers": [
+        "Hispaania ja Portugal",
+        "Itaalia ja Türgi",
+        "Taani, Rootsi ja Norra",
+        "Ühendkuningriik ja Iirimaa"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-072",
+      "topic": "History",
+      "category": "EM",
+      "difficulty": "medium",
+      "question": "Millised riigid korraldavad Euro 2032?",
+      "answers": [
+        "Hispaania ja Portugal",
+        "Itaalia ja Türgi",
+        "Ühendkuningriik ja Iirimaa",
+        "Austria ja Šveits"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-073",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "easy",
+      "question": "Milline klubi on võitnud kõige rohkem Euroopa meistrite tiitleid (Meistrite liiga)?",
+      "answers": [
+        "Liverpool",
+        "AC Milan",
+        "Bayern München",
+        "Real Madrid"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-074",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis 2025. aasta Meistrite liiga finaali?",
+      "answers": [
+        "Barcelona",
+        "Inter",
+        "Arsenal",
+        "Paris Saint-Germain"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-075",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Mis oli 2025. aasta Meistrite liiga finaali PSG – Inter lõppskoor?",
+      "answers": [
+        "3:1",
+        "5:0",
+        "2:0",
+        "4:2"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-076",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis 2024. aasta Meistrite liiga finaali?",
+      "answers": [
+        "Manchester City",
+        "Borussia Dortmund",
+        "Bayern München",
+        "Real Madrid"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-077",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2023. aasta Meistrite liiga finaali?",
+      "answers": [
+        "Real Madrid",
+        "Manchester City",
+        "Inter",
+        "Bayern München"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-078",
+      "topic": "Players",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Kes lõi 2023. aasta Meistrite liiga finaali ainsa värava?",
+      "answers": [
+        "Rodri",
+        "Bernardo Silva",
+        "Erling Haaland",
+        "Kevin De Bruyne"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-079",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2020. aasta Meistrite liiga finaali Lissabonis?",
+      "answers": [
+        "RB Leipzig",
+        "Paris Saint-Germain",
+        "Lyon",
+        "Bayern München"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-080",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2019. aasta Meistrite liiga finaali Madridis?",
+      "answers": [
+        "Liverpool",
+        "Barcelona",
+        "Tottenham Hotspur",
+        "Ajax"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-081",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi tõusis 2005. aasta Istanbuli finaalis 0:3 kaotusseisust ja võitis?",
+      "answers": [
+        "Chelsea",
+        "AC Milan",
+        "Juventus",
+        "Liverpool"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-082",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi lõi 1999. aasta finaalis Bayerni vastu lisaminutitel kaks väravat?",
+      "answers": [
+        "Manchester United",
+        "Chelsea",
+        "Liverpool",
+        "Arsenal"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-083",
+      "topic": "Players",
+      "category": "Meistrite liiga",
+      "difficulty": "easy",
+      "question": "Kes on Meistrite liiga ajaloo parim väravalööja?",
+      "answers": [
+        "Robert Lewandowski",
+        "Lionel Messi",
+        "Raúl",
+        "Cristiano Ronaldo"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-084",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "hard",
+      "question": "Milline klubi võitis 1956. aastal esimese Euroopa meistrite karika?",
+      "answers": [
+        "AC Milan",
+        "Benfica",
+        "Real Madrid",
+        "Reims"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-085",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Mitu Euroopa meistrite karikat järjest võitis Real Madrid aastatel 1956–1960?",
+      "answers": [
+        "5",
+        "3",
+        "6",
+        "4"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-086",
+      "topic": "History",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Mis aastal nimetati Euroopa meistrite karikasari Meistrite liigaks?",
+      "answers": [
+        "1999",
+        "1996",
+        "1992",
+        "1985"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-087",
+      "topic": "History",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Millise helilooja teosel põhineb Meistrite liiga hümn?",
+      "answers": [
+        "Johann Sebastian Bach",
+        "Wolfgang Amadeus Mozart",
+        "Ludwig van Beethoven",
+        "Georg Friedrich Händel"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-088",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "hard",
+      "question": "Milline Inglise klubi võitis Euroopa meistrite karika 1979. ja 1980. aastal?",
+      "answers": [
+        "Liverpool",
+        "Aston Villa",
+        "Nottingham Forest",
+        "Leeds United"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-089",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2004. aastal Meistrite liiga José Mourinho juhendamisel?",
+      "answers": [
+        "Monaco",
+        "Chelsea",
+        "Inter",
+        "Porto"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-090",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "medium",
+      "question": "Milline Itaalia klubi võitis 2010. aastal Meistrite liiga ja tegi kolmiku?",
+      "answers": [
+        "Roma",
+        "AC Milan",
+        "Juventus",
+        "Inter"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-091",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "hard",
+      "question": "Milline Saksa klubi võitis 1997. aastal Meistrite liiga?",
+      "answers": [
+        "Bayern München",
+        "Borussia Dortmund",
+        "Schalke 04",
+        "Bayer Leverkusen"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-092",
+      "topic": "Club",
+      "category": "Meistrite liiga",
+      "difficulty": "hard",
+      "question": "Milline Prantsuse klubi võitis 1993. aastal Meistrite liiga?",
+      "answers": [
+        "Monaco",
+        "Lyon",
+        "Marseille",
+        "Paris Saint-Germain"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-093",
+      "topic": "Club",
+      "category": "Euroopa sarjad",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2025. aasta Euroopa liiga finaali?",
+      "answers": [
+        "Lyon",
+        "Tottenham Hotspur",
+        "Manchester United",
+        "Athletic Bilbao"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-094",
+      "topic": "Club",
+      "category": "Euroopa sarjad",
+      "difficulty": "medium",
+      "question": "Milline klubi on võitnud kõige rohkem Euroopa liiga (UEFA karika) tiitleid?",
+      "answers": [
+        "Liverpool",
+        "Sevilla",
+        "Inter",
+        "Atlético Madrid"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-095",
+      "topic": "Club",
+      "category": "Euroopa sarjad",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2025. aasta Konverentsiliiga finaali?",
+      "answers": [
+        "Chelsea",
+        "Fiorentina",
+        "Olympiacos",
+        "Real Betis"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-096",
+      "topic": "Club",
+      "category": "Euroopa sarjad",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis 2025. aastal USA-s peetud klubide MM-i?",
+      "answers": [
+        "Bayern München",
+        "Chelsea",
+        "Paris Saint-Germain",
+        "Real Madrid"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-097",
+      "topic": "History",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Mis aastal alustas Inglise Premier League?",
+      "answers": [
+        "1985",
+        "1992",
+        "1888",
+        "2000"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-098",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "easy",
+      "question": "Milline klubi on võitnud kõige rohkem Premier League'i tiitleid?",
+      "answers": [
+        "Chelsea",
+        "Manchester United",
+        "Manchester City",
+        "Arsenal"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-099",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis sensatsiooniliselt Premier League'i hooajal 2015/16?",
+      "answers": [
+        "West Ham United",
+        "Leicester City",
+        "Southampton",
+        "Tottenham Hotspur"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-100",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Milline klubi läbis hooaja 2003/04 kaotuseta ja sai hüüdnime „The Invincibles“?",
+      "answers": [
+        "Arsenal",
+        "Manchester United",
+        "Liverpool",
+        "Chelsea"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-101",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis Premier League'i neli korda järjest hooaegadel 2020/21–2023/24?",
+      "answers": [
+        "Manchester United",
+        "Liverpool",
+        "Chelsea",
+        "Manchester City"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-102",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "easy",
+      "question": "Milline klubi võitis Premier League'i hooajal 2024/25?",
+      "answers": [
+        "Chelsea",
+        "Arsenal",
+        "Liverpool",
+        "Manchester City"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-103",
+      "topic": "Players",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Kes on Premier League'i ajaloo parim väravalööja?",
+      "answers": [
+        "Wayne Rooney",
+        "Alan Shearer",
+        "Harry Kane",
+        "Thierry Henry"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-104",
+      "topic": "Players",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Kes lõi hooajal 2022/23 Premier League'is rekordilised 36 väravat?",
+      "answers": [
+        "Erling Haaland",
+        "Mohamed Salah",
+        "Harry Kane",
+        "Alan Shearer"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-105",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "easy",
+      "question": "Mis on Liverpooli koduväljaku nimi?",
+      "answers": [
+        "Anfield",
+        "Villa Park",
+        "Old Trafford",
+        "Goodison Park"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-106",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "easy",
+      "question": "Millised klubid mängivad Merseyside'i derbit?",
+      "answers": [
+        "Everton ja Tranmere",
+        "Liverpool ja Manchester United",
+        "Manchester City ja Manchester United",
+        "Liverpool ja Everton"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-107",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "easy",
+      "question": "Millise klubi hüüdnimi on „The Gunners“?",
+      "answers": [
+        "Arsenal",
+        "West Ham United",
+        "Tottenham Hotspur",
+        "Chelsea"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-108",
+      "topic": "Players",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Kes on Manchester Unitedi ajaloo parim väravalööja?",
+      "answers": [
+        "Bobby Charlton",
+        "Ryan Giggs",
+        "Wayne Rooney",
+        "Cristiano Ronaldo"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-109",
+      "topic": "Players",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Kes on Arsenali ajaloo parim väravalööja?",
+      "answers": [
+        "Thierry Henry",
+        "Dennis Bergkamp",
+        "Ian Wright",
+        "Robin van Persie"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-110",
+      "topic": "Club",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Mitu aastat oli Sir Alex Ferguson Manchester Unitedi peatreener?",
+      "answers": [
+        "15",
+        "20",
+        "30",
+        "26"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-111",
+      "topic": "History",
+      "category": "Premier League",
+      "difficulty": "easy",
+      "question": "Mis on maailma vanima jalgpalli karikavõistluse nimi?",
+      "answers": [
+        "FA Cup",
+        "Community Shield",
+        "Copa del Rey",
+        "League Cup"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-112",
+      "topic": "Players",
+      "category": "Premier League",
+      "difficulty": "medium",
+      "question": "Kes on Inglismaa koondise kõigi aegade parim väravalööja?",
+      "answers": [
+        "Gary Lineker",
+        "Wayne Rooney",
+        "Bobby Charlton",
+        "Harry Kane"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-113",
+      "topic": "Club",
+      "category": "La Liga",
+      "difficulty": "easy",
+      "question": "Mis on Real Madridi koduväljaku nimi?",
+      "answers": [
+        "Metropolitano",
+        "Santiago Bernabéu",
+        "Camp Nou",
+        "Mestalla"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-114",
+      "topic": "Club",
+      "category": "La Liga",
+      "difficulty": "easy",
+      "question": "Mis on Real Madridi ja Barcelona vastasseisu nimi?",
+      "answers": [
+        "Superclásico",
+        "El Clásico",
+        "El Derbi",
+        "Der Klassiker"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-115",
+      "topic": "Club",
+      "category": "La Liga",
+      "difficulty": "easy",
+      "question": "Milline klubi on võitnud kõige rohkem Hispaania meistritiitleid?",
+      "answers": [
+        "Real Madrid",
+        "Athletic Bilbao",
+        "Atlético Madrid",
+        "Barcelona"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-116",
+      "topic": "Club",
+      "category": "La Liga",
+      "difficulty": "medium",
+      "question": "Milline Hispaania klubi mängib ainult Baskimaal sündinud või kasvanud mängijatega?",
+      "answers": [
+        "Eibar",
+        "Real Sociedad",
+        "Athletic Bilbao",
+        "Osasuna"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-117",
+      "topic": "Club",
+      "category": "La Liga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis La Liga hooajal 2024/25?",
+      "answers": [
+        "Barcelona",
+        "Real Madrid",
+        "Athletic Bilbao",
+        "Atlético Madrid"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-118",
+      "topic": "Players",
+      "category": "La Liga",
+      "difficulty": "medium",
+      "question": "Kes on La Liga ajaloo parim väravalööja?",
+      "answers": [
+        "Cristiano Ronaldo",
+        "Lionel Messi",
+        "Telmo Zarra",
+        "Hugo Sánchez"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-119",
+      "topic": "Club",
+      "category": "La Liga",
+      "difficulty": "medium",
+      "question": "Mis on Barcelona noorteakadeemia nimi?",
+      "answers": [
+        "La Masia",
+        "Clairefontaine",
+        "De Toekomst",
+        "La Fábrica"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-120",
+      "topic": "Club",
+      "category": "Serie A",
+      "difficulty": "easy",
+      "question": "Milline klubi on võitnud kõige rohkem Itaalia meistritiitleid?",
+      "answers": [
+        "Juventus",
+        "AC Milan",
+        "Torino",
+        "Inter"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-121",
+      "topic": "Club",
+      "category": "Serie A",
+      "difficulty": "easy",
+      "question": "Millised klubid jagavad San Siro staadionit?",
+      "answers": [
+        "AC Milan ja Inter",
+        "Roma ja Lazio",
+        "Napoli ja Salernitana",
+        "Juventus ja Torino"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-122",
+      "topic": "Club",
+      "category": "Serie A",
+      "difficulty": "medium",
+      "question": "Mis on AC Milani ja Interi vahelise derbi nimi?",
+      "answers": [
+        "Derby della Mole",
+        "Derby della Madonnina",
+        "Derby d'Italia",
+        "Derby della Capitale"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-123",
+      "topic": "Club",
+      "category": "Serie A",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis Serie A hooajal 2024/25?",
+      "answers": [
+        "Napoli",
+        "Inter",
+        "Atalanta",
+        "Juventus"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-124",
+      "topic": "Players",
+      "category": "Serie A",
+      "difficulty": "easy",
+      "question": "Millise Itaalia klubi legend on Diego Maradona?",
+      "answers": [
+        "Roma",
+        "Juventus",
+        "AC Milan",
+        "Napoli"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-125",
+      "topic": "Club",
+      "category": "Serie A",
+      "difficulty": "medium",
+      "question": "Millise klubi hüüdnimi on „Vana daam“ (La Vecchia Signora)?",
+      "answers": [
+        "Juventus",
+        "AC Milan",
+        "Inter",
+        "Roma"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-126",
+      "topic": "Club",
+      "category": "Serie A",
+      "difficulty": "easy",
+      "question": "Millised klubid mängivad Rooma derbit?",
+      "answers": [
+        "Lazio ja Fiorentina",
+        "Roma ja Juventus",
+        "Roma ja Napoli",
+        "Roma ja Lazio"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-127",
+      "topic": "Club",
+      "category": "Bundesliga",
+      "difficulty": "easy",
+      "question": "Milline klubi on võitnud kõige rohkem Saksamaa meistritiitleid?",
+      "answers": [
+        "Schalke 04",
+        "Bayern München",
+        "Borussia Dortmund",
+        "Nürnberg"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-128",
+      "topic": "Club",
+      "category": "Bundesliga",
+      "difficulty": "medium",
+      "question": "Mitu Bundesliga tiitlit järjest võitis Bayern aastatel 2013–2023?",
+      "answers": [
+        "11",
+        "10",
+        "9",
+        "8"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-129",
+      "topic": "Club",
+      "category": "Bundesliga",
+      "difficulty": "medium",
+      "question": "Milline klubi võitis Bundesliga hooajal 2023/24 kaotuseta?",
+      "answers": [
+        "Borussia Dortmund",
+        "Bayern München",
+        "Stuttgart",
+        "Bayer Leverkusen"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-130",
+      "topic": "Players",
+      "category": "Bundesliga",
+      "difficulty": "medium",
+      "question": "Kes oli Leverkuseni peatreener 2023/24 tiitlihooajal?",
+      "answers": [
+        "Thomas Tuchel",
+        "Julian Nagelsmann",
+        "Jürgen Klopp",
+        "Xabi Alonso"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-131",
+      "topic": "Players",
+      "category": "Bundesliga",
+      "difficulty": "medium",
+      "question": "Kes lõi hooajal 2020/21 Bundesligas rekordilised 41 väravat?",
+      "answers": [
+        "Gerd Müller",
+        "Robert Lewandowski",
+        "Harry Kane",
+        "Erling Haaland"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-132",
+      "topic": "Club",
+      "category": "Bundesliga",
+      "difficulty": "easy",
+      "question": "Mis on Borussia Dortmundi koduväljaku nimi?",
+      "answers": [
+        "Signal Iduna Park",
+        "BayArena",
+        "Allianz Arena",
+        "Veltins-Arena"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-133",
+      "topic": "Club",
+      "category": "Bundesliga",
+      "difficulty": "medium",
+      "question": "Mis on Bayerni ja Dortmundi vastasseisu nimi?",
+      "answers": [
+        "Nordderby",
+        "El Clásico",
+        "Der Klassiker",
+        "Revierderby"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-134",
+      "topic": "Club",
+      "category": "Klubid",
+      "difficulty": "medium",
+      "question": "Milline klubi on võitnud kõige rohkem Prantsusmaa meistritiitleid?",
+      "answers": [
+        "Marseille",
+        "Lyon",
+        "Saint-Étienne",
+        "Paris Saint-Germain"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-135",
+      "topic": "Club",
+      "category": "Klubid",
+      "difficulty": "hard",
+      "question": "Milline Prantsuse klubi võitis seitse meistritiitlit järjest aastatel 2002–2008?",
+      "answers": [
+        "Monaco",
+        "Paris Saint-Germain",
+        "Marseille",
+        "Lyon"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-136",
+      "topic": "Club",
+      "category": "Klubid",
+      "difficulty": "easy",
+      "question": "Millised klubid mängivad Argentina „Superclásicot“?",
+      "answers": [
+        "Racing ja Independiente",
+        "Boca Juniors ja River Plate",
+        "River Plate ja Racing",
+        "Boca Juniors ja San Lorenzo"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-137",
+      "topic": "Club",
+      "category": "Klubid",
+      "difficulty": "easy",
+      "question": "Millised klubid moodustavad Šotimaa „Old Firmi“?",
+      "answers": [
+        "Dundee ja Dundee United",
+        "Celtic ja Rangers",
+        "Hearts ja Hibernian",
+        "Aberdeen ja Celtic"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-138",
+      "topic": "Players",
+      "category": "Klubid",
+      "difficulty": "medium",
+      "question": "Millises Portugali klubis alustas Cristiano Ronaldo profikarjääri?",
+      "answers": [
+        "Braga",
+        "Porto",
+        "Sporting",
+        "Benfica"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-139",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Mitu Ballon d'Or'i on Lionel Messi võitnud?",
+      "answers": [
+        "7",
+        "9",
+        "8",
+        "6"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-140",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Mitu Ballon d'Or'i on Cristiano Ronaldo võitnud?",
+      "answers": [
+        "6",
+        "5",
+        "3",
+        "4"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-141",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kes võitis 2025. aasta Ballon d'Or'i?",
+      "answers": [
+        "Ousmane Dembélé",
+        "Lamine Yamal",
+        "Raphinha",
+        "Mohamed Salah"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-142",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kes võitis 2024. aasta Ballon d'Or'i?",
+      "answers": [
+        "Dani Carvajal",
+        "Vinícius Júnior",
+        "Jude Bellingham",
+        "Rodri"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-143",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kes on ainus väravavaht, kes on võitnud Ballon d'Or'i?",
+      "answers": [
+        "Lev Jašin",
+        "Oliver Kahn",
+        "Gianluigi Buffon",
+        "Manuel Neuer"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-144",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kes võitis 2018. aasta Ballon d'Or'i, katkestades Messi ja Ronaldo seeria?",
+      "answers": [
+        "Kylian Mbappé",
+        "Luka Modrić",
+        "Antoine Griezmann",
+        "Mohamed Salah"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-145",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "hard",
+      "question": "Kes võitis 2007. aasta Ballon d'Or'i?",
+      "answers": [
+        "Ronaldinho",
+        "Cristiano Ronaldo",
+        "Kaká",
+        "Lionel Messi"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-146",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "hard",
+      "question": "Mis on Pelé kodanikunimi?",
+      "answers": [
+        "Ronaldo Luís Nazário de Lima",
+        "Edson Arantes do Nascimento",
+        "Arthur Antunes Coimbra",
+        "Manoel Francisco dos Santos"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-147",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millise riigi koondises mängis Eusébio?",
+      "answers": [
+        "Angola",
+        "Mosambiik",
+        "Portugal",
+        "Brasiilia"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-148",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kelle hüüdnimi oli „Il Fenomeno“?",
+      "answers": [
+        "Ronaldinho",
+        "Romário",
+        "Ronaldo (Brasiilia)",
+        "Rivaldo"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-149",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kelle hüüdnimi oli „Der Bomber“?",
+      "answers": [
+        "Rudi Völler",
+        "Karl-Heinz Rummenigge",
+        "Gerd Müller",
+        "Franz Beckenbauer"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-150",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kelle hüüdnimi oli „Der Kaiser“?",
+      "answers": [
+        "Oliver Kahn",
+        "Franz Beckenbauer",
+        "Gerd Müller",
+        "Lothar Matthäus"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-151",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kes on Saksamaa koondise kõigi aegade parim väravalööja?",
+      "answers": [
+        "Miroslav Klose",
+        "Gerd Müller",
+        "Jürgen Klinsmann",
+        "Thomas Müller"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-152",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Kes on Argentina koondise kõigi aegade parim väravalööja?",
+      "answers": [
+        "Gabriel Batistuta",
+        "Sergio Agüero",
+        "Lionel Messi",
+        "Diego Maradona"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-153",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Kes on Portugali koondise kõigi aegade parim väravalööja?",
+      "answers": [
+        "Eusébio",
+        "Pauleta",
+        "Cristiano Ronaldo",
+        "Luís Figo"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-154",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Millisesse klubisse siirdus Kylian Mbappé 2024. aastal?",
+      "answers": [
+        "Barcelona",
+        "Manchester City",
+        "Real Madrid",
+        "Liverpool"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-155",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millisest klubist siirdus Jude Bellingham 2023. aastal Real Madridi?",
+      "answers": [
+        "Bayern München",
+        "Birmingham City",
+        "Borussia Dortmund",
+        "Chelsea"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-156",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Millise riigi koondises mängib Erling Haaland?",
+      "answers": [
+        "Island",
+        "Norra",
+        "Rootsi",
+        "Taani"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-157",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Millisesse klubisse siirdus Lionel Messi 2023. aastal?",
+      "answers": [
+        "Paris Saint-Germain",
+        "Inter Miami",
+        "Barcelona",
+        "Al-Hilal"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-158",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Millisesse Saudi Araabia klubisse siirdus Cristiano Ronaldo 2022. aasta lõpus?",
+      "answers": [
+        "Al-Hilal",
+        "Al-Ahli",
+        "Al-Ittihad",
+        "Al-Nassr"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-159",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Milline 2017. aasta üleminek on jalgpalli ajaloo kalleim?",
+      "answers": [
+        "Mbappé Monacost PSG-sse",
+        "João Félix Benficast Atléticosse",
+        "Coutinho Liverpoolist Barcelonasse",
+        "Neymar Barcelonast PSG-sse"
+      ],
+      "correct": 3,
+      "review": "Kontrollitud nov 2026 (222 mln €); rekord võib tulevikus muutuda"
+    },
+    {
+      "id": "jp-160",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Millise Hispaania klubiga liitus Diego Maradona 1982. aastal?",
+      "answers": [
+        "Atlético Madrid",
+        "Real Madrid",
+        "Valencia",
+        "Barcelona"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-161",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kes võitis 2025. aasta naiste Ballon d'Or'i?",
+      "answers": [
+        "Aitana Bonmatí",
+        "Mariona Caldentey",
+        "Alexia Putellas",
+        "Lauren James"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-162",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "easy",
+      "question": "Millise klubi kasvandik on Lamine Yamal?",
+      "answers": [
+        "Atlético Madrid",
+        "Espanyol",
+        "Barcelona",
+        "Real Madrid"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-163",
+      "topic": "Players",
+      "category": "Mängijad",
+      "difficulty": "medium",
+      "question": "Kes oli Itaalia väravavaht 2006. aasta MM-tiitli võitmisel?",
+      "answers": [
+        "Gianluigi Buffon",
+        "Walter Zenga",
+        "Dino Zoff",
+        "Gianluigi Donnarumma"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-164",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "medium",
+      "question": "Milline treener on võitnud kõige rohkem Meistrite liiga tiitleid?",
+      "answers": [
+        "Pep Guardiola",
+        "Carlo Ancelotti",
+        "Bob Paisley",
+        "Zinedine Zidane"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-165",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "medium",
+      "question": "Millise riigi koondise peatreeneriks sai Carlo Ancelotti 2025. aastal?",
+      "answers": [
+        "Itaalia",
+        "Saudi Araabia",
+        "Brasiilia",
+        "USA"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-166",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "easy",
+      "question": "Kelle hüüdnimi on „The Special One“?",
+      "answers": [
+        "José Mourinho",
+        "Pep Guardiola",
+        "Jürgen Klopp",
+        "Arsène Wenger"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-167",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "easy",
+      "question": "Kes juhendas Liverpooli 2019. aasta Meistrite liiga võiduni?",
+      "answers": [
+        "Rafael Benítez",
+        "Arne Slot",
+        "Brendan Rodgers",
+        "Jürgen Klopp"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-168",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "easy",
+      "question": "Kes viis Manchester City 2023. aastal kolmikuni?",
+      "answers": [
+        "Mikel Arteta",
+        "Manuel Pellegrini",
+        "Pep Guardiola",
+        "Roberto Mancini"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-169",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "medium",
+      "question": "Kes juhendas Hispaaniat Euro 2024 võiduni?",
+      "answers": [
+        "Julen Lopetegui",
+        "Luis de la Fuente",
+        "Luis Enrique",
+        "Vicente del Bosque"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-170",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "medium",
+      "question": "Kes juhendas Argentinat 2022. aasta MM-tiitlini?",
+      "answers": [
+        "Gerardo Martino",
+        "Jorge Sampaoli",
+        "Lionel Scaloni",
+        "Diego Simeone"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-171",
+      "topic": "Players",
+      "category": "Treenerid",
+      "difficulty": "easy",
+      "question": "Kes viis Liverpooli 2024/25 hooajal Premier League'i tiitlini?",
+      "answers": [
+        "Xabi Alonso",
+        "Brendan Rodgers",
+        "Jürgen Klopp",
+        "Arne Slot"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-172",
+      "topic": "History",
+      "category": "Naised",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2023. aasta naiste jalgpalli MM-i?",
+      "answers": [
+        "Inglismaa",
+        "Hispaania",
+        "USA",
+        "Rootsi"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-173",
+      "topic": "History",
+      "category": "Naised",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2025. aasta naiste jalgpalli EM-i?",
+      "answers": [
+        "Hispaania",
+        "Saksamaa",
+        "Inglismaa",
+        "Prantsusmaa"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-174",
+      "topic": "History",
+      "category": "Naised",
+      "difficulty": "medium",
+      "question": "Mitu MM-tiitlit on USA naiste jalgpallikoondis võitnud?",
+      "answers": [
+        "3",
+        "5",
+        "4",
+        "2"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-175",
+      "topic": "History",
+      "category": "Naised",
+      "difficulty": "medium",
+      "question": "Milline riik korraldab 2027. aasta naiste jalgpalli MM-i?",
+      "answers": [
+        "Brasiilia",
+        "Jaapan",
+        "USA",
+        "Hispaania"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-176",
+      "topic": "History",
+      "category": "Turniirid",
+      "difficulty": "medium",
+      "question": "Milline riik on võitnud kõige rohkem Copa América tiitleid?",
+      "answers": [
+        "Brasiilia",
+        "Argentina",
+        "Uruguay",
+        "Tšiili"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-177",
+      "topic": "History",
+      "category": "Turniirid",
+      "difficulty": "easy",
+      "question": "Milline riik võitis Copa América 2024?",
+      "answers": [
+        "Kolumbia",
+        "Uruguay",
+        "Brasiilia",
+        "Argentina"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-178",
+      "topic": "History",
+      "category": "Turniirid",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2024. aasta Pariisi olümpial meeste jalgpalli kulla?",
+      "answers": [
+        "Prantsusmaa",
+        "Hispaania",
+        "Egiptus",
+        "Maroko"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-179",
+      "topic": "History",
+      "category": "Turniirid",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2024. aasta alguses peetud Aafrika rahvuste karika?",
+      "answers": [
+        "Elevandiluurannik",
+        "Nigeeria",
+        "Egiptus",
+        "Senegal"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-180",
+      "topic": "History",
+      "category": "Turniirid",
+      "difficulty": "medium",
+      "question": "Milline riik võitis 2025. aasta UEFA Rahvuste liiga finaali?",
+      "answers": [
+        "Hispaania",
+        "Portugal",
+        "Prantsusmaa",
+        "Saksamaa"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-181",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Kes on Eesti jalgpallikoondise rekordikoondislane (kõige rohkem mänge)?",
+      "answers": [
+        "Mart Poom",
+        "Martin Reim",
+        "Konstantin Vassiljev",
+        "Ragnar Klavan"
+      ],
+      "correct": 2,
+      "review": "Kontrollitud: Vassiljev 159, Reim 157 mängu (RSSSF); rekord võib edasi kasvada"
+    },
+    {
+      "id": "jp-182",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Kes on Eesti jalgpallikoondise kõigi aegade parim väravalööja?",
+      "answers": [
+        "Henri Anier",
+        "Andres Oper",
+        "Konstantin Vassiljev",
+        "Indrek Zelinski"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-183",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Millise riigi vastu pidas taasiseseisvunud Eesti 1992. aastal esimese FIFA ametliku mängu?",
+      "answers": [
+        "Leedu",
+        "Sloveenia",
+        "Läti",
+        "Soome"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-184",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Millise riigi vastu kaotas Eesti Euro 2012 valiksarja play-offi?",
+      "answers": [
+        "Šotimaa",
+        "Türgi",
+        "Iirimaa",
+        "Kreeka"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-185",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis on Eesti koondise koduväljaku Lilleküla staadioni sponsorinimi?",
+      "answers": [
+        "Saku Arena",
+        "Unibet Arena",
+        "Telia Arena",
+        "A. Le Coq Arena"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-186",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Millise riigi koondis oli 1996. aastal Tallinnas väljakul üksi, sest Eesti mängule ei tulnud?",
+      "answers": [
+        "Šotimaa",
+        "Wales",
+        "Iirimaa",
+        "Inglismaa"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-187",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Kus mängiti 1997. aastal korratud Eesti – Šotimaa mäng?",
+      "answers": [
+        "Monacos",
+        "Helsingis",
+        "Tallinnas",
+        "Glasgow's"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-188",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline Eesti väravavaht lõi 2003. aastal Sunderlandi eest peaga värava?",
+      "answers": [
+        "Sergei Pareiko",
+        "Mart Poom",
+        "Mihkel Aksalu",
+        "Pavel Londak"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-189",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Millise klubi vastu lõi Mart Poom 2003. aastal oma kuulsa värava?",
+      "answers": [
+        "Arsenal",
+        "Watford",
+        "Portsmouth",
+        "Derby County"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-190",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Kes oli esimene eestlane, kes lõi Premier League'is värava?",
+      "answers": [
+        "Mart Poom",
+        "Konstantin Vassiljev",
+        "Joel Lindpere",
+        "Ragnar Klavan"
+      ],
+      "correct": 3
+    },
+    {
+      "id": "jp-191",
+      "topic": "Players",
+      "category": "Eesti",
+      "difficulty": "easy",
+      "question": "Millises Inglise klubis mängis Ragnar Klavan aastatel 2016–2018?",
+      "answers": [
+        "Burnley",
+        "Everton",
+        "Liverpool",
+        "Arsenal"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-192",
+      "topic": "History",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis aastal asutati Eesti Jalgpalli Liit?",
+      "answers": [
+        "1921",
+        "1936",
+        "1918",
+        "1991"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-193",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis aastal toimus esimene Eesti Meistriliiga hooaeg?",
+      "answers": [
+        "1991",
+        "1992",
+        "1995",
+        "1988"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-194",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "easy",
+      "question": "Milline klubi on võitnud kõige rohkem Eesti Meistriliiga tiitleid?",
+      "answers": [
+        "Nõmme Kalju",
+        "Flora",
+        "FCI Levadia",
+        "TVMK"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "jp-195",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Kes asutas 1990. aastal FC Flora?",
+      "answers": [
+        "Martin Reim",
+        "Mart Poom",
+        "Aivar Pohlak",
+        "Ragnar Klavan"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-196",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline klubi tuli 2026. aastal Eesti meistriks?",
+      "answers": [
+        "Paide Linnameeskond",
+        "Nõmme Kalju",
+        "Flora",
+        "FCI Levadia"
+      ],
+      "correct": 3,
+      "review": "Värske tulemus (2026)"
+    },
+    {
+      "id": "jp-197",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Millises linnas alustas Levadia 1998. aastal?",
+      "answers": [
+        "Maardus",
+        "Sillamäel",
+        "Tallinnas",
+        "Narvas"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "jp-198",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Milline klubi tuli Eesti meistriks 2012. ja 2018. aastal?",
+      "answers": [
+        "FCI Levadia",
+        "Infonet",
+        "Nõmme Kalju",
+        "Flora"
+      ],
+      "correct": 2
+    },
+    {
+      "id": "jp-199",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "medium",
+      "question": "Mis on Eesti Meistriliiga ametlik sponsorinimi?",
+      "answers": [
+        "Telia Meistriliiga",
+        "Olybet Premium Liiga",
+        "A. Le Coq Premium Liiga",
+        "Saku Premium Liiga"
+      ],
+      "correct": 2,
+      "review": "Sponsorinimi võib muutuda, kontrolli enne kasutamist"
+    },
+    {
+      "id": "jp-200",
+      "topic": "Club",
+      "category": "Eesti",
+      "difficulty": "hard",
+      "question": "Mitu Meistriliiga tiitlit võitis Levadia järjest aastatel 2006–2009?",
+      "answers": [
+        "5",
+        "4",
+        "3",
+        "2"
+      ],
+      "correct": 1
+    }
+  ]
+}
