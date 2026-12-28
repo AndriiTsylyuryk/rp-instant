@@ -4,7 +4,7 @@ import { useT } from "../i18n";
 import { formatPoints, optionLetter } from "../lib/format";
 import { Leaderboard } from "./Leaderboard";
 import { GameBar } from "./Question";
-import { Card, Root, Status } from "./Question.styles";
+import { Card, Root } from "./Question.styles";
 import {
   Answer,
   Answers,
@@ -28,8 +28,6 @@ export function Reveal({ state, schedule, index }: Props) {
   if (!question) return <p>{t.loading}</p>;
 
   const score = me.score;
-  const promo = question.kind === "promo";
-  const next = schedule?.questions.slice(index + 1) ?? [];
   const bar = (
     <GameBar
       state={state}
@@ -39,20 +37,6 @@ export function Reveal({ state, schedule, index }: Props) {
       gained={!!answered?.points}
     />
   );
-
-  if (promo) {
-    return (
-      <Root>
-        {bar}
-        <Card>
-          <h1>{question.text}</h1>
-        </Card>
-        <Status>
-          {next[0]?.kind === "quiz" ? t.game.thanksNext : t.game.thanks}
-        </Status>
-      </Root>
-    );
-  }
 
   // The right answer comes with the pause; a player who connected in the
   // moment between the close and the scoring sees its own pick until then.

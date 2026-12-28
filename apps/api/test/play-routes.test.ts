@@ -71,7 +71,6 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     endedAt: null,
     schedule: null,
     joiningLocked: false,
-    sponsor: null,
     ...overrides,
   };
 }
@@ -182,20 +181,15 @@ describe("GET /api/game/lookup", () => {
     expect(res.json()).toEqual({ error: "joining_locked" });
   });
 
-  it("returns only the title and sponsor of a joinable game", async () => {
-    mocks.getCachedGameByCode.mockResolvedValue(
-      openGame({ sponsor: { name: "Acme", logoUrl: null } }),
-    );
+  it("returns only the title of a joinable game", async () => {
+    mocks.getCachedGameByCode.mockResolvedValue(openGame());
 
     const res = await lookup("123456");
 
     expect(res.statusCode).toBe(200);
     expect(res.headers["cache-control"]).toBe("no-store");
     expect(mocks.getCachedGameByCode).toHaveBeenCalledWith("123456");
-    expect(res.json()).toEqual({
-      title: "Derby",
-      sponsor: { name: "Acme", logoUrl: null },
-    });
+    expect(res.json()).toEqual({ title: "Derby" });
   });
 });
 

@@ -51,11 +51,11 @@ export function screenStepAt(
   );
   if (!question) return null;
 
-  // A promo has no right answer to show. A pause saved before the top 5 existed (8 s)
-  // is too short for it, so it is all answer.
+  // A promo scores nobody, so its pause is all answer shares, with no top 5. A pause saved
+  // before the top 5 existed (8 s) is too short for it, so it is all answer too.
   const revealEndsAt =
     question.kind === "promo"
-      ? question.closesAt
+      ? question.pauseEndsAt
       : Math.min(question.closesAt + REVEAL_MS, question.pauseEndsAt);
 
   return elapsed < revealEndsAt

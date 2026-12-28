@@ -22,6 +22,27 @@ export type QuestionDraft = {
   origin?: Origin;
 };
 
+/** A saved promo question (apps/api/src/repo/admin-games.ts). */
+export type AdminPromo = {
+  id: string;
+  text: string;
+  options: string[];
+  sponsorName: string;
+  logoUrl: string | null;
+};
+
+/**
+ * A promo as the wizard sends it: `id` for a saved one; `logo` left out keeps its logo,
+ * null removes it, and a new file goes as base64.
+ */
+export type PromoSave = {
+  id?: string;
+  text: string;
+  options: string[];
+  sponsorName: string;
+  logo?: { type: string; data: string } | null;
+};
+
 export type AdminQuestion = {
   id: string;
   position: number;
@@ -153,14 +174,24 @@ export type GameStats = {
 export async function getGame(id: string): Promise<{
   game: AdminGame;
   questions: AdminQuestion[];
+  promos: AdminPromo[];
   stats: GameStats | null;
 }> {
   const { data } = await http.get<{
     game: AdminGame;
     questions: AdminQuestion[];
+    promos: AdminPromo[];
     stats: GameStats | null;
   }>(`/admin/games/${id}`);
   return data;
+}
+
+/** Saves the game's whole list of promos; answers with them as saved. */
+export async function savePromos(id: string, promos: PromoSave[]): Promise<AdminPromo[]> {
+  const { data } = await http.put<{ promos: AdminPromo[] }>(`/admin/games/${id}/promos`, {
+    promos,
+  });
+  return data.promos;
 }
 
 export async function createGame(fields: GameFields): Promise<AdminGame> {
@@ -363,6 +394,14 @@ export type QuestionStat = {
   right: number;
 };
 
+/** How the answers to a promo split: `counts[i]` players picked `options[i]`. */
+export type PromoStat = {
+  text: string;
+  sponsorName: string;
+  options: string[];
+  counts: number[];
+};
+
 export async function getAnalytics(range: {
   from: number;
   to: number;
@@ -375,8 +414,8 @@ export async function getAnalytics(range: {
 
 export async function getGameQuestions(
   gameId: string,
-): Promise<{ questions: QuestionStat[] }> {
-  const { data } = await http.get<{ questions: QuestionStat[] }>(
+): Promise<{ questions: QuestionStat[]; promos: PromoStat[] }> {
+  const { data } = await http.get<{ questions: QuestionStat[]; promos: PromoStat[] }>(
     `/admin/analytics/games/${gameId}/questions`,
   );
   return data;

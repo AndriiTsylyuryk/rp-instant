@@ -64,7 +64,7 @@ export async function playRoutes(app: FastifyInstance) {
       return reply.code(403).send({ error: "joining_locked" });
     }
 
-    return { title: game.title, sponsor: game.sponsor };
+    return { title: game.title };
   });
 
   app.post("/join", { preHandler: joinByIp }, async (req, reply) => {

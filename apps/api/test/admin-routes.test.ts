@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   tryPublishGame: vi.fn(),
   getGameQuestionsAdmin: vi.fn(),
   replaceGameQuestions: vi.fn(),
+  getGamePromos: vi.fn(),
+  replaceGamePromos: vi.fn(),
   markBankUsed: vi.fn(),
   getClub: vi.fn(),
   updateClub: vi.fn(),
@@ -52,6 +54,8 @@ vi.mock("../src/repo/admin-games.js", () => ({
   tryPublishGame: mocks.tryPublishGame,
   getGameQuestionsAdmin: mocks.getGameQuestionsAdmin,
   replaceGameQuestions: mocks.replaceGameQuestions,
+  getGamePromos: mocks.getGamePromos,
+  replaceGamePromos: mocks.replaceGamePromos,
   markBankUsed: mocks.markBankUsed,
   setAttendance: mocks.setAttendance,
 }));
@@ -153,6 +157,8 @@ beforeEach(async () => {
   mocks.getAuthSession.mockResolvedValue(session());
   mocks.getClubGame.mockResolvedValue(makeGame());
   mocks.getGameQuestionsAdmin.mockResolvedValue([q(0), q(1)]);
+  mocks.getGamePromos.mockResolvedValue([]);
+  mocks.replaceGamePromos.mockResolvedValue("ok");
   mocks.tryPublishGame.mockResolvedValue("ok");
   mocks.ownBankIds.mockImplementation(async (_club: string, ids: string[]) => new Set(ids));
 
@@ -586,12 +592,106 @@ describe("questions", () => {
   });
 });
 
+describe("promos", () => {
+  const PROMO_ID = "promo0000000001";
+  const promo = (overrides: Record<string, unknown> = {}) => ({
+    text: "Which car do you drive?",
+    options: ["Brand A", "Brand B", "Brand C", "None of these"],
+    sponsorName: "Acme",
+    ...overrides,
+  });
+  const saved = { id: PROMO_ID, ...promo(), logoUrl: null };
+  const put = (promos: unknown[]) =>
+    app.inject({
+      method: "PUT",
+      url: `/api/admin/games/${GAME_ID}/promos`,
+      headers: WRITE,
+      payload: { promos },
+    });
+
+  it("saves the promos with a new logo and answers with the saved ones", async () => {
+    mocks.getGamePromos.mockResolvedValueOnce([]).mockResolvedValueOnce([saved]);
+    const logo = { type: "image/png", data: Buffer.from("png").toString("base64") };
+
+    const res = await put([promo({ logo })]);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ promos: [saved] });
+    expect(mocks.replaceGamePromos).toHaveBeenCalledWith(GAME_ID, [promo({ logo })], []);
+    // A draft has no schedule yet.
+    expect(mocks.updateGameSchedule).not.toHaveBeenCalled();
+  });
+
+  it("rebuilds a published game's schedule with the promos first", async () => {
+    mocks.getClubGame.mockResolvedValue(makeGame({ status: "lobby", code: "ABC234" }));
+    mocks.getGamePromos.mockResolvedValue([saved]);
+
+    const res = await put([promo({ id: PROMO_ID }), promo({ text: "And your bank?" })]);
+
+    expect(res.statusCode).toBe(200);
+    const schedule = mocks.updateGameSchedule.mock.calls[0][1];
+    expect(schedule.questions.map((item: { kind: string }) => item.kind)).toEqual([
+      "promo",
+      "promo",
+      "quiz",
+      "quiz",
+    ]);
+    expect(schedule.questionCount).toBe(2);
+    expect(mocks.refreshLiveGame).toHaveBeenCalledWith(GAME_ID);
+  });
+
+  it("refuses a promo id that is not this game's", async () => {
+    const res = await put([promo({ id: PROMO_ID })]);
+
+    expect(res.statusCode).toBe(400);
+    expect(mocks.replaceGamePromos).not.toHaveBeenCalled();
+  });
+
+  it("refuses more promos than allowed", async () => {
+    const res = await put([promo(), promo(), promo(), promo()]);
+
+    expect(res.statusCode).toBe(400);
+    expect(mocks.replaceGamePromos).not.toHaveBeenCalled();
+  });
+
+  it("refuses a logo of another type, or one PocketBase refused", async () => {
+    const gif = { type: "image/gif", data: "R0lG" };
+    expect((await put([promo({ logo: gif })])).statusCode).toBe(400);
+
+    mocks.replaceGamePromos.mockResolvedValue("bad_logo");
+    const res = await put([promo({ logo: { type: "image/png", data: "AAAA" } })]);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "bad_logo" });
+  });
+
+  it("takes a logo bigger than the default body limit", async () => {
+    const data = Buffer.alloc(500 * 1024).toString("base64");
+
+    const res = await put([promo({ logo: { type: "image/png", data } })]);
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("locks the promos from 10 seconds before the start", async () => {
+    mocks.getClubGame.mockResolvedValue(
+      makeGame({ status: "lobby", code: "ABC234", startsAt: NOW + 10_000 }),
+    );
+
+    const res = await put([promo()]);
+
+    expect(res.statusCode).toBe(409);
+    expect(mocks.replaceGamePromos).not.toHaveBeenCalled();
+  });
+});
+
 describe("publish", () => {
   const publish = () =>
     app.inject({ method: "POST", url: `/api/admin/games/${GAME_ID}/publish`, headers: WRITE });
 
   it("generates a PIN, builds the schedule and opens the lobby", async () => {
     mocks.getGameQuestionsAdmin.mockResolvedValue([q(0, BANK_ID), q(1), q(2, BANK_ID)]);
+    mocks.getGamePromos.mockResolvedValue([{ id: "promo0000000001" }]);
 
     const res = await publish();
 
@@ -601,6 +701,8 @@ describe("publish", () => {
       code: res.json().code,
       schedule: expect.objectContaining({ questionCount: 3 }),
     });
+    // The promo opens the game and is not counted as a question.
+    expect(mocks.tryPublishGame.mock.calls[0][1].schedule.questions[0].kind).toBe("promo");
     expect(mocks.markBankUsed).toHaveBeenCalledWith([BANK_ID, BANK_ID]);
     expect(mocks.invalidateGameById).toHaveBeenCalledWith(GAME_ID, res.json().code);
   });

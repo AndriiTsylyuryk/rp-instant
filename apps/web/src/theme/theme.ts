@@ -43,6 +43,10 @@ export const colors = {
   tealBright: "#34b2a6",
   /** Small text on an `ink` card. */
   mutedOnInk: "#c5d2d3",
+  /** The yellow "Promo" / "Warm-up" badge: its fill, outline and text. */
+  promoTint: "#fbf3dc",
+  promoLine: "#f0dc9c",
+  promoInk: "#a47b00",
   red: "#d4483c",
   redTint: "#feedeb",
   redBorder: "#f5b9b0",

@@ -26,6 +26,7 @@ export const et: Strings = {
   getInTouch: "Võta ühendust", // check
   winner: "Võitja",
   points: (points) => `${points} punkti`,
+  presentedBy: "toetaja",
   googleUnavailable: "Google'iga sisselogimine pole saadaval.", // check
   validation: {
     nickname_length: nicknameRule,
@@ -116,9 +117,6 @@ export const et: Strings = {
     noPoints: "punkte ei anna",
     loadingQuestion: "Laadin küsimust…", // check
     yourPick: " · sinu valik",
-    thanks: "Aitäh!", // check
-    thanksNext: "Aitäh! Nüüd tulevad päris küsimused.", // check
-    sponsorRound: "Sponsori voor · soojendus", // check
     upTo: (points) => `Kuni ${points} punkti. Kiirem vastus annab rohkem.`,
     correct: "Õige vastus", // check
     yourWrong: "Sinu vastus, vale", // check
@@ -180,6 +178,7 @@ export const et: Strings = {
     qrTitle: "QR-kood mänguga liitumiseks", // check
     orGoTo: "Või mine aadressile",
     question: (number, count) => `Küsimus ${number}/${count}`,
+    warmUp: "Soojendus · punkte ei anna",
     afterQuestion: (number, count) => `Pärast küsimust ${number}/${count}`,
     top5: "Hetke top 5",
     answersIn: (answers) => `${answers} vastust`,
