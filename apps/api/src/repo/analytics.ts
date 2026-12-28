@@ -15,6 +15,14 @@ export type QuestionStat = {
   right: number;
 };
 
+/** How the answers to a promo split: `counts[i]` players picked `options[i]`. */
+export type PromoStat = {
+  text: string;
+  sponsorName: string;
+  options: string[];
+  counts: number[];
+};
+
 type StatsRow = {
   id: string;
   game: string;
@@ -23,6 +31,7 @@ type StatsRow = {
   right_total: number;
   question_count: number;
   questions: QuestionStat[] | null;
+  promos: PromoStat[] | null;
   expand?: { game?: { opponent?: string; starts_at?: string; attendance?: number } };
 };
 
@@ -73,7 +82,7 @@ async function questionStats(gameId: string): Promise<QuestionStat[]> {
       position: number;
       text: string;
     }>({
-      filter: pb.filter("quiz.game = {:gameId}", { gameId }),
+      filter: pb.filter("quiz.game = {:gameId} && kind != 'promo'", { gameId }),
       sort: "quiz.position,position,created",
       fields: "id,position,text",
     }),
@@ -90,13 +99,46 @@ async function questionStats(gameId: string): Promise<QuestionStat[]> {
   );
 }
 
+async function promoStats(gameId: string): Promise<PromoStat[]> {
+  const rows = await withPb(() =>
+    pb.collection("quiz_questions").getFullList<{
+      id: string;
+      text: string;
+      options: unknown;
+      sponsor_name: string | null;
+    }>({
+      filter: pb.filter("quiz.game = {:gameId} && kind = 'promo'", { gameId }),
+      sort: "position,created",
+      fields: "id,text,options,sponsor_name",
+    }),
+  );
+  return Promise.all(
+    rows.map(async (row) => {
+      const options = Array.isArray(row.options) ? row.options.map(String) : [];
+      const counts = await Promise.all(
+        options.map((_, option) =>
+          count(
+            "answers",
+            pb.filter("participant.hidden = false && quiz_question = {:q} && option = {:option}", {
+              q: row.id,
+              option,
+            }),
+          ),
+        ),
+      );
+      return { text: row.text, sponsorName: row.sponsor_name ?? "", options, counts };
+    }),
+  );
+}
+
 // shortcut: MVP only. This table exists because PocketBase has no GROUP BY, so totals are saved once at game end. Still to do: backfill games that ended earlier, retry a failed save later, cap the late sign-up refresh to the sign-up count, and keep the newest games when there are over 200.
 export async function saveGameStats(gameId: string, clubId: string): Promise<void> {
   const game = await getClubGame(gameId, clubId);
   if (!game) return;
-  const [stats, questions] = await Promise.all([
+  const [stats, questions, promos] = await Promise.all([
     getGameStats(game),
     questionStats(gameId),
+    promoStats(gameId),
   ]);
   await upsert(gameId, {
     club: clubId,
@@ -105,6 +147,7 @@ export async function saveGameStats(gameId: string, clubId: string): Promise<voi
     right_total: stats.correctAnswers,
     question_count: questions.length,
     questions,
+    promos,
   });
 }
 
@@ -192,5 +235,6 @@ export async function getGameQuestions(gameId: string, clubId: string) {
     opponent: game.opponent,
     played: row.played ?? 0,
     questions: row.questions ?? [],
+    promos: row.promos ?? [],
   };
 }

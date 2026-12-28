@@ -8,7 +8,9 @@
 		-Server
 	}
 
-	handle /api/files/games/* {
+	# Promo sponsor logos (quiz_questions.sponsor_logo), straight from PocketBase.
+	# Checked by apps/api/test/live/caddy.live.test.ts.
+	handle /api/files/quiz_questions/* {
 		reverse_proxy pocketbase:8090
 	}
 

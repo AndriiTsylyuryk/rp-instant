@@ -6,7 +6,7 @@ import {
   START_DELAY_MS,
   TOP_MS,
 } from "../src/constants.js";
-import { buildSchedule, getPhaseAt, isStarting } from "../src/schedule.js";
+import { buildSchedule, getPhaseAt, isStarting, quizNumber } from "../src/schedule.js";
 
 const QUESTION_MS = QUESTION_TIME_S * 1000;
 
@@ -50,17 +50,11 @@ describe("buildSchedule", () => {
   it("chains questions back to back after each pause", () => {
     const schedule = buildSchedule([
       { kind: "quiz" },
-      { kind: "promo" },
+      { kind: "quiz" },
       { kind: "quiz" },
     ]);
 
-    expect(schedule.questionCount).toBe(3);
     expect(schedule.questions.map((q) => q.index)).toEqual([0, 1, 2]);
-    expect(schedule.questions.map((q) => q.kind)).toEqual([
-      "quiz",
-      "promo",
-      "quiz",
-    ]);
 
     const step = QUESTION_MS + PAUSE_MS;
     for (const [i, question] of schedule.questions.entries()) {
@@ -79,10 +73,24 @@ describe("buildSchedule", () => {
     );
   });
 
-  it("preserves the kind of every question", () => {
-    const schedule = buildSchedule([{ kind: "promo" }]);
+  it("gives a promo only the answer pause and counts only the quiz questions", () => {
+    const schedule = buildSchedule([{ kind: "promo" }, { kind: "promo" }, { kind: "quiz" }]);
+    const [promo, , quiz] = schedule.questions;
 
-    expect(schedule.questions[0].kind).toBe("promo");
+    expect(schedule.questions.map((q) => q.kind)).toEqual(["promo", "promo", "quiz"]);
+    expect(schedule.questionCount).toBe(1);
+    expect(promo.pauseEndsAt - promo.closesAt).toBe(REVEAL_MS);
+    expect(quiz.opensAt).toBe(2 * (QUESTION_MS + REVEAL_MS));
+  });
+});
+
+describe("quizNumber", () => {
+  it("numbers the quiz questions after the promos from 1", () => {
+    const schedule = buildSchedule([{ kind: "promo" }, { kind: "quiz" }, { kind: "quiz" }]);
+
+    expect(quizNumber(schedule, 1)).toBe(1);
+    expect(quizNumber(schedule, 2)).toBe(2);
+    expect(quizNumber(null, 2)).toBe(3);
   });
 });
 

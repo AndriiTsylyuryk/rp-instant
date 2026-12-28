@@ -1,8 +1,9 @@
-import type { LeaderboardRow, Schedule } from "@rp/shared";
+import { LOGO_TYPES, type LeaderboardRow, type Schedule } from "@rp/shared";
 import { ClientResponseError } from "pocketbase";
-import type { QuestionInput } from "../admin/validation.js";
+import type { PromoInput, QuestionInput } from "../admin/validation.js";
 import { logger } from "../logger.js";
 import { pb, withPb } from "./pb.js";
+import { sponsorOf } from "./questions.js";
 
 
 type GameStatus = "draft" | "lobby" | "live" | "ended" | "cancelled";
@@ -70,6 +71,14 @@ export type AdminQuestion = {
   options: string[];
   correctOption: number;
   bankId: string | null;
+};
+
+export type AdminPromo = {
+  id: string;
+  text: string;
+  options: string[];
+  sponsorName: string;
+  logoUrl: string | null;
 };
 
 export type Page<T> = {
@@ -342,6 +351,16 @@ function toAdminQuestion(row: QuestionRow): AdminQuestion {
   };
 }
 
+/** The game's quiz, created on the first save of a question or a promo. */
+async function ensureQuizId(gameId: string): Promise<string> {
+  const found = await findQuizId(gameId);
+  if (found) return found;
+  const created = await withPb(() =>
+    pb.collection("quizzes").create<QuizRow>({ game: gameId, position: 1, title: "" }),
+  );
+  return created.id;
+}
+
 async function findQuizId(gameId: string): Promise<string | null> {
   const quizzes = await withPb(() =>
     pb.collection("quizzes").getList<QuizRow>(1, 1, {
@@ -359,7 +378,7 @@ export async function getGameQuestionsAdmin(
 ): Promise<AdminQuestion[]> {
   const rows = await withPb(() =>
     pb.collection("quiz_questions").getFullList<QuestionRow>({
-      filter: pb.filter("quiz.game = {:gameId}", { gameId }),
+      filter: pb.filter("quiz.game = {:gameId} && kind != 'promo'", { gameId }),
       sort: "position,created",
       fields: "id,position,text,options,correct_option,source",
     }),
@@ -367,24 +386,95 @@ export async function getGameQuestionsAdmin(
   return rows.map(toAdminQuestion);
 }
 
+export async function getGamePromos(gameId: string): Promise<AdminPromo[]> {
+  const rows = await withPb(() =>
+    pb.collection("quiz_questions").getFullList<{
+      id: string;
+      text: string;
+      options: unknown;
+      sponsor_name: string | null;
+      sponsor_logo: string | null;
+    }>({
+      filter: pb.filter("quiz.game = {:gameId} && kind = 'promo'", { gameId }),
+      sort: "position,created",
+      fields: "id,text,options,sponsor_name,sponsor_logo",
+    }),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    text: row.text,
+    options: Array.isArray(row.options) ? row.options.map(String) : [],
+    sponsorName: row.sponsor_name ?? "",
+    logoUrl: sponsorOf(row)?.logoUrl ?? null,
+  }));
+}
+
+/**
+ * Saves the game's promos as given, in one batch: a promo with an `id` updates that row (its
+ * logo stays unless `logo` is given; null removes it), one without is created, and a saved
+ * promo left out is deleted with its logo. The caller checks that every `id` is this game's.
+ * "bad_logo": PocketBase refused a logo (its type, read from its bytes, or its size).
+ */
+export async function replaceGamePromos(
+  gameId: string,
+  promos: PromoInput[],
+  existingIds: string[],
+): Promise<"ok" | "bad_logo"> {
+  if (promos.length === 0 && existingIds.length === 0) return "ok";
+  const quiz = await ensureQuizId(gameId);
+  const kept = new Set(promos.flatMap((p) => (p.id ? [p.id] : [])));
+  try {
+    await withPb((client) => {
+      const batch = client.createBatch();
+      const rows = batch.collection("quiz_questions");
+      for (const [index, promo] of promos.entries()) {
+        const data: Record<string, unknown> = {
+          quiz,
+          position: index + 1,
+          kind: "promo",
+          text: promo.text,
+          options: promo.options,
+          sponsor_name: promo.sponsorName,
+        };
+        if (promo.logo === null) data.sponsor_logo = null;
+        if (promo.logo) {
+          // The SDK sends a File as a file of the batch; PocketBase checks its type by its bytes.
+          data.sponsor_logo = new File(
+            [Buffer.from(promo.logo.data, "base64")],
+            `logo.${LOGO_TYPES[promo.logo.type]}`,
+            { type: promo.logo.type },
+          );
+        }
+        if (promo.id) rows.update(promo.id, data);
+        else rows.create(data);
+      }
+      for (const id of existingIds) if (!kept.has(id)) rows.delete(id);
+      return batch.send();
+    });
+    return "ok";
+  } catch (err) {
+    // Every other field passed our own checks before.
+    if (
+      err instanceof ClientResponseError &&
+      err.status === 400 &&
+      JSON.stringify(err.response).includes("sponsor_logo")
+    ) {
+      return "bad_logo";
+    }
+    throw err;
+  }
+}
+
 export async function replaceGameQuestions(
   gameId: string,
   questions: QuestionInput[],
 ): Promise<void> {
-  let quizId = await findQuizId(gameId);
-  if (!quizId) {
-    const created = await withPb(() =>
-      pb
-        .collection("quizzes")
-        .create<QuizRow>({ game: gameId, position: 1, title: "" }),
-    );
-    quizId = created.id;
-  }
-  const quiz = quizId;
+  const quiz = await ensureQuizId(gameId);
 
+  // The promos are rows of the same quiz, saved by replaceGamePromos.
   const existing = await withPb(() =>
     pb.collection("quiz_questions").getFullList<{ id: string }>({
-      filter: pb.filter("quiz = {:quiz}", { quiz }),
+      filter: pb.filter("quiz = {:quiz} && kind != 'promo'", { quiz }),
       sort: "position,created",
       fields: "id",
     }),

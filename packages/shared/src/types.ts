@@ -17,14 +17,8 @@ export type Phase =
   | { type: "pause"; index: number }
   | { type: "final" };
 
-export type GameState = {
-  code: string;
-  status: "lobby" | "live" | "ended" | "cancelled";
-  startsAt: number | null;
-  schedule: Schedule | null;
-  joiningLocked: boolean;
-  sponsor: { name: string | null; logoUrl: string | null } | null;
-};
+/** Who presents a promo question; `name` may be empty when only the logo is given. */
+export type Sponsor = { name: string; logoUrl: string | null };
 
 export type PublicQuestion = {
   index: number;
@@ -32,6 +26,8 @@ export type PublicQuestion = {
   text: string;
   options: string[];
   doublePoints: boolean;
+  /** Only a promo has one, and only when the manager gave a name or a logo. */
+  sponsor: Sponsor | null;
 };
 
 export type AnswerResult = {

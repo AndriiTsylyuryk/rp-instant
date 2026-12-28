@@ -65,7 +65,7 @@ export const Card = styled("div")({
     minWidth: 0,
     color: colors.white,
     fontSize: "1.375rem",
-    fontWeight: 700,
+    fontWeight: 600,
     lineHeight: 1.25,
   },
   "& .game-timer": { margin: 0 },
@@ -149,31 +149,10 @@ export const Tile = styled(ButtonBase)({
   '&[aria-pressed="true"] small': { color: "#0e7d88" },
 });
 
-export const Status = styled("div")({
-  paddingTop: 18,
-  textAlign: "center",
-  fontSize: "0.8125rem",
-  color: colors.muted,
-});
-
 export const Footer = styled("p")({
   marginTop: "auto",
   paddingTop: 24,
   textAlign: "center",
   fontSize: "0.8125rem",
   color: colors.muted,
-});
-
-export const SponsorBadge = styled("span")({
-  display: "inline-block",
-  padding: "5px 10px",
-  borderRadius: 999,
-  border: "1px solid #f0dc9c",
-  backgroundColor: "#fbf3dc",
-  color: "#a47b00",
-  fontFamily: fonts.mono,
-  fontSize: "0.625rem",
-  fontWeight: 500,
-  letterSpacing: "0.14em",
-  textTransform: "uppercase",
 });

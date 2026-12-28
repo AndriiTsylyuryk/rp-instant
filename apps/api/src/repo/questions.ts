@@ -1,4 +1,4 @@
-import type { PublicQuestion } from "@rp/shared";
+import type { PublicQuestion, Sponsor } from "@rp/shared";
 import { pb, withPb } from "./pb.js";
 
 type QuizRow = {
@@ -15,6 +15,8 @@ type QuestionRow = {
   options: unknown;
   correct_option: number | null;
   double_points: boolean | null;
+  sponsor_name: string | null;
+  sponsor_logo: string | null;
 };
 
 export type Question = {
@@ -25,7 +27,20 @@ export type Question = {
   options: string[];
   correctOption: number | null;
   doublePoints: boolean;
+  sponsor: Sponsor | null;
 };
+
+/** A sponsor logo's URL; Caddy (and Vite in dev) send /api/files/quiz_questions/* to PocketBase. */
+export function sponsorOf(row: {
+  id: string;
+  sponsor_name?: string | null;
+  sponsor_logo?: string | null;
+}): Sponsor | null {
+  const name = row.sponsor_name ?? "";
+  const logo = row.sponsor_logo || null;
+  if (!name && !logo) return null;
+  return { name, logoUrl: logo && `/api/files/quiz_questions/${row.id}/${logo}` };
+}
 
 function toOptions(value: unknown): string[] {
   return Array.isArray(value) ? value.map((option) => String(option)) : [];
@@ -38,9 +53,11 @@ function toQuestion(row: QuestionRow, index: number): Question {
     kind: row.kind === "promo" ? "promo" : "quiz",
     text: row.text,
     options: toOptions(row.options),
+    // PocketBase reads a blank number as 0: a promo's would mark A as right on the big screen.
     correctOption:
-      typeof row.correct_option === "number" ? row.correct_option : null,
+      row.kind !== "promo" && typeof row.correct_option === "number" ? row.correct_option : null,
     doublePoints: row.double_points ?? false,
+    sponsor: row.kind === "promo" ? sponsorOf(row) : null,
   };
 }
 
@@ -71,14 +88,10 @@ export function getQuestionsForGame(gameId: string): Promise<Question[]> {
       }
     }
 
-    const ordered: Question[] = [];
-    for (const quiz of quizzes) {
-      for (const row of byQuiz.get(quiz.id) ?? []) {
-        ordered.push(toQuestion(row, ordered.length));
-      }
-    }
-
-    return ordered;
+    const ordered = quizzes.flatMap((quiz) => byQuiz.get(quiz.id) ?? []);
+    // The promos open the game, as the schedule built at publish expects (routes/admin.ts).
+    const promos = ordered.filter((row) => row.kind === "promo");
+    return [...promos, ...ordered.filter((row) => row.kind !== "promo")].map(toQuestion);
   });
 }
 
@@ -89,6 +102,7 @@ export function toPublicQuestion(question: Question): PublicQuestion {
     text: question.text,
     options: question.options,
     doublePoints: question.doublePoints,
+    sponsor: question.sponsor,
   };
 }
 

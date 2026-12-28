@@ -29,12 +29,17 @@ export function ScreenReveal({ state, index }: { state: ScreenState; index: numb
   const total = reveal?.counts?.reduce((sum, n) => sum + n, 0);
 
   return (
-    <ScreenFrame meta={total ? t.screen.answersIn(total) : undefined}>
+    <ScreenFrame
+      meta={total ? t.screen.answersIn(total) : undefined}
+      sponsor={question?.sponsor}
+    >
       <ScreenQuestion
+        schedule={state.game.schedule}
         index={index}
         count={state.questionCount}
         question={question}
-        aside={<Check>✓</Check>}
+        // A promo has no right answer: only the shares.
+        aside={question?.kind !== "promo" && <Check>✓</Check>}
         reveal={{ correctOption: reveal?.correctOption ?? undefined, shares }}
       />
     </ScreenFrame>

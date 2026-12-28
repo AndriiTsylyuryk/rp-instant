@@ -9,7 +9,7 @@ import { useGameSocket } from "../hooks/useGameSocket";
 import { FixedLang, useT } from "../i18n";
 import { screenStepOf, screenWake } from "../lib/screenTimeline";
 import { colors } from "../theme/theme";
-import { QUESTION_TIME_S, START_DELAY_MS } from "@rp/shared";
+import { QUESTION_TIME_S, quizNumber, START_DELAY_MS } from "@rp/shared";
 import { ScreenGameOver, ScreenReveal } from "./ScreenSteps";
 
 import {
@@ -120,8 +120,9 @@ function ScreenView({ state, error }: { state: ScreenState | null; error: unknow
       );
     case "question":
       return (
-        <ScreenFrame>
+        <ScreenFrame sponsor={state.question?.sponsor}>
           <ScreenQuestion
+            schedule={state.game.schedule}
             index={phase.index}
             count={state.questionCount}
             question={state.question}
@@ -148,7 +149,12 @@ function ScreenView({ state, error }: { state: ScreenState | null; error: unknow
       return (
         <ScreenFrame meta={t.screen.playing(state.players)}>
           <TopBody>
-            <Label>{t.screen.afterQuestion(phase.index + 1, state.questionCount)}</Label>
+            <Label>
+              {t.screen.afterQuestion(
+                quizNumber(state.game.schedule, phase.index),
+                state.questionCount,
+              )}
+            </Label>
             <Headline>{t.screen.top5}</Headline>
             <RankRows rows={state.top} List={Rows} />
           </TopBody>

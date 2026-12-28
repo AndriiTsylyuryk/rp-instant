@@ -98,7 +98,6 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     endedAt: null,
     schedule,
     joiningLocked: false,
-    sponsor: null,
     ...overrides,
   };
 }
@@ -251,6 +250,52 @@ describe("a game over sockets", () => {
     expect(mocks.saveScores).toHaveBeenCalledWith([{ id: "p1", score: result.me.score }]);
     expect(mocks.saveFinalTop).toHaveBeenCalledWith(GAME_ID, reveal.top);
     expect(mocks.setGameStatus).toHaveBeenCalledWith(GAME_ID, "live");
+  });
+
+  it("runs a promo before the quiz: its sponsor goes out, its answers score nobody", async () => {
+    const sponsor = { name: "Acme", logoUrl: "/api/files/quiz_questions/p0/logo.png" };
+    const promoFirst: Schedule = {
+      version: 1,
+      questionCount: 1,
+      questions: [
+        { index: 0, kind: "promo", opensAt: 0, closesAt: 400, pauseEndsAt: 700 },
+        { index: 1, kind: "quiz", opensAt: 700, closesAt: 1100, pauseEndsAt: 1400 },
+      ],
+      endsAt: 1400,
+    };
+    mocks.getGameById.mockImplementation(() => Promise.resolve(makeGame({ schedule: promoFirst })));
+    mocks.getQuestionsForGame.mockResolvedValue([
+      { id: "p0", index: 0, kind: "promo", text: "Car?", options: ["A", "B"], correctOption: null, doublePoints: false, sponsor },
+      { ...questions[1], index: 1, sponsor: null },
+    ]);
+
+    const neo = open({ cookie: "rp_play=token_1" });
+    const trinity = open({ cookie: "rp_play=token_2" });
+    const promo = next<State & { question: { sponsor: unknown } }>(neo, "state", phaseIs("question", 0));
+    neo.connect();
+    trinity.connect();
+    expect((await promo).question).toMatchObject({ index: 0, sponsor });
+
+    const pause = next<State>(neo, "state", phaseIs("pause", 0));
+    const promoResult = next<Me>(neo, "me", (m) => m.last?.index === 0);
+    expect(await neo.emitWithAck("answer", { index: 0, option: 1 })).toEqual({ ok: true });
+    expect(await trinity.emitWithAck("answer", { index: 0, option: 1 })).toEqual({ ok: true });
+
+    // No right answer, only the split; and no points for anybody.
+    expect((await pause).reveal).toEqual({ index: 0, correctOption: null, counts: [0, 2] });
+    expect((await promoResult).last).toMatchObject({ isCorrect: false, points: 0 });
+    expect((await promoResult).me.score).toBe(0);
+
+    // The quiz question after it scores as usual.
+    const quiz = next<State>(neo, "state", phaseIs("question", 1));
+    await quiz;
+    const quizResult = next<Me>(neo, "me", (m) => m.last?.index === 1);
+    expect(await neo.emitWithAck("answer", { index: 1, option: 0 })).toEqual({ ok: true });
+    expect((await quizResult).me.score).toBeGreaterThan(500);
+    expect(mocks.saveAnswers.mock.calls[0][0]).toEqual([
+      expect.objectContaining({ questionId: "p0", option: 1, isCorrect: false, points: 0 }),
+      expect.objectContaining({ questionId: "p0", option: 1, isCorrect: false, points: 0 }),
+    ]);
   });
 
   it("pushes the manager's start to every socket at once", async () => {

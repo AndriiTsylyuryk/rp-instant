@@ -118,7 +118,6 @@ export const etAdmin: typeof enAdmin = {
     draftAi: "Koosta AI-ga",
     draftAiText: "Vali teema. Jäta alles mustandid, mis meeldivad.",
     bank: "Küsimustepank",
-    bankText: "Varasemate mängude salvestatud küsimused.", // check
     pickFromBank: "Vali pangast →",
     savingDraft: "Salvestan mustandit…", // check
     draftSaved: "Mustand salvestatud.", // check
@@ -134,6 +133,29 @@ export const etAdmin: typeof enAdmin = {
     editQuestion: "Muuda küsimust.",
     questionNo: (number) => `Küsimus ${number}`,
     savedToBank: "Küsimustepanka salvestatud",
+    promos: "Promoküsimused",
+    optional: "valikuline",
+    promosHint: "Enne esimest küsimust · punkte ei anna",
+    promosEmpty: "Näidatakse enne esimest küsimust. Punkte ei anna. Sobib näiteks toetaja küsimuseks.",
+    addPromo: "+ Lisa promoküsimus",
+    promoTag: "Promo",
+    editPromoOf: (n) => `Muuda promoküsimust ${n}`, // check
+    removePromoOf: (n) => `Eemalda promoküsimus ${n}`, // check
+    removePromoConfirm: "Kas eemaldada see promoküsimus? Selle logo kustutatakse ka.", // check
+  },
+  promo: {
+    eyebrow: "Promoküsimus",
+    add: "Lisa promoküsimus.",
+    edit: "Muuda promoküsimust.", // check
+    answersHint: "Õiget vastust ei ole. Punkte ei anna.",
+    sponsor: "Toetaja · valikuline",
+    sponsorName: "Toetaja nimi", // check
+    logo: "Toetaja logo", // check
+    upload: "Lae logo üles", // check
+    replace: "Asenda",
+    removeLogo: "Eemalda", // check
+    logoHint: "Logo näidatakse selle küsimuse juures suurel ekraanil ja telefonis.",
+    logoRule: (kb) => `PNG, JPEG, WebP või SVG, kuni ${kb} KB.`, // check
   },
   detail: {
     live: "Otse",
@@ -284,6 +306,7 @@ export const etAdmin: typeof enAdmin = {
     players: (n, shown) => `${shown} ${n === 1 ? "mängija" : "mängijat"}`,
     loadingQuestions: "Laadin küsimusi…", // check
     noQuestions: "Selles mängus pole küsimusi.", // check
+    promoAnswers: (sponsor) => `Promoküsimus${sponsor ? ` · ${sponsor}` : ""}`, // check
     reword: "◆ Küsimused, millele vastas õigesti alla 30%, tasub enne uuesti kasutamist ümber sõnastada.",
     title: "Statistika.",
     game: "Mäng",
@@ -379,6 +402,7 @@ export const etAdmin: typeof enAdmin = {
       ai_timeout: "AI teenus vastas liiga kaua. Proovi uuesti.", // check
       ai_bad_response: "AI ei andnud kasutatavaid küsimusi. Proovi uuesti.", // check
       network: "Serveriga puudub ühendus.", // check
+      bad_logo: "Logo ei salvestatud: see peab olema PNG-, JPEG-, WebP- või SVG-pilt, kuni 512 KB.", // check
     },
   },
 };

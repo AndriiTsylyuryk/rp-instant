@@ -25,6 +25,8 @@ export const en = {
   getInTouch: "Get in touch",
   winner: "Winner",
   points: (points: string) => `${points} points`,
+  /** Before a promo's sponsor logo. */
+  presentedBy: "presented by",
   googleUnavailable: "Google sign-in is unavailable.",
   /** The shared rules' messages by key (`ruleText`), and the web forms' own. */
   validation: {
@@ -117,9 +119,6 @@ export const en = {
     noPoints: "no points",
     loadingQuestion: "Loading question…",
     yourPick: " · your pick",
-    thanks: "Thanks!",
-    thanksNext: "Thanks! Real questions next.",
-    sponsorRound: "Sponsor round · warm-up",
     upTo: (points: string) => `Up to ${points} points. Faster is more.`,
     correct: "Correct answer",
     yourWrong: "Your answer, wrong",
@@ -181,6 +180,7 @@ export const en = {
     qrTitle: "QR code to join the game",
     orGoTo: "Or go to",
     question: (number: number, count: number) => `Question ${number} of ${count}`,
+    warmUp: "Warm-up · no points",
     afterQuestion: (number: number, count: number) => `After question ${number} of ${count}`,
     top5: "Current top 5",
     answersIn: (answers: number) => `${answers} answers in`,

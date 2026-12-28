@@ -195,6 +195,9 @@ export const Workspace = styled("div")(({ theme }) => ({
 
 export const Tools = styled("div")({ display: "grid", gap: 14 });
 
+/** The promos above the questions, in the right column. */
+export const Lists = styled("div")({ display: "grid", gap: 14, minWidth: 0 });
+
 /** One way to add questions: a title, a line about it and its button. */
 export const ToolCard = styled("section")({
   display: "flex",
@@ -240,6 +243,15 @@ export const PanelHead = styled("div")({
   "& > p": { fontSize: "0.8125rem", color: colors.muted },
 });
 
+/** What a list holds and its button, together on the right of its head. */
+export const PanelTools = styled("div")({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "4px 14px",
+  "& > p": { fontSize: "0.8125rem", color: colors.muted },
+});
+
 export const Rows = styled("ol")({
   display: "grid",
   gap: 6,
@@ -261,8 +273,11 @@ export const Row = styled("li")(({ theme }) => ({
   "& > p": { minWidth: 0, fontSize: "0.9375rem", fontWeight: 500, overflowWrap: "anywhere" },
   "&[data-empty]": { backgroundColor: "transparent", border: `1px dashed ${colors.border}` },
   "&[data-empty] > span:first-of-type, &[data-empty] > p": { color: colors.muted, fontWeight: 400 },
+  // A promo has its badge where a question has its number.
+  "&[data-promo]": { gridTemplateColumns: "auto 1fr" },
   [theme.breakpoints.up("md")]: {
     gridTemplateColumns: "20px 1fr auto",
+    "&[data-promo]": { gridTemplateColumns: "auto 1fr auto" },
     minHeight: 44,
     padding: "0 14px",
     "& > p": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },

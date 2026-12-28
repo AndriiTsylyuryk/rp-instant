@@ -29,7 +29,6 @@ export type PublicState = {
     startsAt: number | null;
     joiningLocked: boolean;
     schedule: Schedule | null;
-    sponsor: { name: string | null; logoUrl: string | null } | null;
   };
 };
 
@@ -46,14 +45,8 @@ export type PlayStateResponse = PublicState & {
   last: RoundResult | null;
 };
 
-export async function lookupGame(code: string): Promise<{
-  title: string;
-  sponsor: PublicState["game"]["sponsor"];
-}> {
-  const { data } = await http.get<{
-    title: string;
-    sponsor: PublicState["game"]["sponsor"];
-  }>("/game/lookup", { params: { code } });
+export async function lookupGame(code: string): Promise<{ title: string }> {
+  const { data } = await http.get<{ title: string }>("/game/lookup", { params: { code } });
   return data;
 }
 

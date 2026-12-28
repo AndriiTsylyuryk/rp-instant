@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { Alert, Button, Tab, TextField } from "@mui/material";
+import { answerShares } from "@rp/shared";
 import { getAnalytics, getGameQuestions } from "../../api/admin";
-import type { Analytics, AnalyticsGame, QuestionStat } from "../../api/admin";
+import type { Analytics, AnalyticsGame, PromoStat, QuestionStat } from "../../api/admin";
 import calendar from "../../assets/icons/calendar.svg";
 import chevron from "../../assets/icons/chevron-down-muted.svg";
 import { dateLocale, useT } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
-import { dayLabel, formatDay, formatDecimal, pad2 } from "../../lib/format";
+import { dayLabel, formatDay, formatDecimal, optionLetter, pad2 } from "../../lib/format";
 import { Figure } from "./GameDetail.styles";
 import {
   AddLink,
@@ -93,13 +94,18 @@ function QuestionsTab({ game, ready }: { game: AnalyticsGame | undefined; ready:
   const tt = useT();
   const t = tt.admin.analytics;
   const [questions, setQuestions] = useState<QuestionStat[] | null>(null);
+  const [promos, setPromos] = useState<PromoStat[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!gameId) return;
     let current = true;
     getGameQuestions(gameId)
-      .then((res) => current && setQuestions(res.questions))
+      .then((res) => {
+        if (!current) return;
+        setQuestions(res.questions);
+        setPromos(res.promos);
+      })
       .catch((err) => current && setError(describeAdminError(err)));
     return () => {
       current = false;
@@ -141,6 +147,30 @@ function QuestionsTab({ game, ready }: { game: AnalyticsGame | undefined; ready:
           ))}
         </Extremes>
       )}
+      {/* How the fans split on each promo: what its sponsor asked. */}
+      {promos.map((promo, i) => {
+        const shares = answerShares(promo.counts);
+        return (
+          <Card key={i}>
+            <AnswersHead>
+              <h2>{promo.text}</h2>
+              <span>{t.promoAnswers(promo.sponsorName)}</span>
+            </AnswersHead>
+            <Answers>
+              {promo.options.map((option, o) => (
+                <li key={o}>
+                  <span>{optionLetter(o)}</span>
+                  <p>{option}</p>
+                  <div aria-hidden>
+                    <i style={{ width: `${shares[o]}%` }} />
+                  </div>
+                  <strong>{shares[o]}%</strong>
+                </li>
+              ))}
+            </Answers>
+          </Card>
+        );
+      })}
       <Card>
         <AnswersHead>
           <h2>{t.rightAnswers(game.opponent)}</h2>

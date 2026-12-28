@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Alert, Button, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { Pencil } from "lucide-react";
-import { buildSchedule, GameDetails, isStarting, QUESTION_TIME_S } from "@rp/shared";
+import { buildSchedule, GameDetails, isStarting, MAX_PROMOS, QUESTION_TIME_S } from "@rp/shared";
 import { z } from "zod";
 import {
   Link,
@@ -22,18 +22,24 @@ import {
   getGame,
   MAX_QUESTIONS,
   publishGame,
+  savePromos,
   saveQuestions,
   updateGame,
 } from "../../api/admin";
 import type {
   AdminGame,
+  AdminPromo,
   AdminQuestion,
   Club,
+  PromoSave,
   QuestionDraft,
 } from "../../api/admin";
 import { AiDraftModal } from "../../components/AiDraftModal";
 import { BankPickerModal } from "../../components/BankPickerModal";
+import { PromoBadge } from "../../components/PromoBadge.styles";
+import { PromoModal } from "../../components/PromoModal";
 import { QuestionModal } from "../../components/QuestionModal";
+import { LogoPlate } from "../../components/SponsorPill.styles";
 import { Toast } from "../../components/Toast.styles";
 import { ruleText, useT } from "../../i18n";
 import { describeAdminError } from "../../lib/adminErrors";
@@ -55,9 +61,11 @@ import {
   Eyebrow,
   Heading,
   Hint,
+  Lists,
   Panel,
   PanelHead,
   PanelNote,
+  PanelTools,
   RemoveButton,
   Row,
   Rows,
@@ -82,6 +90,14 @@ function toSaved(q: QuestionDraft) {
     bankId: q.bankId ?? null,
   };
 }
+
+/** A saved promo sent back as it is: its logo stays (only a new one is sent). */
+const keep = ({ id, text, options, sponsorName }: AdminPromo): PromoSave => ({
+  id,
+  text,
+  options,
+  sponsorName,
+});
 
 function toDraft(q: AdminQuestion): QuestionDraft {
   return {
@@ -135,6 +151,7 @@ export default function GameWizard() {
   const [club, setClub] = useState<Club | null>(null);
   const [game, setGame] = useState<AdminGame | null>(null);
   const [questions, setQuestions] = useState<QuestionDraft[]>([]);
+  const [promos, setPromos] = useState<AdminPromo[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>(params.get("step") === "2" ? 2 : 1);
@@ -154,6 +171,7 @@ export default function GameWizard() {
         if (loaded) {
           setGame(loaded.game);
           setQuestions(loaded.questions.map(toDraft));
+          setPromos(loaded.promos);
         }
       } catch (err) {
         if (!cancelled) setLoadError(describeAdminError(err));
@@ -207,6 +225,8 @@ export default function GameWizard() {
           game={game}
           questions={questions}
           setQuestions={setQuestions}
+          promos={promos}
+          setPromos={setPromos}
           onBack={() => setStep(1)}
           onSaved={() => navigate("/admin/games")}
         />
@@ -402,6 +422,7 @@ function DetailsStep({
 
 type ModalState =
   | { kind: "edit"; index: number | null }
+  | { kind: "promo"; index: number | null }
   | { kind: "bank-pick" }
   | { kind: "ai" }
   | null;
@@ -410,12 +431,16 @@ function QuestionsStep({
   game,
   questions,
   setQuestions,
+  promos,
+  setPromos,
   onBack,
   onSaved,
 }: {
   game: AdminGame;
   questions: QuestionDraft[];
   setQuestions: Dispatch<SetStateAction<QuestionDraft[]>>;
+  promos: AdminPromo[];
+  setPromos: (promos: AdminPromo[]) => void;
   onBack: () => void;
   onSaved: () => void;
 }) {
@@ -427,6 +452,8 @@ function QuestionsStep({
   // The question being saved to the bank, and the "Saved" snackbar.
   const [banking, setBanking] = useState<QuestionDraft | null>(null);
   const [saved, setSaved] = useState(false);
+  // A promo is saved on the server at once (with its logo), not by the autosave below.
+  const [promoBusy, setPromoBusy] = useState(false);
   const [draftState, setDraftState] = useState<"saving" | "saved" | "error" | null>(
     null,
   );
@@ -455,12 +482,29 @@ function QuestionsStep({
   }, [questions, game.id, isDraft]);
 
   const emptySlots = Math.max(0, DEFAULT_QUESTIONS - questions.length);
-  // How long the quiz itself runs, from its first question.
-  const quizMs = buildSchedule(questions.map(() => ({ kind: "quiz" as const }))).endsAt;
+  // How long the quiz itself runs, from its first question (the promos open it).
+  const quizMs = buildSchedule([
+    ...promos.map(() => ({ kind: "promo" as const })),
+    ...questions.map(() => ({ kind: "quiz" as const })),
+  ]).endsAt;
   const full = questions.length >= MAX_QUESTIONS;
 
   function replaceAt(index: number, question: QuestionDraft) {
     setQuestions(questions.map((q, i) => (i === index ? question : q)));
+  }
+
+  async function removePromo(index: number) {
+    // Saved at once, with its logo gone: not undone by leaving the page.
+    if (!window.confirm(t.removePromoConfirm)) return;
+    setPromoBusy(true);
+    setError(null);
+    try {
+      setPromos(await savePromos(game.id, promos.filter((_, i) => i !== index).map(keep)));
+    } catch (err) {
+      setError(describeAdminError(err));
+    } finally {
+      setPromoBusy(false);
+    }
   }
 
   async function save() {
@@ -536,19 +580,6 @@ function QuestionsStep({
         <Tools>
           <ToolCard>
             <div>
-              <h2>{t.writeOwn}</h2>
-              <p>{t.writeOwnText}</p>
-            </div>
-            <Button
-              variant="outlined"
-              disabled={full}
-              onClick={() => setModal({ kind: "edit", index: null })}
-            >
-              {t.writeQuestion}
-            </Button>
-          </ToolCard>
-          <ToolCard>
-            <div>
               <h2>{t.draftAi}</h2>
               <p>{t.draftAiText}</p>
             </div>
@@ -564,8 +595,20 @@ function QuestionsStep({
           </ToolCard>
           <ToolCard>
             <div>
+              <h2>{t.writeOwn}</h2>
+              <p>{t.writeOwnText}</p>
+            </div>
+            <Button
+              variant="outlined"
+              disabled={full}
+              onClick={() => setModal({ kind: "edit", index: null })}
+            >
+              {t.writeQuestion}
+            </Button>
+          </ToolCard>
+          <ToolCard>
+            <div>
               <h2>{t.bank}</h2>
-              <p>{t.bankText}</p>
             </div>
             <Button
               variant="outlined"
@@ -577,62 +620,113 @@ function QuestionsStep({
           </ToolCard>
         </Tools>
 
-        <Panel>
-          <PanelHead>
-            <h2>
-              {admin.questionCount(questions.length)}
-              {quizMs > 0 && <span> · {admin.about(formatDuration(quizMs))}</span>}
-            </h2>
-            {draftState && (
-              <p role="status">
-                {draftState === "saving" && t.savingDraft}
-                {draftState === "saved" && t.draftSaved}
-                {draftState === "error" && t.draftFailed}
-              </p>
+        <Lists>
+          <Panel>
+            <PanelHead>
+              <h2>
+                {t.promos}
+                <span> · {t.optional}</span>
+              </h2>
+              <PanelTools>
+                <p>{promos.length ? t.promosHint : t.promosEmpty}</p>
+                {promos.length < MAX_PROMOS && (
+                  <BankButton size="small" onClick={() => setModal({ kind: "promo", index: null })}>
+                    {t.addPromo}
+                  </BankButton>
+                )}
+              </PanelTools>
+            </PanelHead>
+            {promos.length > 0 && (
+              <Rows>
+                {promos.map((p, i) => (
+                  <Row key={p.id} data-promo>
+                    <div>
+                      <PromoBadge>{t.promoTag}</PromoBadge>
+                    </div>
+                    <p>{p.text}</p>
+                    <RowTools>
+                      {p.logoUrl && (
+                        <LogoPlate>
+                          <img src={p.logoUrl} alt={p.sponsorName} />
+                        </LogoPlate>
+                      )}
+                      <EditButton
+                        aria-label={t.editPromoOf(i + 1)}
+                        onClick={() => setModal({ kind: "promo", index: i })}
+                      >
+                        <Pencil size={16} />
+                      </EditButton>
+                      <RemoveButton
+                        aria-label={t.removePromoOf(i + 1)}
+                        disabled={promoBusy}
+                        onClick={() => void removePromo(i)}
+                      >
+                        ✕
+                      </RemoveButton>
+                    </RowTools>
+                  </Row>
+                ))}
+              </Rows>
             )}
-          </PanelHead>
-          <Rows>
-            {questions.map((q, i) => (
-              <Row key={i}>
-                <span>{pad2(i + 1)}</span>
-                <p>{q.text}</p>
-                <RowTools>
-                  {q.bankId ? (
-                    <Tag>{t.bankTag}</Tag>
-                  ) : (
-                    <BankButton
-                      size="small"
-                      disabled={!!banking}
-                      aria-label={t.saveToBankOf(i + 1)}
-                      onClick={() => void saveToBank(q)}
+          </Panel>
+
+          <Panel>
+            <PanelHead>
+              <h2>
+                {admin.questionCount(questions.length)}
+                {quizMs > 0 && <span> · {admin.about(formatDuration(quizMs))}</span>}
+              </h2>
+              {draftState && (
+                <p role="status">
+                  {draftState === "saving" && t.savingDraft}
+                  {draftState === "saved" && t.draftSaved}
+                  {draftState === "error" && t.draftFailed}
+                </p>
+              )}
+            </PanelHead>
+            <Rows>
+              {questions.map((q, i) => (
+                <Row key={i}>
+                  <span>{pad2(i + 1)}</span>
+                  <p>{q.text}</p>
+                  <RowTools>
+                    {q.bankId ? (
+                      <Tag>{t.bankTag}</Tag>
+                    ) : (
+                      <BankButton
+                        size="small"
+                        disabled={!!banking}
+                        aria-label={t.saveToBankOf(i + 1)}
+                        onClick={() => void saveToBank(q)}
+                      >
+                        {t.saveToBank}
+                      </BankButton>
+                    )}
+                    <EditButton
+                      aria-label={t.editOf(i + 1)}
+                      onClick={() => setModal({ kind: "edit", index: i })}
                     >
-                      {t.saveToBank}
-                    </BankButton>
-                  )}
-                  <EditButton
-                    aria-label={t.editOf(i + 1)}
-                    onClick={() => setModal({ kind: "edit", index: i })}
-                  >
-                    <Pencil size={16} />
-                  </EditButton>
-                  <RemoveButton
-                    aria-label={t.removeOf(i + 1)}
-                    onClick={() => setQuestions(questions.filter((_, j) => j !== i))}
-                  >
-                    ✕
-                  </RemoveButton>
-                </RowTools>
-              </Row>
-            ))}
-            {Array.from({ length: emptySlots }, (_, i) => (
-              <Row key={`empty-${i}`} data-empty>
-                <span>{pad2(questions.length + i + 1)}</span>
-                <p>{t.emptySlot}</p>
-              </Row>
-            ))}
-          </Rows>
-          <PanelNote>{t.aiWarning}</PanelNote>
-        </Panel>
+                      <Pencil size={16} />
+                    </EditButton>
+                    <RemoveButton
+                      aria-label={t.removeOf(i + 1)}
+                      onClick={() => setQuestions(questions.filter((_, j) => j !== i))}
+                    >
+                      ✕
+                    </RemoveButton>
+                  </RowTools>
+                </Row>
+              ))}
+              {Array.from({ length: emptySlots }, (_, i) => (
+                <Row key={`empty-${i}`} data-empty>
+                  <span>{pad2(questions.length + i + 1)}</span>
+                  <p>{t.emptySlot}</p>
+                </Row>
+              ))}
+            </Rows>
+            <PanelNote>{t.aiWarning}</PanelNote>
+          </Panel>
+        </Lists>
       </Workspace>
 
       {modal?.kind === "edit" && (
@@ -657,6 +751,22 @@ function QuestionsStep({
                   setModal(null);
                 }
           }
+        />
+      )}
+
+      {modal?.kind === "promo" && (
+        <PromoModal
+          title={modal.index === null ? admin.promo.add : admin.promo.edit}
+          initial={modal.index === null ? undefined : promos[modal.index]}
+          onClose={() => setModal(null)}
+          onSave={async (promo) => {
+            const next =
+              modal.index === null
+                ? [...promos.map(keep), promo]
+                : promos.map((p, i) => (i === modal.index ? { ...promo, id: p.id } : keep(p)));
+            setPromos(await savePromos(game.id, next));
+            setModal(null);
+          }}
         />
       )}
 

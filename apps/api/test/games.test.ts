@@ -39,8 +39,6 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     ended_at: "",
     schedule: null,
     joining_locked: false,
-    sponsor_name: null,
-    sponsor_logo: null,
     ...overrides,
   };
 }
@@ -83,7 +81,6 @@ describe("getGameByCode", () => {
       endedAt: null,
       schedule: null,
       joiningLocked: false,
-      sponsor: null,
     });
   });
 
@@ -195,30 +192,6 @@ describe("toGame mapping (via getGameByCode)", () => {
     const game = await mapRow({ starts_at: "" });
 
     expect(game?.startsAt).toBeNull();
-  });
-
-  it("builds a sponsor logo URL when a logo is present", async () => {
-    const game = await mapRow({
-      sponsor_name: "Acme",
-      sponsor_logo: "logo.png",
-    });
-
-    expect(game?.sponsor).toEqual({
-      name: "Acme",
-      logoUrl: "/api/files/games/game_1/logo.png",
-    });
-  });
-
-  it("keeps sponsor name with a null logo URL when only name is set", async () => {
-    const game = await mapRow({ sponsor_name: "Acme" });
-
-    expect(game?.sponsor).toEqual({ name: "Acme", logoUrl: null });
-  });
-
-  it("returns null sponsor when neither name nor logo is set", async () => {
-    const game = await mapRow();
-
-    expect(game?.sponsor).toBeNull();
   });
 
   it("passes the schedule through unchanged", async () => {

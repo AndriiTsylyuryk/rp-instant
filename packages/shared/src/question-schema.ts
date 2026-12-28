@@ -2,6 +2,16 @@ import { z } from "zod";
 
 export const QUESTION_OPTION_COUNT = 4;
 export const MAX_GAME_QUESTIONS = 20;
+/** Promo questions (no right answer, no points) open the game, before the quiz. */
+export const MAX_PROMOS = 3;
+/** A sponsor's logo: these types (the file extension PocketBase gets) and size. */
+export const LOGO_TYPES = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/svg+xml": "svg",
+} as const;
+export const MAX_LOGO_BYTES = 512 * 1024;
 
 /**
  * The message keys of the shared rules. The API answers `bad_request` without them;
@@ -46,4 +56,11 @@ export const QuestionFields = z.object({
   text: text(3, 300, "question_short"),
   options: QuestionOptions,
   correctOption: CorrectOption,
+});
+
+/** A promo question: four answers, none of them right, and an optional sponsor. */
+export const PromoFields = z.object({
+  text: text(3, 300, "question_short"),
+  options: QuestionOptions,
+  sponsorName: text(0, 60),
 });
