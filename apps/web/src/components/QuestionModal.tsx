@@ -2,7 +2,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { Alert, Button } from "@mui/material";
-import { QUESTION_OPTION_COUNT, QuestionFields } from "@rp/shared";
+import { QUESTION_OPTION_COUNT, QuestionFields, shuffleAnswers } from "@rp/shared";
 import { TOPICS } from "../api/admin";
 import type { QuestionDraft, Topic } from "../api/admin";
 import { ruleText, useT } from "../i18n";
@@ -89,16 +89,11 @@ export function QuestionModal({
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
+    const typed = { ...initial, ...values };
     try {
-      await onSave(
-        {
-          ...initial,
-          text: values.text,
-          options: values.options,
-          correctOption: values.correctOption,
-        },
-        topicValue,
-      );
+      // A new question's answers are shuffled once, or its right answer would mostly be A (the
+      // default, and the one people type first); an edit keeps the order the manager sees.
+      await onSave(initial ? typed : shuffleAnswers(typed), topicValue);
     } catch (err) {
       setServerError(describeAdminError(err));
     }

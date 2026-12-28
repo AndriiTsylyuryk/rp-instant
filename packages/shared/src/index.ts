@@ -6,3 +6,4 @@ export * from "./client-phase.js";
 export * from "./screen-steps.js";
 export * from "./question-schema.js";
 export * from "./form-schemas.js";
+export * from "./shuffle.js";
