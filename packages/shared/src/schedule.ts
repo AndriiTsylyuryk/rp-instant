@@ -15,9 +15,11 @@ export function buildSchedule(
   for (const [index, question] of questions.entries()) {
     const opensAt = time;
     const closesAt = opensAt + QUESTION_TIME_S * 1000;
-    // The winner follows the last answer, and its screen already has the top 5.
+    // The winner follows the last answer, and its screen already has the top 5. A promo
+    // scores nobody, so its pause shows only how the answers split.
     const last = index === questions.length - 1;
-    const pauseEndsAt = closesAt + (last ? REVEAL_MS : PAUSE_MS);
+    const short = last || question.kind === "promo";
+    const pauseEndsAt = closesAt + (short ? REVEAL_MS : PAUSE_MS);
 
     items.push({
       index,
@@ -31,10 +33,17 @@ export function buildSchedule(
 
   return {
     version: 1,
-    questionCount: questions.length,
+    // The quiz questions: promos are not numbered.
+    questionCount: items.filter((q) => q.kind === "quiz").length,
     questions: items,
     endsAt: time,
   };
+}
+
+/** The number a quiz question is shown with (1-based): the promos before it do not count. */
+export function quizNumber(schedule: Schedule | null, index: number): number {
+  if (!schedule) return index + 1;
+  return schedule.questions.filter((q) => q.kind === "quiz" && q.index <= index).length;
 }
 
 /** The game starts within START_DELAY_MS, or has started; false while it waits for a manual start. */

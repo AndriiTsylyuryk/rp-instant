@@ -2,13 +2,17 @@ import { z } from "zod";
 import {
   ClubDetails,
   GameDetails,
+  LOGO_TYPES,
   MAX_GAME_QUESTIONS,
+  MAX_LOGO_BYTES,
+  MAX_PROMOS,
+  PromoFields,
   QUESTION_OPTION_COUNT,
   QuestionFields,
   text,
 } from "@rp/shared";
 
-export { MAX_GAME_QUESTIONS, QUESTION_OPTION_COUNT };
+export { MAX_GAME_QUESTIONS, MAX_PROMOS, QUESTION_OPTION_COUNT };
 export const MIN_GAME_QUESTIONS = 1;
 /** Upper bound for a start time; also keeps `new Date(ms).toISOString()` from throwing. */
 const MAX_START_AHEAD_MS = 5 * 365 * 24 * 60 * 60 * 1000;
@@ -27,6 +31,33 @@ export type QuestionInput = z.infer<typeof QuestionInput>;
 
 export const QuestionsBody = z.object({
   questions: z.array(QuestionInput).max(MAX_GAME_QUESTIONS),
+});
+
+/** Base64 of a logo of MAX_LOGO_BYTES; PocketBase checks the decoded size and type again. */
+const MAX_LOGO_BASE64 = Math.ceil(MAX_LOGO_BYTES / 3) * 4;
+/** Room for every promo with a new logo, which the default 1 MiB body limit has not. */
+export const PROMOS_BODY_LIMIT = MAX_PROMOS * MAX_LOGO_BASE64 + 64 * 1024;
+
+export const PromoInput = PromoFields.extend({
+  id: PbId.optional(),
+  // Left out: the saved logo stays; null: it is removed.
+  logo: z
+    .object({
+      type: z.enum(Object.keys(LOGO_TYPES) as [keyof typeof LOGO_TYPES]),
+      data: z.base64().max(MAX_LOGO_BASE64),
+    })
+    .nullish(),
+});
+export type PromoInput = z.infer<typeof PromoInput>;
+
+export const PromosBody = z.object({
+  promos: z
+    .array(PromoInput)
+    .max(MAX_PROMOS)
+    .refine((promos) => {
+      const ids = promos.flatMap((p) => (p.id ? [p.id] : []));
+      return new Set(ids).size === ids.length;
+    }),
 });
 
 const nonEmpty = (body: object) => Object.keys(body).length > 0;

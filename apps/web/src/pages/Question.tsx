@@ -4,6 +4,7 @@ import { BASE_POINTS, QUESTION_TIME_S, type Schedule } from "@rp/shared";
 import type { PlayStateResponse } from "../api/game";
 import { isApiError } from "../api/http";
 import { GameTimer } from "../components/GameTimer";
+import { PromoBadge } from "../components/PromoBadge.styles";
 import { useT } from "../i18n";
 import { describeAnswerError } from "../lib/errorMessages";
 import { formatPoints, optionLetter } from "../lib/format";
@@ -16,8 +17,6 @@ import {
   Root,
   Row,
   Score,
-  SponsorBadge,
-  Status,
   Tile,
   WarmUp,
 } from "./Question.styles";
@@ -60,18 +59,23 @@ export function GameBar({ state, schedule, index, score, gained }: BarProps) {
   );
 }
 
-/** One live question: a quiz one (rows) or a sponsor warm-up (tiles, no points). */
+/**
+ * One live question: a quiz one (rows) or a sponsor warm-up (tiles, no points). A warm-up has
+ * no right answer to reveal, so its tiles stay, with the pick, through its pause (Play).
+ */
 export function Question({ state, schedule, index, answer }: Props) {
   const question = state.question;
   const t = useT();
-  const [picked, setPicked] = useState<number | null>(null);
-  const [saved, setSaved] = useState(false);
+  // A phone that comes back in the pause gets its pick from the server.
+  const [picked, setPicked] = useState<number | null>(() =>
+    state.last?.index === index ? state.last.option : null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   if (!question) return <p>{t.game.loadingQuestion}</p>;
 
   const promo = question.kind === "promo";
-  const quizNext = schedule?.questions[index + 1]?.kind === "quiz";
+  const closed = typeof state.phase !== "string" && state.phase.type === "pause";
 
   async function pick(option: number) {
     setPicked(option);
@@ -79,7 +83,6 @@ export function Question({ state, schedule, index, answer }: Props) {
     try {
       // Scored when the question closes: the pause brings the points.
       await answer(index, option);
-      setSaved(true);
     } catch (err) {
       setError(describeAnswerError(err));
       // Lost on the way (the socket was reconnecting): the player may pick again.
@@ -118,7 +121,7 @@ export function Question({ state, schedule, index, answer }: Props) {
           {question.options.map((text, i) => (
             <Tile
               key={i}
-              disabled={picked !== null}
+              disabled={picked !== null || closed}
               aria-pressed={picked === i}
               onClick={() => void pick(i)}
             >
@@ -146,16 +149,11 @@ export function Question({ state, schedule, index, answer }: Props) {
         </List>
       )}
 
-      {promo && saved && (
-        <Status role="status">
-          <p>{quizNext ? t.game.thanksNext : t.game.thanks}</p>
-        </Status>
-      )}
       {error && <Alert severity="error">{error}</Alert>}
 
       {promo ? (
         <Footer>
-          <SponsorBadge>{t.game.sponsorRound}</SponsorBadge>
+          <PromoBadge>{t.game.warmUp}</PromoBadge>
         </Footer>
       ) : (
         picked === null && (

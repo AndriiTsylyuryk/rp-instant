@@ -450,7 +450,6 @@ function stateOf(live: LiveGame, now: number) {
       startsAt: game.startsAt,
       joiningLocked: game.joiningLocked,
       schedule: game.schedule,
-      sponsor: game.sponsor,
     },
   };
 }

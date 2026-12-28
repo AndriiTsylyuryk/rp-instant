@@ -1,17 +1,19 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { PublicQuestion } from "@rp/shared";
+import { quizNumber, type PublicQuestion, type Schedule } from "@rp/shared";
 import { useT } from "../i18n";
 import { optionLetter } from "../lib/format";
 import { Answers, Headline, Label, QuestionBody, QuestionHead } from "../pages/Screen.styles";
 
 /** The question and its options; `aside` is the timer or the check, `reveal` marks the right answer. */
 export function ScreenQuestion({
+  schedule,
   index,
   count,
   question,
   aside,
   reveal,
 }: {
+  schedule: Schedule | null;
   index: number;
   count: number;
   question: PublicQuestion | null;
@@ -23,7 +25,12 @@ export function ScreenQuestion({
     <QuestionBody>
       <QuestionHead>
         <div>
-          <Label>{t.screen.question(index + 1, count)}</Label>
+          <Label>
+            {/* From the schedule: the question itself may not have come yet. Promos have no number. */}
+            {schedule?.questions[index]?.kind === "promo"
+              ? t.screen.warmUp
+              : t.screen.question(quizNumber(schedule, index), count)}
+          </Label>
           <Headline>{question?.text}</Headline>
         </div>
         {aside}

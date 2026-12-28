@@ -1,7 +1,10 @@
+import { useState } from "react";
+import type { Sponsor } from "@rp/shared";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import logo from "../assets/logo.svg";
 import { AccountMenu } from "../components/AccountMenu";
 import { LanguageToggle } from "../components/LanguageToggle";
+import { SponsorPill } from "../components/SponsorPill";
 import { useAuth } from "../auth/useAuth";
 import { useT } from "../i18n";
 import { homePath } from "../lib/homePath";
@@ -13,6 +16,8 @@ import {
 } from "./PlayerLayout.styles";
 
 export function PlayerLayout() {
+  // Play puts a promo's sponsor in the header through the outlet's context.
+  const [sponsor, setSponsor] = useState<Sponsor | null>(null);
   const { viewer } = useAuth();
   const { pathname } = useLocation();
   const t = useT();
@@ -33,6 +38,7 @@ export function PlayerLayout() {
             <img src={logo} alt="RP Instant" width={119} height={28} />
           </Link>
           {joining && <LanguageToggle />}
+          {sponsor && <SponsorPill sponsor={sponsor} />}
           {showNav && viewer.kind === "fan" && (
             <AccountMenu nickname={viewer.fan.nickname} />
           )}
@@ -46,7 +52,7 @@ export function PlayerLayout() {
         </HeaderRow>
       </Header>
       <Main component="main">
-        <Outlet />
+        <Outlet context={setSponsor} />
       </Main>
     </>
   );

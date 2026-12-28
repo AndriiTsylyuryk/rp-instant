@@ -87,10 +87,13 @@ describe("screenStepAt", () => {
     expect(stepAt(QUESTION_MS + 8_000, old)).toBeNull(); // question 2 is open
   });
 
-  it("skips the answer for a promo, which has none", () => {
+  it("shows only the answer shares after a promo, which scores nobody", () => {
     const promo = buildSchedule([{ kind: "promo" }, { kind: "quiz" }]);
+    const { closesAt, pauseEndsAt } = promo.questions[0];
 
-    expect(stepAt(promo.questions[0].closesAt, promo)).toEqual({ type: "top", index: 0 });
+    expect(stepAt(closesAt, promo)).toEqual({ type: "reveal", index: 0 });
+    expect(stepAt(pauseEndsAt - 1, promo)).toEqual({ type: "reveal", index: 0 });
+    expect(stepAt(pauseEndsAt, promo)).toBeNull(); // the quiz question is open
   });
 
   it("goes straight to the end for a game with no questions", () => {

@@ -1,3 +1,7 @@
+# Its own project: the dev stack (docker-compose.dev.yml) has a `pocketbase` too, and on a shared
+# network Caddy's `pocketbase:8090` could reach it instead of pocketbase-test.
+name: rp-instant-test
+
 services:
   pocketbase-test:
     build:
@@ -15,6 +19,10 @@ services:
       - pb_test_data:/pb_data
       - ./pocketbase/pb_migrations:/pb_migrations
     depends_on: [mailpit-test]
+    networks:
+      default:
+        # `pocketbase:8090` in the Caddyfile (the sponsor logos).
+        aliases: [pocketbase]
 
   # Catches the mails PocketBase sends (password reset links); the tests read them over its HTTP API.
   mailpit-test:
@@ -30,7 +38,7 @@ services:
     environment:
       DOMAIN: ":80"
     ports: ["127.0.0.1:8092:80"]
-    depends_on: [caddy-echo]
+    depends_on: [caddy-echo, pocketbase-test]
 
   # Stands in for the API (`api:3000` in the Caddyfile): answers with the request headers it got.
   caddy-echo:

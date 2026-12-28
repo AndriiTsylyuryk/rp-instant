@@ -22,7 +22,6 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     startsAt: START,
     schedule,
     joiningLocked: false,
-    sponsor: null,
     ...overrides,
   };
 }

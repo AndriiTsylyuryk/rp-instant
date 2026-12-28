@@ -18,6 +18,8 @@ import {
   GameFieldsPatch,
   IdParam,
   MIN_GAME_QUESTIONS,
+  PROMOS_BODY_LIMIT,
+  PromosBody,
   QuestionsBody,
 } from "../admin/validation.js";
 import { csrfGuard, requireRole } from "../auth/guards.js";
@@ -29,9 +31,11 @@ import {
   createDraftGame,
   deleteGame,
   getClubGame,
+  getGamePromos,
   getGameQuestionsAdmin,
   listClubGames,
   markBankUsed,
+  replaceGamePromos,
   replaceGameQuestions,
   setAttendance,
   tryPublishGame,
@@ -108,8 +112,19 @@ async function loadGame(req: FastifyRequest): Promise<AdminGame> {
   return game;
 }
 
-function questionsToSchedule(count: number) {
-  return buildSchedule(Array.from({ length: count }, () => ({ kind: "quiz" as const })));
+/** The promos open the game, as getQuestionsForGame (repo/questions.ts) orders them. */
+function questionsToSchedule(promos: number, quiz: number) {
+  return buildSchedule([
+    ...Array.from({ length: promos }, () => ({ kind: "promo" as const })),
+    ...Array.from({ length: quiz }, () => ({ kind: "quiz" as const })),
+  ]);
+}
+
+/** A published game's schedule follows its questions, and the running game takes them at once. */
+async function reschedule(game: AdminGame, promos: number, quiz: number): Promise<void> {
+  await updateGameSchedule(game.id, questionsToSchedule(promos, quiz));
+  invalidateGameById(game.id, game.code);
+  await refreshLiveGame(game.id);
 }
 
 
@@ -198,11 +213,12 @@ export async function adminRoutes(app: FastifyInstance) {
 
   app.get("/admin/games/:id", read, async (req) => {
     const game = await loadGame(req);
-    return {
-      game,
-      questions: await getGameQuestionsAdmin(game.id),
-      stats: game.status === "ended" ? await getGameStats(game) : null,
-    };
+    const [questions, promos, stats] = await Promise.all([
+      getGameQuestionsAdmin(game.id),
+      getGamePromos(game.id),
+      game.status === "ended" ? getGameStats(game) : null,
+    ]);
+    return { game, questions, promos, stats };
   });
 
   // Edit, delete and start-now share one per-game lock and re-read the game inside it,
@@ -268,15 +284,41 @@ export async function adminRoutes(app: FastifyInstance) {
 
       await replaceGameQuestions(game.id, questions);
       if (game.status === "lobby") {
-        // The schedule depends on the number of questions; the running game must take the new ones.
-        await updateGameSchedule(game.id, questionsToSchedule(questions.length));
-        invalidateGameById(game.id, game.code);
-        await refreshLiveGame(game.id);
+        await reschedule(game, (await getGamePromos(game.id)).length, questions.length);
       }
 
       return { questions: await getGameQuestionsAdmin(game.id) };
     });
   });
+
+  // The promos are saved apart from the questions, each time the manager saves one, because a
+  // new logo travels with it (base64, PROMOS_BODY_LIMIT) and must not be sent again by autosave.
+  app.put(
+    "/admin/games/:id/promos",
+    { ...write, bodyLimit: PROMOS_BODY_LIMIT },
+    async (req) => {
+      const { id } = IdParam.parse(req.params);
+      return withGameLock(id, async () => {
+        const game = await loadGame(req);
+        assertEditable(game);
+
+        const { promos } = PromosBody.parse(req.body);
+        const saved = (await getGamePromos(game.id)).map((p) => p.id);
+        if (promos.some((p) => p.id && !saved.includes(p.id))) {
+          throw new AppError(400, "bad_request");
+        }
+
+        if ((await replaceGamePromos(game.id, promos, saved)) === "bad_logo") {
+          throw new AppError(400, "bad_logo");
+        }
+        if (game.status === "lobby") {
+          await reschedule(game, promos.length, (await getGameQuestionsAdmin(game.id)).length);
+        }
+
+        return { promos: await getGamePromos(game.id) };
+      });
+    },
+  );
 
   app.post("/admin/games/:id/publish", write, async (req) => {
     const { id } = IdParam.parse(req.params);
@@ -289,7 +331,10 @@ export async function adminRoutes(app: FastifyInstance) {
       throw new AppError(409, "already_published");
     }
 
-    const questions = await getGameQuestionsAdmin(game.id);
+    const [questions, promos] = await Promise.all([
+      getGameQuestionsAdmin(game.id),
+      getGamePromos(game.id),
+    ]);
     if (questions.length < MIN_GAME_QUESTIONS) {
       throw new AppError(400, "no_questions");
     }
@@ -299,7 +344,7 @@ export async function adminRoutes(app: FastifyInstance) {
       throw new AppError(400, "start_in_past");
     }
 
-    const schedule = questionsToSchedule(questions.length);
+    const schedule = questionsToSchedule(promos.length, questions.length);
 
     let code = "";
     for (let attempt = 0; attempt < MAX_PIN_ATTEMPTS && !code; attempt += 1) {

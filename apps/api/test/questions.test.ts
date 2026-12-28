@@ -33,6 +33,8 @@ type QuestionRow = {
   options: unknown;
   correct_option: number | null;
   double_points: boolean | null;
+  sponsor_name?: string | null;
+  sponsor_logo?: string | null;
 };
 
 function makeQuiz(overrides: Partial<QuizRow> = {}): QuizRow {
@@ -155,7 +157,7 @@ describe("getQuestionsForGame", () => {
     ]);
   });
 
-  it("maps row fields into questions", async () => {
+  it("maps row fields into questions, the promos first", async () => {
     quizzesGetFullList.mockResolvedValue([makeQuiz()]);
     questionsGetFullList.mockResolvedValue([
       makeQuestion({
@@ -171,13 +173,17 @@ describe("getQuestionsForGame", () => {
         kind: "promo",
         text: "Sponsor",
         options: null,
-        correct_option: null,
+        // PocketBase reads the blank number as 0.
+        correct_option: 0,
         double_points: false,
+        sponsor_name: "Acme",
+        sponsor_logo: "logo_x1.png",
       }),
       makeQuestion({
         id: "blank_kind_q",
         position: 2,
         kind: "",
+        sponsor_name: "Not a promo",
       }),
     ]);
 
@@ -185,22 +191,24 @@ describe("getQuestionsForGame", () => {
 
     expect(questions).toEqual([
       {
-        id: "quiz_q",
-        index: 0,
-        kind: "quiz",
-        text: "Who wins?",
-        options: ["Yes", "No"],
-        correctOption: 1,
-        doublePoints: true,
-      },
-      {
         id: "promo_q",
-        index: 1,
+        index: 0,
         kind: "promo",
         text: "Sponsor",
         options: [],
         correctOption: null,
         doublePoints: false,
+        sponsor: { name: "Acme", logoUrl: "/api/files/quiz_questions/promo_q/logo_x1.png" },
+      },
+      {
+        id: "quiz_q",
+        index: 1,
+        kind: "quiz",
+        text: "Who wins?",
+        options: ["Yes", "No"],
+        correctOption: 1,
+        doublePoints: true,
+        sponsor: null,
       },
       {
         id: "blank_kind_q",
@@ -210,8 +218,22 @@ describe("getQuestionsForGame", () => {
         options: ["A", "B"],
         correctOption: 0,
         doublePoints: false,
+        sponsor: null,
       },
     ]);
+  });
+
+  it("gives a promo with no sponsor none, and one with only a name no logo", async () => {
+    quizzesGetFullList.mockResolvedValue([makeQuiz()]);
+    questionsGetFullList.mockResolvedValue([
+      makeQuestion({ id: "p1", kind: "promo" }),
+      makeQuestion({ id: "p2", kind: "promo", sponsor_name: "Acme", sponsor_logo: "" }),
+    ]);
+
+    const [bare, named] = await getQuestionsForGame("game_1");
+
+    expect(bare.sponsor).toBeNull();
+    expect(named.sponsor).toEqual({ name: "Acme", logoUrl: null });
   });
 
   it("stringifies option values", async () => {
@@ -236,6 +258,7 @@ describe("toPublicQuestion", () => {
       options: ["A", "B"],
       correctOption: 1,
       doublePoints: true,
+      sponsor: null,
     });
 
     expect(publicQuestion).toEqual({
@@ -244,6 +267,7 @@ describe("toPublicQuestion", () => {
       text: "Who wins?",
       options: ["A", "B"],
       doublePoints: true,
+      sponsor: null,
     });
   });
 });
@@ -257,6 +281,7 @@ describe("isCorrectOption", () => {
     options: ["A", "B"],
     correctOption: 1,
     doublePoints: false,
+    sponsor: null,
   };
 
   it("is true only for the correct option of a quiz", () => {
